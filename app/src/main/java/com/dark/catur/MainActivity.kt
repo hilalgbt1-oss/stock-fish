@@ -39,6 +39,7 @@ class MainActivity : Activity() {
         val loader = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         val w = WebView(this); setContentView(w)
         w.settings.javaScriptEnabled = true
+        w.settings.mediaPlaybackRequiresUserGesture = false
         w.addJavascriptInterface(Bridge(Db(this)), "Android")
         w.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? {
