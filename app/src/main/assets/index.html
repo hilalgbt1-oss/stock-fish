@@ -35,6 +35,10 @@ button{background:var(--ac);border:0;font-weight:600}button.g{background:#26263f
 .ov .card{border-radius:22px;width:86%;text-align:center}
 .f{margin:12px 0}.f label{display:flex;justify-content:space-between;margin-bottom:6px;color:var(--mu)}.f input[type=range]{width:100%;padding:0}.f select,.f input[type=number]{width:100%}
 textarea{width:100%;height:130px}
+.bg{position:absolute;top:2%;right:2%;width:40%;height:40%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--fs)*.3);font-weight:800;font-style:normal;color:#fff;box-shadow:0 1px 3px #000a;z-index:2;line-height:1}.bg svg{width:62%;height:62%}
+.dot{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;vertical-align:middle}.dot svg{width:62%;height:62%}
+#rt{text-align:center;min-height:24px;margin:2px 0}#alt{font-size:13px;color:#a8e68b;font-style:italic;flex:1}
+.mb.al{background:linear-gradient(135deg,#123a1c,#161625);border-color:#7ed957}
 </style></head><body>
 
 <section id="menu" class="scr on">
@@ -43,6 +47,8 @@ textarea{width:100%;height:130px}
  <div class="mb" onclick="setup('ss')"><i>⚔️</i><div><b>Stockfish vs Stockfish</b><small>Tonton dua mesin bertanding</small></div></div>
  <div class="mb dk" onclick="setup('hd')"><i><img src="dark.png" alt=""></i><div><b>Lawan Dark Stockfish</b><small>Defensif atau menyerang, punya memori</small></div></div>
  <div class="mb dk" onclick="setup('ds')"><i><img src="dark.png" alt=""></i><div><b>Dark vs Stockfish</b><small>Tonton Dark melawan Stockfish</small></div></div>
+ <div class="mb al" onclick="setup('ha')"><i><img src="alien.png" alt=""></i><div><b>Lawan Witty Alien</b><small>Gambit & jebakan, korban bidak demi skak cepat</small></div></div>
+ <div class="mb al" onclick="setup('as')"><i><img src="alien.png" alt=""></i><div><b>Witty Alien vs Stockfish</b><small>Tonton Alien memasang jebakan</small></div></div>
  <div class="mb dk" onclick="setup('tr')"><i>🧠</i><div><b>Latih Dark</b><small>Bertanding berulang, simpan langkah menang</small></div></div>
  <div class="mb dk" onclick="show('learn')"><i>📚</i><div><b>Belajar Gaya</b><small>Dari file PGN atau teks langkah</small></div></div>
  <p class="sub" id="mem"></p><p class="sub" id="eng">Memuat mesin…</p>
@@ -51,7 +57,7 @@ textarea{width:100%;height:130px}
 <section id="game" class="scr">
  <div class="bar"><button class="g" onclick="toMenu()">← Menu</button><b>Dark Catur</b><button class="g" onclick="orient=orient=='w'?'b':'w';draw()">⇅ Balik</button></div>
  <div class="pc" id="ctop"></div><div id="bd"></div><div class="pc" id="cbot"></div>
- <div id="st"></div><div id="mv"></div>
+ <div class="pc" id="al" style="display:none"><div class="av"><img src="alien.png" alt=""></div><div id="alt"></div></div><div id="rt"></div><div id="st"></div><div id="mv"></div>
  <div class="row"><button onclick="undo()">↶ Undo</button><button onclick="hint()">💡 Petunjuk</button><button class="g" onclick="newG()">Game baru</button></div>
 </section>
 
@@ -66,8 +72,8 @@ textarea{width:100%;height:130px}
 </section>
 
 <div id="sheet"><div class="card"><h2 id="stt" style="margin:0 0 6px"></h2>
- <div class="f" data-for="hs hd ds"><label id="cl">Warna</label><select id="col"><option value="w">Putih</option><option value="b">Hitam</option><option value="r">Acak</option></select></div>
- <div class="f" data-for="hs hd ds tr"><label><span id="ll">Level</span><b id="lvv">10</b></label><input type="range" id="lv" min="0" max="20" value="10" oninput="lvv.textContent=this.value"></div>
+ <div class="f" data-for="hs hd ds ha as"><label id="cl">Warna</label><select id="col"><option value="w">Putih</option><option value="b">Hitam</option><option value="r">Acak</option></select></div>
+ <div class="f" data-for="hs hd ds tr ha as"><label><span id="ll">Level</span><b id="lvv">10</b></label><input type="range" id="lv" min="0" max="20" value="10" oninput="lvv.textContent=this.value"></div>
  <div class="f" data-for="ss"><label>Level Putih <b id="lwv">10</b></label><input type="range" id="lw" min="0" max="20" value="10" oninput="lwv.textContent=this.value"></div>
  <div class="f" data-for="ss"><label>Level Hitam <b id="lbv">10</b></label><input type="range" id="lb" min="0" max="20" value="10" oninput="lbv.textContent=this.value"></div>
  <div class="f" data-for="hd ds tr"><label>Gaya Dark</label><select id="sty"><option value="d">Defensif (aman, tanpa blunder)</option><option value="a">Menyerang</option></select></div>
@@ -82,7 +88,7 @@ textarea{width:100%;height:130px}
 <script>
 const $=i=>document.getElementById(i),A=(f,...a)=>window.Android?Android[f](...a):null,sleep=t=>new Promise(r=>setTimeout(r,t));
 const G={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'},V={p:1,n:3,b:3,r:5,q:9,k:99};
-const C=new Chess();let sel=null,orient='w',run=0,W,res=null,lines={},cfg=null,log=[],MODE='',training=false,hintMv=null;
+const C=new Chess();let sel=null,orient='w',run=0,W,res=null,lines={},cfg=null,log=[],MODE='',training=false,hintMv=null,PA=null,pend=null,an=[],AS={set:0,gam:0,names:[]};
 function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==id))}
 function mem(){$('mem').textContent='Memori Dark: '+(A('bookCount')||0)+' langkah tersimpan'}
 async function init(){mem();try{const j=await(await fetch('engine/engine.json')).json();W=new Worker('engine/'+j.js);W.onmessage=e=>onMsg(String(e.data));W.postMessage('uci');$('eng').textContent='Mesin siap ✓'}catch(e){$('eng').textContent='Mesin gagal dimuat: '+e}}
@@ -102,28 +108,31 @@ async function dark(m,l){
   if(C.in_checkmate())s+=1e5;C.undo();if(s>ts){ts=s;top=x.mv}}
  return top||bm}
 const over=()=>C.game_over()||C.history().length>=400;
-function play(u){const k=key(C.fen()),t=C.turn();if(C.move(mv(u))){log.push({k,u,t});sfx()}}
-async function loop(){const id=++run;while(!over()&&id==run){const t=C.turn(),p=cfg[t];draw();if(p.t=='h')return;
- const u=p.t=='d'?await dark(p.m,p.l):await ask(C.fen(),p.l,training?120:300,1);if(id!=run)return;play(u);hintMv=null;await sleep(training?20:250)}
+function play(u){const f0=C.fen(),k=key(f0),t=C.turn(),pa=PA&&PA.fen==f0?PA:null,o=C.move(mv(u));if(o){log.push({k,u,t});pend=!training&&pa?{pa,o,ply:C.history().length}:null;sfx()}}
+async function loop(){const id=++run;while(id==run){await settle(id);if(id!=run)return;if(over())break;const t=C.turn(),p=cfg[t];draw();if(p.t=='h')return;
+ const u=p.t=='d'?await dark(p.m,p.l):p.t=='a'?await alien(p.l):await ask(C.fen(),p.l,training?120:300,1);if(id!=run)return;play(u);hintMv=null;await sleep(training?20:250)}
  if(id==run){draw();fin()}}
 function fin(){const mate=C.in_checkmate(),w=mate?(C.turn()=='w'?'b':'w'):null;let n=0;
  if(w&&cfg[w].t=='d')for(const e of log)if(e.t==w){A('bookAdd',e.k,e.u,1);n++}
  if(training)return;
- $('ot').textContent=mate?'Skakmat!':'Seri';$('os').textContent=(mate?(w=='w'?'Putih':'Hitam')+' menang. ':'')+(n?`Dark menyimpan ${n} langkah ke memori.`:'');$('over').classList.add('on')}
-async function newG(){if(!cfg)return;await halt();training=false;C.reset();log=[];sel=null;hintMv=null;$('over').classList.remove('on');draw();loop()}
-async function toMenu(){await halt();training=false;$('over').classList.remove('on');mem();show('menu')}
-async function undo(){if(training||!cfg||!Object.values(cfg).some(p=>p.t=='h'))return;await halt();if(C.history().length){C.undo();if(C.history().length&&cfg[C.turn()].t!='h')C.undo()}sel=null;hintMv=null;$('over').classList.remove('on');draw();loop()}
+ $('ot').textContent=mate?'Skakmat!':'Seri';let tx=(mate?(w=='w'?'Putih':'Hitam')+' menang. ':'')+(n?`Dark menyimpan ${n} langkah ke memori.`:'');
+ const ac=['w','b'].find(c=>cfg[c].t=='a');if(ac){const mv=Math.ceil(C.history().length/2);tx+=`<br><b>Analisis Witty Alien:</b> ${AS.gam?'gambit '+AS.names.join(', '):'tanpa gambit'} • ${AS.set} jebakan dipasang. `+(mate&&w==ac?`Jebakan berhasil — skakmat di langkah ${mv}!`:mate?'Jebakanku gagal kali ini… aku belajar.':'Lawan lolos dari semua jebakan.')}
+ $('os').innerHTML=tx+'<br><br>'+summ();$('over').classList.add('on')}
+async function newG(){if(!cfg)return;await halt();training=false;C.reset();log=[];sel=null;hintMv=null;an=[];PA=null;pend=null;AS={set:0,gam:0,names:[]};const ha=Object.values(cfg).some(p=>p.t=='a');$('al').style.display=ha?'flex':'none';say(ha?'Aku punya kejutan untukmu…':'');$('over').classList.remove('on');draw();loop()}
+async function toMenu(){await halt();training=false;PA=null;pend=null;$('over').classList.remove('on');mem();show('menu')}
+async function undo(){if(training||!cfg||!Object.values(cfg).some(p=>p.t=='h'))return;await halt();if(C.history().length){C.undo();if(C.history().length&&cfg[C.turn()].t!='h')C.undo()}an.length=C.history().length;PA=null;pend=null;sel=null;hintMv=null;$('over').classList.remove('on');draw();loop()}
 async function hint(){if(!cfg||over()||cfg[C.turn()].t!='h'||res)return;const u=await ask(C.fen(),20,600,1);hintMv=mv(u);draw()}
-function setup(m){MODE=m;const T={hs:'Lawan Stockfish',ss:'Stockfish vs Stockfish',hd:'Lawan Dark Stockfish',ds:'Dark vs Stockfish',tr:'Latih Dark'};$('stt').textContent=T[m];
+function setup(m){MODE=m;const T={hs:'Lawan Stockfish',ss:'Stockfish vs Stockfish',hd:'Lawan Dark Stockfish',ds:'Dark vs Stockfish',tr:'Latih Dark',ha:'Lawan Witty Alien',as:'Witty Alien vs Stockfish'};$('stt').textContent=T[m];
  document.querySelectorAll('#sheet .f').forEach(e=>e.style.display=(e.dataset.for||'').split(' ').includes(m)?'':'none');
- $('cl').textContent=m=='ds'?'Warna Dark':'Warna kamu';$('ll').textContent=m=='hd'?'Kekuatan Dark ':'Level Stockfish ';$('sheet').classList.add('on')}
+ $('cl').textContent=m=='ds'?'Warna Dark':m=='as'?'Warna Alien':'Warna kamu';$('ll').textContent=m=='hd'?'Kekuatan Dark ':m=='ha'?'Kekuatan Alien ':'Level Stockfish ';$('sheet').classList.add('on')}
 async function go(){if(!W){alert('Mesin belum siap');return}$('sheet').classList.remove('on');await halt();
  const m=MODE,lv=+$('lv').value,st=$('sty').value;let c=$('col').value;if(c=='r')c=Math.random()<.5?'w':'b';const o=c=='w'?'b':'w';
  const S=l=>({t:'s',l}),D=l=>({t:'d',l,m:st}),H={t:'h',l:0};
  if(m=='tr'){show('game');return train(+$('tn').value,lv,st)}
  if(m=='hs')cfg={[c]:H,[o]:S(lv)};if(m=='hd')cfg={[c]:H,[o]:D(lv)};
+ if(m=='ha')cfg={[c]:H,[o]:{t:'a',l:lv}};if(m=='as')cfg={[c]:{t:'a',l:20},[o]:S(lv)};
  if(m=='ss')cfg={w:S(+$('lw').value),b:S(+$('lb').value)};if(m=='ds')cfg={[c]:D(20),[o]:S(lv)};
- orient=(m=='hs'||m=='hd')?c:'w';show('game');newG()}
+ orient=(m=='hs'||m=='hd'||m=='ha')?c:'w';show('game');newG()}
 async function train(n,l,st){training=true;let win=0;
  for(let i=0;i<n&&training;i++){const dw=i%2==0,D={t:'d',l:20,m:st},S={t:'s',l};cfg={w:dw?D:S,b:dw?S:D};orient='w';C.reset();log=[];const id=run+1;
   $('st').textContent=`Latihan ${i+1}/${n} • Dark menang ${win}`;await loop();if(run!=id||!training)return;
@@ -135,11 +144,11 @@ function learn(txt){if(!txt.trim())return;const c=new Chess(),s=$('side').value;
  for(const m of h){const t=g.turn();if(s=='x'||s==t){A('bookAdd',key(g.fen()),m.from+m.to+(m.promotion||''),2);n++}g.move(m)}
  $('li').textContent=n?`Berhasil mempelajari ${n} langkah dari ${h.length} langkah.`:'Langkah tidak terbaca. Periksa format PGN/teks.'}
 $('fi').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{$('tx').value=t.slice(0,20000);learn(t)})};
-function tap(q){ctx();if(!cfg||over()||cfg[C.turn()].t!='h')return;const pc=C.get(q);
- if(sel&&C.moves({square:sel,verbose:true}).some(m=>m.to==q)){C.move({from:sel,to:q,promotion:'q'});sfx();sel=null;hintMv=null;draw();loop();return}
+function tap(q){ctx();if(res)return;if(!cfg||over()||cfg[C.turn()].t!='h')return;const pc=C.get(q);
+ if(sel&&C.moves({square:sel,verbose:true}).some(m=>m.to==q)){const f0=C.fen(),pa=PA&&PA.fen==f0?PA:null,o=C.move({from:sel,to:q,promotion:'q'});pend=pa&&o?{pa,o,ply:C.history().length}:null;sfx();sel=null;hintMv=null;draw();loop();return}
  sel=pc&&pc.color==C.turn()?q:null;draw()}
-const nm=t=>{const p=cfg[t];return p.t=='h'?'Kamu':p.t=='s'?`Stockfish Lv ${p.l}`:`Dark SF • ${p.m=='d'?'Defensif':'Menyerang'}`};
-const ic=t=>`<img src="${({h:'me',s:'sf',d:'dark'})[cfg[t].t]}.${cfg[t].t=='d'?'png':'svg'}" alt="">`;
+const nm=t=>{const p=cfg[t];return p.t=='h'?'Kamu':p.t=='s'?`Stockfish Lv ${p.l}`:p.t=='a'?'Witty Alien • Gambit & Jebakan':`Dark SF • ${p.m=='d'?'Defensif':'Menyerang'}`};
+const ic=t=>`<img src="${({h:'me',s:'sf',d:'dark',a:'alien'})[cfg[t].t]}.${'da'.includes(cfg[t].t)?'png':'svg'}" alt="">`;
 function fit(){const s=Math.max(240,Math.min(innerWidth-28,492,innerHeight-250));const b=$('bd');b.style.width=b.style.height=s+'px';b.style.setProperty('--fs',Math.floor(s/8*.82)+'px')}
 addEventListener('resize',fit);
 let AC=null;function ctx(){if(!AC){const X=window.AudioContext||window.webkitAudioContext;if(X)AC=new X()}if(AC&&AC.state=='suspended')AC.resume();return AC}
@@ -153,17 +162,82 @@ const SND={move(){noise(0,.05,.9,1800);tone(220,0,.09,'sine',.5,110);tone(520,0,
  draw(){tone(440,0,.4,'sine',.3);tone(330,.15,.5,'sine',.3)}};
 function sfx(){if(training)return;const h=C.history({verbose:true}),m=h[h.length-1];if(!m)return;
  if(C.in_checkmate())SND.mate();else if(C.in_check()){m.captured?SND.cap():0;SND.check()}else if(m.captured)SND.cap();else if(/[kq]/.test(m.flags))SND.castle();else SND.move()}
-function draw(){if(!cfg)return;fit();const b=C.board(),h=C.history({verbose:true}),lm=h[h.length-1],ts=sel?C.moves({square:sel,verbose:true}).map(m=>m.to):[];
+const IC={star:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2l3 7 7 .6-5.3 4.7 1.7 7.2L12 17.8 5.6 21.5l1.7-7.2L2 9.6 9 9z"/></svg>',
+thumb:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>',
+chk:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>',
+book:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></svg>'};
+const BG={brill:{n:'Brilian',c:'#1baca6',g:'!!'},great:{n:'Bagus Sekali',c:'#5c8bb0',g:'!'},best:{n:'Terbaik',c:'#96bc4b',g:IC.star},excellent:{n:'Sangat Baik',c:'#96bc4b',g:IC.thumb},good:{n:'Baik',c:'#a3c27a',g:IC.chk},book:{n:'Buku',c:'#a88865',g:IC.book},inacc:{n:'Kurang Akurat',c:'#f7c631',g:'?!'},mistake:{n:'Kesalahan',c:'#e58f2a',g:'?'},blunder:{n:'Blunder',c:'#ca3431',g:'??'}};
+const badge=k=>`<i class="bg" style="background:${BG[k].c}">${BG[k].g}</i>`;
+const wp=c=>{c=Math.max(-1000,Math.min(1000,c));return 50+50*(2/(1+Math.exp(-.00368208*c))-1)};
+function sacAfter(o){if(o.piece=='p'||o.piece=='k')return false;const rs=C.moves({verbose:true}).filter(r=>r.to==o.to&&r.captured);if(!rs.length)return false;let net=1e9;
+ for(const r of rs){C.move({from:r.from,to:r.to,promotion:r.promotion||'q'});const rc=C.moves({verbose:true}).some(x=>x.to==o.to&&x.captured);C.undo();
+  net=Math.min(net,(o.captured?V[o.captured]:0)-V[o.piece]+(rc?V[r.piece]:0))}
+ return net<=-2}
+async function settle(id){if(training||!cfg)return;
+ if(C.game_over()){if(pend){classify(pend,{sc:C.in_checkmate()?-1e4:0});pend=null}return}
+ if(!pend&&PA&&PA.fen==C.fen())return;
+ const f=C.fen();await ask(f,20,250,2);if(id!=run)return;
+ PA={fen:f,l1:lines[1],l2:lines[2]};
+ if(pend){classify(pend,PA);pend=null}}
+function classify(p,af){if(!p||!p.pa||p.ply!=C.history().length)return;const b=p.pa.l1;if(!b)return;
+ const so=af.l1?af.l1.sc:af.sc;if(so==null)return;const pl=-so,u=p.o.from+p.o.to+(p.o.promotion||''),isB=u==b.mv,wb=wp(b.sc),wpl=wp(pl),loss=isB?0:Math.max(0,wb-wpl);
+ let c=isB||loss<.3?'best':loss<2.5?'excellent':loss<5?'good':loss<10?'inacc':loss<20?'mistake':'blunder';
+ const l2=p.pa.l2;if(c=='best'&&l2&&wb-wp(l2.sc)>=12&&wb>25&&wb<97)c='great';
+ if(loss<2.5&&wpl>=40&&wb<92&&sacAfter(p.o))c='brill';
+ if(p.ply<=8&&['best','excellent','good','great'].includes(c))c='book';
+ an[p.ply-1]={c:p.o.color,cls:c,loss}}
+function summ(){const S={w:{},b:{}},T={w:[],b:[]};an.forEach(a=>{if(!a)return;S[a.c][a.cls]=(S[a.c][a.cls]||0)+1;T[a.c].push(a.loss)});
+ const acc=c=>{const l=T[c];if(!l.length)return '-';const a=l.reduce((x,y)=>x+y,0)/l.length;return Math.round(Math.max(0,Math.min(100,103.1668*Math.exp(-.04354*a)-3.1669)))};
+ return ['w','b'].map(c=>`<b>${c=='w'?'Putih':'Hitam'}</b> • akurasi ${acc(c)}%<br><small>${Object.keys(BG).filter(k=>S[c][k]).map(k=>`${BG[k].n} ${S[c][k]}`).join(' • ')||'-'}</small>`).join('<br>')}
+const GB=[
+['w',"Gambit Raja (Muzio)","e2e4 e7e5 f2f4 e5f4 g1f3 g7g5 f1c4 g5g4 e1g1 g4f3 d1f3"],
+['w',"Gambit Denmark","e2e4 e7e5 d2d4 e5d4 c2c3 d4c3 f1c4 c3b2 c1b2"],
+['w',"Gambit Evans","e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 b2b4 c5b4 c2c3 b4a5 d2d4 e5d4 e1g1"],
+['w',"Gambit Smith-Morra","e2e4 c7c5 d2d4 c5d4 c2c3 d4c3 b1c3 b8c6 g1f3 d7d6 f1c4"],
+['w',"Gambit Blackmar-Diemer","d2d4 d7d5 e2e4 d5e4 b1c3 g8f6 f2f3 e4f3 g1f3"],
+['w',"Serangan Fried Liver (korban kuda)","e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 f3g5 d7d5 e4d5 f6d5 g5f7 e8f7 d1f3 f7e6 b1c3"],
+['w',"Jebakan Legal (korban ratu)","e2e4 e7e5 g1f3 d7d6 f1c4 c8g4 b1c3 g7g6 f3e5 g4d1 c4f7 e8e7 c3d5"],
+['w',"Gambit Skotlandia","e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4 g8f6 e1g1"],
+['b',"Gambit Latvia","e2e4 e7e5 g1f3 f7f5 f3e5 d8f6 d2d4 d7d6 e5c4 f5e4"],
+['b',"Serangan Balik Traxler","e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 f3g5 f8c5 g5f7 c5f2 e1f1 d8e7"],
+['b',"Gambit Englund","d2d4 e7e5 d4e5 b8c6 g1f3 d8e7 c1f4 e7b4"],
+['b',"Gambit Budapest","d2d4 g8f6 c2c4 e7e5 d4e5 f6g4 c1f4 b8c6 g1f3 f8b4 b1d2 d8e7"],
+['b',"Gambit Albin (jebakan Lasker)","d2d4 d7d5 c2c4 e7e5 d4e5 d5d4 e2e3 f8b4 c1d2 d4e3 d2b4 e3f2 e1e2 f2g1n"],
+['b',"Gambit Benko","d2d4 g8f6 c2c4 c7c5 d4d5 b7b5 c4b5 a7a6 b5a6 c8a6 b1c3 d7d6 e2e4 a6f1 e1f1 g7g6"]
+].map(a=>({s:a[0],n:a[1],m:a[2].split(' ')}));
+
+function gambit(t,h){const c=GB.filter(g=>g.s==t&&g.m.length>h.length&&h.every((x,i)=>g.m[i]==x));if(!c.length)return null;const g=c[Math.floor(Math.random()*c.length)];return{u:g.m[h.length],n:g.n}}
+function mate2(){for(const s of C.moves()){if(!s.endsWith('+'))continue;C.move(s);const rs=C.moves();let ok=rs.length>0;
+  if(ok)for(const x of rs){C.move(x);const m=C.moves().some(y=>y.endsWith('#'));C.undo();if(!m){ok=false;break}}
+  C.undo();if(ok)return s}return null}
+function trapOf(u){const o=C.move(mv(u));if(!o)return null;const r={san:o.san,mate:C.in_checkmate(),chk:C.in_check(),n:0,v:0,ex:'',sac:false,bad:false};
+ if(!r.mate){if(C.in_stalemate()||C.moves().some(s=>s.endsWith('#')))r.bad=true;
+  else{r.sac=sacAfter(o);let bv=-1;for(const q of C.moves({verbose:true})){C.move({from:q.from,to:q.to,promotion:q.promotion||'q'});let mt=C.moves().find(s=>s.endsWith('#')),m2=null;if(!mt&&q.captured)m2=mate2();C.undo();
+   if(mt||m2){r.n++;const b=q.captured?V[q.captured]:0;r.v+=1+b;if(b>bv){bv=b;r.ex=mt?`kalau lawan main ${q.san}, aku skakmat dengan ${mt}`:`kalau lawan main ${q.san}, aku skak dengan ${m2} lalu skakmat`}}}}}
+ C.undo();return r}
+const say=t=>{const e=$('alt');if(e)e.textContent=t},QP=['Sabar… umpan berikutnya sedang kupasang.','Langkah tenang sebelum badai.','Aku menyiapkan jebakan di sisi lain.','Kuncinya: bikin lawan merasa menang.'];
+async function alien(l){const f=C.fen(),t=C.turn(),h=C.history({verbose:true}).map(m=>m.from+m.to+(m.promotion||''));
+ const g=gambit(t,h);if(g&&C.moves({verbose:true}).some(m=>m.from+m.to+(m.promotion||'')==g.u)){AS.gam++;if(!AS.names.includes(g.n))AS.names.push(g.n);say(`${g.n} — umpan terpasang, ambil kalau berani!`);return g.u}
+ const bm=await ask(f,l,150+l*30,8),L=Object.values(lines);if(!L.length)return bm;
+ const best=Math.max(...L.map(x=>x.sc));let top=null,ts=-1e9,ti=null;
+ for(const x of L){const tr=trapOf(x.mv);if(!tr||tr.bad)continue;const tol=tr.n&&tr.sac?230:tr.n?170:tr.chk?100:50;if(best-x.sc>tol)continue;
+  const s=x.sc+(tr.mate?1e5:0)+(tr.n?70+40*Math.min(tr.n,4)+tr.v*12:0)+(tr.chk?35:0)+(tr.sac&&(tr.n||tr.chk)?45:0)+Math.random()*12;
+  if(s>ts){ts=s;top=x.mv;ti=tr}}
+ if(!top)return bm;
+ if(ti.mate)say('Skakmat! Sesuai rencana.');else if(ti.n){AS.set++;say(`Jebakan di ${ti.san}${ti.sac?' (korban bidak)':''}: ${ti.ex}.`)}else if(ti.chk)say(`Skak cepat lewat ${ti.san} — jangan lengah.`);else say(QP[Math.floor(Math.random()*QP.length)]);
+ return top}
+
+function draw(){if(!cfg)return;fit();const b=C.board(),h=C.history({verbose:true}),lm=h[h.length-1],mk=an[h.length-1],ts=sel?C.moves({square:sel,verbose:true}).map(m=>m.to):[];
  let ks='';if(C.in_check())for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p&&p.type=='k'&&p.color==C.turn())ks='abcdefgh'[c]+(8-r)}
  let o='';for(let r=0;r<8;r++)for(let c=0;c<8;c++){const R=orient=='w'?r:7-r,K=orient=='w'?c:7-c,p=b[R][K],q='abcdefgh'[K]+(8-R);
   const cl=[(R+K)%2?'d':'l',sel==q?'x':'',ts.includes(q)?'t':'',lm&&(lm.from==q||lm.to==q)?'lm':'',q==ks?'ck':'',hintMv&&(hintMv.from==q||hintMv.to==q)?'h':''].join(' ');
-  o+=`<div class="s ${cl}" onclick="tap('${q}')">${c==0?`<span class="cd cr">${8-R}</span>`:''}${r==7?`<span class="cd cf">${'abcdefgh'[K]}</span>`:''}${p?`<span class="${p.color}">${G[p.type]}</span>`:''}</div>`}
+  o+=`<div class="s ${cl}" onclick="tap('${q}')">${c==0?`<span class="cd cr">${8-R}</span>`:''}${r==7?`<span class="cd cf">${'abcdefgh'[K]}</span>`:''}${p?`<span class="${p.color}">${G[p.type]}</span>`:''}${lm&&mk&&lm.to==q&&BG[mk.cls]?badge(mk.cls):''}</div>`}
  $('bd').innerHTML=o;
  const cap=col=>h.filter(m=>m.color==col&&m.captured).map(m=>G[m.captured]).join('');
  const top=orient=='w'?'b':'w',bot=orient;
  $('ctop').innerHTML=`<div class="av">${ic(top)}</div><div><b>${nm(top)}</b><br><small>${cap(top)||'&nbsp;'}</small></div>`;
  $('cbot').innerHTML=`<div class="av">${ic(bot)}</div><div><b>${nm(bot)}</b><br><small>${cap(bot)||'&nbsp;'}</small></div>`;
  if(!training)$('st').textContent=C.in_checkmate()?'Skakmat!':over()?'Seri':(C.turn()=='w'?'Putih':'Hitam')+(cfg[C.turn()].t!='h'?' berpikir…':' jalan')+(C.in_check()?' • SKAK':'');
- let s='';h.forEach((m,i)=>{s+=(i%2==0?`${i/2+1}. `:'')+m.san+' '});$('mv').textContent=s||'Belum ada langkah';$('mv').scrollLeft=1e5}
+ let s='';h.forEach((m,i)=>{s+=(i%2==0?`${i/2+1}. `:'')+m.san+' '});$('rt').innerHTML=mk&&lm&&BG[mk.cls]?`<span class="dot" style="background:${BG[mk.cls].c}">${BG[mk.cls].g}</span> <b>${lm.san}</b> • ${BG[mk.cls].n}`:'';$('mv').textContent=s||'Belum ada langkah';$('mv').scrollLeft=1e5}
 init();
 </script></body></html>
