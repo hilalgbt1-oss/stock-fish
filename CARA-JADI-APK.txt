@@ -1,0 +1,15 @@
+CARA MENJADIKAN APK (lewat GitHub, tanpa install apa pun di HP/PC)
+
+1. Buat akun di github.com (gratis), lalu klik "+" > New repository.
+   Nama bebas (mis. dark-catur), pilih Public, klik Create repository.
+2. Ekstrak DarkCatur.zip. Di repo klik "uploading an existing file".
+   Upload SEMUA isi folder DarkCatur, termasuk folder .github (yang berawalan titik).
+   Kalau folder .github tidak ikut terupload, buat manual: Add file > Create new file,
+   ketik .github/workflows/build.yml lalu tempel isi file build.yml.
+3. Klik Commit changes.
+4. Buka tab Actions. Workflow "Build APK" jalan otomatis (5-10 menit).
+   Kalau belum jalan: pilih Build APK > Run workflow.
+5. Setelah centang hijau, klik run tersebut, scroll ke bagian Artifacts,
+   unduh DarkCatur-apk (file zip berisi app-debug.apk).
+6. Ekstrak, kirim app-debug.apk ke HP, buka, izinkan "Install dari sumber tidak dikenal", install.
+Kalau Actions gagal (silang merah), buka run-nya dan kirim log error ke Claude.
