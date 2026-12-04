@@ -67,6 +67,7 @@ textarea{width:100%;height:130px}
 <section id="menu" class="scr on">
  <div class="logo"><img src="logo.png" alt=""></div><div class="wm">chess<span>.ai</span></div><p class="sub">Stockfish • Dark • Witty Alien</p>
  <div class="sec">Main</div>
+ <div class="mb" onclick="setup('hh')"><i><img class="pn" src="pieces/wP.svg" alt=""><img class="pn" src="pieces/bP.svg" alt=""></i><div><b>Main Berdua</b><small>2 pemain bergantian di satu HP</small></div></div>
  <div class="mb" onclick="setup('hs')"><i><img class="pn" src="pieces/wN.svg" alt=""></i><div><b>Lawan Stockfish</b><small>Atur level 0–20</small></div></div>
  <div class="mb" onclick="setup('ss')"><i><img class="pn" src="pieces/wN.svg" alt=""><img class="pn" src="pieces/bN.svg" alt=""></i><div><b>Stockfish vs Stockfish</b><small>Tonton dua mesin bertanding</small></div></div>
  <div class="sec">Dark Stockfish</div>
@@ -99,6 +100,7 @@ textarea{width:100%;height:130px}
 </section>
 
 <div id="sheet"><div class="card"><h2 id="stt" style="margin:0 0 6px"></h2>
+ <div class="f" data-for="hh"><label>Papan berputar otomatis tiap giliran</label><select id="fl"><option value="1">Ya</option><option value="0">Tidak</option></select></div>
  <div class="f" data-for="hs hd ds ha as"><label id="cl">Warna</label><select id="col"><option value="w">Putih</option><option value="b">Hitam</option><option value="r">Acak</option></select></div>
  <div class="f" data-for="hs hd ds tr ha as"><label><span id="ll">Level</span><b id="lvv">10</b></label><input type="range" id="lv" min="0" max="20" value="10" oninput="lvv.textContent=this.value"></div>
  <div class="f" data-for="ss"><label>Level Putih <b id="lwv">10</b></label><input type="range" id="lw" min="0" max="20" value="10" oninput="lwv.textContent=this.value"></div>
@@ -115,7 +117,7 @@ textarea{width:100%;height:130px}
 <script>
 const $=i=>document.getElementById(i),A=(f,...a)=>window.Android?Android[f](...a):null,sleep=t=>new Promise(r=>setTimeout(r,t));
 const G={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'},V={p:1,n:3,b:3,r:5,q:9,k:99};
-const C=new Chess();let sel=null,orient='w',run=0,W,res=null,lines={},cfg=null,log=[],MODE='',training=false,hintMv=null,PA=null,pend=null,an=[],AS={set:0,gam:0,names:[]};
+const C=new Chess();let FLIP2=false,sel=null,orient='w',run=0,W,res=null,lines={},cfg=null,log=[],MODE='',training=false,hintMv=null,PA=null,pend=null,an=[],AS={set:0,gam:0,names:[]};
 function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==id))}
 function mem(){$('mem').textContent='Memori Dark: '+(A('bookCount')||0)+' langkah tersimpan'}
 async function init(){mem();try{const j=await(await fetch('engine/engine.json')).json();W=new Worker('engine/'+j.js);W.onmessage=e=>onMsg(String(e.data));W.postMessage('uci');$('eng').textContent='Mesin siap ✓'}catch(e){$('eng').textContent='Mesin gagal dimuat: '+e}}
@@ -144,7 +146,7 @@ async function loop(){const id=++run;while(id==run){await settle(id);if(id!=run)
 function fin(){const mate=C.in_checkmate(),w=mate?(C.turn()=='w'?'b':'w'):null;let n=0;
  if(w&&cfg[w].t=='d')for(const e of log)if(e.t==w){A('bookAdd',e.k,e.u,1);n++}
  if(training)return;
- const hu=['w','b'].find(c=>cfg[c].t=='h');if(mate&&hu)setTimeout(()=>w==hu?SND.win():SND.lose(),700);
+ const hu=['w','b'].find(c=>cfg[c].t=='h');if(mate&&hu)setTimeout(()=>(cfg.w.t=='h'&&cfg.b.t=='h')||w==hu?SND.win():SND.lose(),700);
  $('ot').textContent=mate?'Skakmat!':'Seri';let tx=(mate?(w=='w'?'Putih':'Hitam')+' menang. ':'')+(n?`Dark menyimpan ${n} langkah ke memori.`:'');
  const ac=['w','b'].find(c=>cfg[c].t=='a');if(ac){const mv=Math.ceil(C.history().length/2);tx+=`<br><b>Analisis Witty Alien:</b> ${AS.gam?'gambit '+AS.names.join(', '):'tanpa gambit'} • ${AS.set} jebakan dipasang. `+(mate&&w==ac?`Jebakan berhasil — skakmat di langkah ${mv}!`:mate?'Jebakanku gagal kali ini… aku belajar.':'Lawan lolos dari semua jebakan.')}
  $('os').innerHTML=tx+'<br><br>'+summ();$('over').classList.add('on')}
@@ -152,13 +154,14 @@ async function newG(){if(!cfg)return;await halt();training=false;C.reset();log=[
 async function toMenu(){await halt();training=false;PA=null;pend=null;$('over').classList.remove('on');mem();show('menu')}
 async function undo(){if(training||!cfg||!Object.values(cfg).some(p=>p.t=='h'))return;await halt();if(C.history().length){C.undo();if(C.history().length&&cfg[C.turn()].t!='h')C.undo()}an.length=C.history().length;PA=null;pend=null;sel=null;hintMv=null;$('over').classList.remove('on');draw();loop()}
 async function hint(){if(!cfg||over()||cfg[C.turn()].t!='h'||res)return;UI.hint();const u=await ask(C.fen(),20,600,1);hintMv=mv(u);draw()}
-function setup(m){MODE=m;const T={hs:'Lawan Stockfish',ss:'Stockfish vs Stockfish',hd:'Lawan Dark Stockfish',ds:'Dark vs Stockfish',tr:'Latih Dark',ha:'Lawan Witty Alien',as:'Witty Alien vs Stockfish'};$('stt').textContent=T[m];
+function setup(m){MODE=m;const T={hh:'Main Berdua',hs:'Lawan Stockfish',ss:'Stockfish vs Stockfish',hd:'Lawan Dark Stockfish',ds:'Dark vs Stockfish',tr:'Latih Dark',ha:'Lawan Witty Alien',as:'Witty Alien vs Stockfish'};$('stt').textContent=T[m];
  document.querySelectorAll('#sheet .f').forEach(e=>e.style.display=(e.dataset.for||'').split(' ').includes(m)?'':'none');
  $('cl').textContent=m=='ds'?'Warna Dark':m=='as'?'Warna Alien':'Warna kamu';$('ll').textContent=m=='hd'?'Kekuatan Dark ':m=='ha'?'Kekuatan Alien ':'Level Stockfish ';$('sheet').classList.add('on')}
 async function go(){if(!W){alert('Mesin belum siap');return}UI.start();$('sheet').classList.remove('on');await halt();
  const m=MODE,lv=+$('lv').value,st=$('sty').value;let c=$('col').value;if(c=='r')c=Math.random()<.5?'w':'b';const o=c=='w'?'b':'w';
  const S=l=>({t:'s',l}),D=l=>({t:'d',l,m:st}),H={t:'h',l:0};
  if(m=='tr'){show('game');return train(+$('tn').value,lv,st)}
+ FLIP2=false;if(m=='hh'){cfg={w:H,b:H};FLIP2=$('fl').value=='1'}
  if(m=='hs')cfg={[c]:H,[o]:S(lv)};if(m=='hd')cfg={[c]:H,[o]:D(lv)};
  if(m=='ha')cfg={[c]:H,[o]:{t:'a',l:lv}};if(m=='as')cfg={[c]:{t:'a',l:20},[o]:S(lv)};
  if(m=='ss')cfg={w:S(+$('lw').value),b:S(+$('lb').value)};if(m=='ds')cfg={[c]:D(20),[o]:S(lv)};
@@ -177,7 +180,7 @@ $('fi').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{$('tx').va
 function tap(q){ctx();if(res)return;if(!cfg||over()||cfg[C.turn()].t!='h')return;const pc=C.get(q);
  if(sel&&C.moves({square:sel,verbose:true}).some(m=>m.to==q)){const f0=C.fen(),pa=PA&&PA.fen==f0?PA:null,o=C.move({from:sel,to:q,promotion:'q'});pend=pa&&o?{pa,o,f0,ply:C.history().length}:null;sfx();sel=null;hintMv=null;draw();loop();return}
  const was=sel;sel=pc&&pc.color==C.turn()?q:null;if(sel&&sel!=was)UI.pick();else if(was&&!sel)UI.drop();draw()}
-const nm=t=>{const p=cfg[t];return p.t=='h'?'Kamu':p.t=='s'?`Stockfish Lv ${p.l}`:p.t=='a'?'Witty Alien • Gambit & Jebakan':`Dark SF • ${p.m=='d'?'Defensif':'Menyerang'}`};
+const nm=t=>{const p=cfg[t];return p.t=='h'?(cfg.w.t=='h'&&cfg.b.t=='h'?(t=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam'):'Kamu'):p.t=='s'?`Stockfish Lv ${p.l}`:p.t=='a'?'Witty Alien • Gambit & Jebakan':`Dark SF • ${p.m=='d'?'Defensif':'Menyerang'}`};
 const ic=t=>`<img src="${({h:'me',s:'sf',d:'dark',a:'alien'})[cfg[t].t]}.${'da'.includes(cfg[t].t)?'png':'svg'}" alt="">`;
 function fit(){const s=Math.max(240,Math.min(innerWidth-28,492,innerHeight-250));const b=$('bd');b.style.width=b.style.height=s+'px';b.style.setProperty('--fs',Math.floor(s/8*.82)+'px')}
 addEventListener('resize',fit);
@@ -291,7 +294,7 @@ async function alien(l){const f=C.fen(),t=C.turn(),h=C.history({verbose:true}).m
  if(ti.mate)say('Skakmat! Sesuai rencana.');else if(ti.n){AS.set++;say(`Jebakan di ${ti.san}${ti.sac?' (korban bidak)':''}: ${ti.ex}.`)}else if(ti.thr)say(`${ti.san} mengancam skakmat — lawan harus bertahan!`);else if(ti.chk)say(`Skak cepat lewat ${ti.san} — jangan lengah.`);else say(QP[Math.floor(Math.random()*QP.length)]);
  return top}
 
-function draw(){if(!cfg)return;fit();const b=C.board(),h=C.history({verbose:true}),lm=h[h.length-1],mk=an[h.length-1],ts=sel?C.moves({square:sel,verbose:true}).map(m=>m.to):[];
+function draw(){if(!cfg)return;fit();if(FLIP2&&cfg.w.t=='h'&&cfg.b.t=='h'&&!over())orient=C.turn();const b=C.board(),h=C.history({verbose:true}),lm=h[h.length-1],mk=an[h.length-1],ts=sel?C.moves({square:sel,verbose:true}).map(m=>m.to):[];
  let ks='';if(C.in_check())for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p&&p.type=='k'&&p.color==C.turn())ks='abcdefgh'[c]+(8-r)}
  let o='';for(let r=0;r<8;r++)for(let c=0;c<8;c++){const R=orient=='w'?r:7-r,K=orient=='w'?c:7-c,p=b[R][K],q='abcdefgh'[K]+(8-R);
   const cl=[(R+K)%2?'d':'l',sel==q?'x':'',ts.includes(q)?(p?'tc':'t'):'',lm&&(lm.from==q||lm.to==q)?'lm':'',q==ks?'ck':'',hintMv&&(hintMv.from==q||hintMv.to==q)?'h':''].join(' ');
