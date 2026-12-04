@@ -92,8 +92,10 @@ const C=new Chess();let sel=null,orient='w',run=0,W,res=null,lines={},cfg=null,l
 function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==id))}
 function mem(){$('mem').textContent='Memori Dark: '+(A('bookCount')||0)+' langkah tersimpan'}
 async function init(){mem();try{const j=await(await fetch('engine/engine.json')).json();W=new Worker('engine/'+j.js);W.onmessage=e=>onMsg(String(e.data));W.postMessage('uci');$('eng').textContent='Mesin siap ✓'}catch(e){$('eng').textContent='Mesin gagal dimuat: '+e}}
-function onMsg(t){if(t.startsWith('info')&&t.includes(' pv ')){const m=t.match(/multipv (\d+)/),s=t.match(/score (cp|mate) (-?\d+)/),p=t.match(/ pv (\S+)/);if(s&&p)lines[m?m[1]:1]={mv:p[1],sc:s[1]=='mate'?(s[2]>0?1e4-s[2]:-1e4-s[2]):+s[2]}}else if(t.startsWith('bestmove')&&res){const r=res;res=null;r(t.split(' ')[1])}}
-function ask(fen,l,ms,pv){return new Promise(r=>{lines={};res=r;W.postMessage('setoption name Skill Level value '+l);W.postMessage('setoption name MultiPV value '+pv);W.postMessage('position fen '+fen);W.postMessage('go movetime '+ms)})}
+let D={},pvN=1;
+function fixLines(){const ds=Object.keys(D).map(Number).sort((a,b)=>b-a);let mx=0;ds.forEach(d=>mx=Math.max(mx,Object.keys(D[d]).length));lines={};for(const d of ds){if(Object.keys(D[d]).length>=Math.min(pvN,mx)){lines=D[d];break}}if(!Object.keys(lines).length&&ds.length)lines=D[ds[0]]}
+function onMsg(t){if(t.startsWith('info')&&t.includes(' pv ')){const m=t.match(/multipv (\d+)/),s=t.match(/score (cp|mate) (-?\d+)/),p=t.match(/ pv (\S+)/),d=t.match(/ depth (\d+)/);if(s&&p&&d&&!/bound/.test(t)){(D[d[1]]=D[d[1]]||{})[m?m[1]:1]={mv:p[1],sc:s[1]=='mate'?(s[2]>0?1e4-s[2]:-1e4-s[2]):+s[2]}}}else if(t.startsWith('bestmove')&&res){fixLines();const r=res;res=null;r(t.split(' ')[1])}}
+function ask(fen,l,ms,pv){return new Promise(r=>{lines={};D={};pvN=pv;res=r;W.postMessage('setoption name Skill Level value '+l);W.postMessage('setoption name MultiPV value '+pv);W.postMessage('position fen '+fen);W.postMessage('go movetime '+ms)})}
 async function halt(){run++;if(res){W.postMessage('stop');await new Promise(r=>{const o=res;res=u=>{o(u);r()}})}}
 const key=f=>f.split(' ').slice(0,4).join(' '),mv=u=>({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
 async function dark(m,l){
@@ -108,7 +110,7 @@ async function dark(m,l){
   if(C.in_checkmate())s+=1e5;C.undo();if(s>ts){ts=s;top=x.mv}}
  return top||bm}
 const over=()=>C.game_over()||C.history().length>=400;
-function play(u){const f0=C.fen(),k=key(f0),t=C.turn(),pa=PA&&PA.fen==f0?PA:null,o=C.move(mv(u));if(o){log.push({k,u,t});pend=!training&&pa?{pa,o,ply:C.history().length}:null;sfx()}}
+function play(u){const f0=C.fen(),k=key(f0),t=C.turn(),pa=PA&&PA.fen==f0?PA:null,o=C.move(mv(u));if(o){log.push({k,u,t});pend=!training&&pa?{pa,o,f0,ply:C.history().length}:null;sfx()}}
 async function loop(){const id=++run;while(id==run){await settle(id);if(id!=run)return;if(over())break;const t=C.turn(),p=cfg[t];draw();if(p.t=='h')return;
  const u=p.t=='d'?await dark(p.m,p.l):p.t=='a'?await alien(p.l):await ask(C.fen(),p.l,training?120:300,1);if(id!=run)return;play(u);hintMv=null;await sleep(training?20:250)}
  if(id==run){draw();fin()}}
@@ -145,7 +147,7 @@ function learn(txt){if(!txt.trim())return;const c=new Chess(),s=$('side').value;
  $('li').textContent=n?`Berhasil mempelajari ${n} langkah dari ${h.length} langkah.`:'Langkah tidak terbaca. Periksa format PGN/teks.'}
 $('fi').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{$('tx').value=t.slice(0,20000);learn(t)})};
 function tap(q){ctx();if(res)return;if(!cfg||over()||cfg[C.turn()].t!='h')return;const pc=C.get(q);
- if(sel&&C.moves({square:sel,verbose:true}).some(m=>m.to==q)){const f0=C.fen(),pa=PA&&PA.fen==f0?PA:null,o=C.move({from:sel,to:q,promotion:'q'});pend=pa&&o?{pa,o,ply:C.history().length}:null;sfx();sel=null;hintMv=null;draw();loop();return}
+ if(sel&&C.moves({square:sel,verbose:true}).some(m=>m.to==q)){const f0=C.fen(),pa=PA&&PA.fen==f0?PA:null,o=C.move({from:sel,to:q,promotion:'q'});pend=pa&&o?{pa,o,f0,ply:C.history().length}:null;sfx();sel=null;hintMv=null;draw();loop();return}
  sel=pc&&pc.color==C.turn()?q:null;draw()}
 const nm=t=>{const p=cfg[t];return p.t=='h'?'Kamu':p.t=='s'?`Stockfish Lv ${p.l}`:p.t=='a'?'Witty Alien • Gambit & Jebakan':`Dark SF • ${p.m=='d'?'Defensif':'Menyerang'}`};
 const ic=t=>`<img src="${({h:'me',s:'sf',d:'dark',a:'alien'})[cfg[t].t]}.${'da'.includes(cfg[t].t)?'png':'svg'}" alt="">`;
@@ -169,62 +171,73 @@ book:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M21 5c-1.11-.35-2.33-.5-3.5-
 const BG={brill:{n:'Brilian',c:'#1baca6',g:'!!'},great:{n:'Bagus Sekali',c:'#5c8bb0',g:'!'},best:{n:'Terbaik',c:'#96bc4b',g:IC.star},excellent:{n:'Sangat Baik',c:'#96bc4b',g:IC.thumb},good:{n:'Baik',c:'#a3c27a',g:IC.chk},book:{n:'Buku',c:'#a88865',g:IC.book},inacc:{n:'Kurang Akurat',c:'#f7c631',g:'?!'},mistake:{n:'Kesalahan',c:'#e58f2a',g:'?'},blunder:{n:'Blunder',c:'#ca3431',g:'??'}};
 const badge=k=>`<i class="bg" style="background:${BG[k].c}">${BG[k].g}</i>`;
 const wp=c=>{c=Math.max(-1000,Math.min(1000,c));return 50+50*(2/(1+Math.exp(-.00368208*c))-1)};
-function sacAfter(o){if(o.piece=='p'||o.piece=='k')return false;const rs=C.moves({verbose:true}).filter(r=>r.to==o.to&&r.captured);if(!rs.length)return false;let net=1e9;
- for(const r of rs){C.move({from:r.from,to:r.to,promotion:r.promotion||'q'});const rc=C.moves({verbose:true}).some(x=>x.to==o.to&&x.captured);C.undo();
-  net=Math.min(net,(o.captured?V[o.captured]:0)-V[o.piece]+(rc?V[r.piece]:0))}
- return net<=-2}
+function see(sq,d){const cs=C.moves({verbose:true}).filter(m=>m.to==sq&&m.captured);if(!cs.length||d>8)return 0;cs.sort((a,b)=>V[a.piece]-V[b.piece]);const m=cs[0];C.move({from:m.from,to:m.to,promotion:m.promotion||'q'});const g=V[m.captured]-see(sq,d+1);C.undo();return Math.max(0,g)}
+function sacNet(o){return(o.captured?V[o.captured]:0)-see(o.to,0)}
+const SUS=['inacc','mistake','blunder','brill','great'];
+const ana=async(f,ms,pv)=>{await ask(f,20,ms,pv);return{fen:f,l1:lines[1],l2:lines[2]}};
+function inBook(seq){return GB.some(g=>g.m.length>=seq.length&&seq.every((x,i)=>g.m[i]==x))}
 async function settle(id){if(training||!cfg)return;
- if(C.game_over()){if(pend){classify(pend,{sc:C.in_checkmate()?-1e4:0});pend=null}return}
+ if(C.game_over()){if(pend){const r=rate(pend,{sc:C.in_checkmate()?-1e4:0});if(r)an[pend.ply-1]=r;pend=null}return}
  if(!pend&&PA&&PA.fen==C.fen())return;
- const f=C.fen();await ask(f,20,250,2);if(id!=run)return;
- PA={fen:f,l1:lines[1],l2:lines[2]};
- if(pend){classify(pend,PA);pend=null}}
-function classify(p,af){if(!p||!p.pa||p.ply!=C.history().length)return;const b=p.pa.l1;if(!b)return;
- const so=af.l1?af.l1.sc:af.sc;if(so==null)return;const pl=-so,u=p.o.from+p.o.to+(p.o.promotion||''),isB=u==b.mv,wb=wp(b.sc),wpl=wp(pl),loss=isB?0:Math.max(0,wb-wpl);
+ const f=C.fen(),w=(cfg.w.t=='h'||cfg.b.t=='h')?550:380;const A=await ana(f,w,2);if(id!=run)return;PA=A;
+ if(pend){let r=rate(pend,A);if(r&&SUS.includes(r.cls)){const b2=await ana(pend.f0,1100,2);if(id!=run)return;const a2=await ana(f,1100,2);if(id!=run)return;PA=a2;r=rate(pend,a2,b2)||r}
+  if(r)an[pend.ply-1]=r;pend=null}}
+function rate(p,a,b){b=b||(p&&p.pa);if(!p||!b||!b.l1||p.ply!=C.history().length)return null;const bl=b.l1,so=a.l1?a.l1.sc:a.sc;if(so==null)return null;
+ const o=p.o,pl=-so,u=o.from+o.to+(o.promotion||''),isB=u==bl.mv,wb=wp(bl.sc),wpl=wp(pl),loss=isB?0:Math.max(0,wb-wpl);
  let c=isB||loss<.3?'best':loss<2.5?'excellent':loss<5?'good':loss<10?'inacc':loss<20?'mistake':'blunder';
- const l2=p.pa.l2;if(c=='best'&&l2&&wb-wp(l2.sc)>=12&&wb>25&&wb<97)c='great';
- if(loss<2.5&&wpl>=40&&wb<92&&sacAfter(p.o))c='brill';
- if(p.ply<=8&&['best','excellent','good','great'].includes(c))c='book';
- an[p.ply-1]={c:p.o.color,cls:c,loss}}
+ const h=C.history({verbose:true}),pm=h[p.ply-2],recap=o.captured&&pm&&pm.to==o.to;
+ if(c=='best'&&b.l2&&!recap&&wb-wp(b.l2.sc)>=15&&wb>25&&wb<95)c='great';
+ const book=inBook(h.slice(0,p.ply).map(m=>m.from+m.to+(m.promotion||'')));
+ if(!book&&loss<1.5&&wpl>=45&&wb<85&&['n','b','r','q'].includes(o.piece)&&sacNet(o)<=-2)c='brill';
+ else if((book||p.ply<=6)&&['best','excellent','good','great'].includes(c))c='book';
+ return{c:o.color,cls:c,loss}}
 function summ(){const S={w:{},b:{}},T={w:[],b:[]};an.forEach(a=>{if(!a)return;S[a.c][a.cls]=(S[a.c][a.cls]||0)+1;T[a.c].push(a.loss)});
  const acc=c=>{const l=T[c];if(!l.length)return '-';const a=l.reduce((x,y)=>x+y,0)/l.length;return Math.round(Math.max(0,Math.min(100,103.1668*Math.exp(-.04354*a)-3.1669)))};
  return ['w','b'].map(c=>`<b>${c=='w'?'Putih':'Hitam'}</b> • akurasi ${acc(c)}%<br><small>${Object.keys(BG).filter(k=>S[c][k]).map(k=>`${BG[k].n} ${S[c][k]}`).join(' • ')||'-'}</small>`).join('<br>')}
 const GB=[
-['w',"Gambit Raja (Muzio)","e2e4 e7e5 f2f4 e5f4 g1f3 g7g5 f1c4 g5g4 e1g1 g4f3 d1f3"],
-['w',"Gambit Denmark","e2e4 e7e5 d2d4 e5d4 c2c3 d4c3 f1c4 c3b2 c1b2"],
-['w',"Gambit Evans","e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 b2b4 c5b4 c2c3 b4a5 d2d4 e5d4 e1g1"],
-['w',"Gambit Smith-Morra","e2e4 c7c5 d2d4 c5d4 c2c3 d4c3 b1c3 b8c6 g1f3 d7d6 f1c4"],
-['w',"Gambit Blackmar-Diemer","d2d4 d7d5 e2e4 d5e4 b1c3 g8f6 f2f3 e4f3 g1f3"],
-['w',"Serangan Fried Liver (korban kuda)","e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 f3g5 d7d5 e4d5 f6d5 g5f7 e8f7 d1f3 f7e6 b1c3"],
-['w',"Jebakan Legal (korban ratu)","e2e4 e7e5 g1f3 d7d6 f1c4 c8g4 b1c3 g7g6 f3e5 g4d1 c4f7 e8e7 c3d5"],
-['w',"Gambit Skotlandia","e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4 g8f6 e1g1"],
-['b',"Gambit Latvia","e2e4 e7e5 g1f3 f7f5 f3e5 d8f6 d2d4 d7d6 e5c4 f5e4"],
-['b',"Serangan Balik Traxler","e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 f3g5 f8c5 g5f7 c5f2 e1f1 d8e7"],
-['b',"Gambit Englund","d2d4 e7e5 d4e5 b8c6 g1f3 d8e7 c1f4 e7b4"],
-['b',"Gambit Budapest","d2d4 g8f6 c2c4 e7e5 d4e5 f6g4 c1f4 b8c6 g1f3 f8b4 b1d2 d8e7"],
-['b',"Gambit Albin (jebakan Lasker)","d2d4 d7d5 c2c4 e7e5 d4e5 d5d4 e2e3 f8b4 c1d2 d4e3 d2b4 e3f2 e1e2 f2g1n"],
-['b',"Gambit Benko","d2d4 g8f6 c2c4 c7c5 d4d5 b7b5 c4b5 a7a6 b5a6 c8a6 b1c3 d7d6 e2e4 a6f1 e1f1 g7g6"]
-].map(a=>({s:a[0],n:a[1],m:a[2].split(' ')}));
-
-function gambit(t,h){const c=GB.filter(g=>g.s==t&&g.m.length>h.length&&h.every((x,i)=>g.m[i]==x));if(!c.length)return null;const g=c[Math.floor(Math.random()*c.length)];return{u:g.m[h.length],n:g.n}}
+['w',"Gambit Raja (Muzio)","e2e4 e7e5 f2f4 e5f4 g1f3 g7g5 f1c4 g5g4 e1g1 g4f3 d1f3",5],
+['w',"Gambit Denmark","e2e4 e7e5 d2d4 e5d4 c2c3 d4c3 f1c4 c3b2 c1b2",5],
+['w',"Serangan Fried Liver (korban kuda)","e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 f3g5 d7d5 e4d5 f6d5 g5f7 e8f7 d1f3 f7e6 b1c3",5],
+['w',"Jebakan Legal (korban ratu)","e2e4 e7e5 g1f3 d7d6 f1c4 c8g4 b1c3 g7g6 f3e5 g4d1 c4f7 e8e7 c3d5",5],
+['w',"Jebakan Mat Pelajar (Qh5)","e2e4 e7e5 f1c4 b8c6 d1h5 g8f6 h5f7",4],
+['w',"Gambit Evans","e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 b2b4 c5b4 c2c3 b4a5 d2d4 e5d4 e1g1",1],
+['w',"Gambit Smith-Morra","e2e4 c7c5 d2d4 c5d4 c2c3 d4c3 b1c3 b8c6 g1f3 d7d6 f1c4",1],
+['w',"Gambit Blackmar-Diemer","d2d4 d7d5 e2e4 d5e4 b1c3 g8f6 f2f3 e4f3 g1f3",1],
+['w',"Gambit Skotlandia","e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4 g8f6 e1g1",1],
+['b',"Gambit Latvia","e2e4 e7e5 g1f3 f7f5 f3e5 d8f6 d2d4 d7d6 e5c4 f5e4",5],
+['b',"Serangan Balik Traxler","e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 f3g5 f8c5 g5f7 c5f2 e1f1 d8e7",5],
+['b',"Gambit Englund","d2d4 e7e5 d4e5 b8c6 g1f3 d8e7 c1f4 e7b4",5],
+['b',"Gambit Budapest","d2d4 g8f6 c2c4 e7e5 d4e5 f6g4 c1f4 b8c6 g1f3 f8b4 b1d2 d8e7",1],
+['b',"Gambit Albin (jebakan Lasker)","d2d4 d7d5 c2c4 e7e5 d4e5 d5d4 e2e3 f8b4 c1d2 d4e3 d2b4 e3f2 e1e2 f2g1n",1],
+['b',"Gambit Benko","d2d4 g8f6 c2c4 c7c5 d4d5 b7b5 c4b5 a7a6 b5a6 c8a6 b1c3 d7d6 e2e4 a6f1 e1f1 g7g6",1]
+].map(a=>({s:a[0],n:a[1],m:a[2].split(' '),w:a[3]}));
+function gambit(t,h){const c=GB.filter(g=>g.s==t&&g.m.length>h.length&&h.every((x,i)=>g.m[i]==x));if(!c.length)return null;let r=Math.random()*c.reduce((a,g)=>a+g.w,0);for(const g of c){r-=g.w;if(r<=0)return{u:g.m[h.length],n:g.n,sig:g.w>1}}const g=c[0];return{u:g.m[h.length],n:g.n,sig:g.w>1}}
 function mate2(){for(const s of C.moves()){if(!s.endsWith('+'))continue;C.move(s);const rs=C.moves();let ok=rs.length>0;
   if(ok)for(const x of rs){C.move(x);const m=C.moves().some(y=>y.endsWith('#'));C.undo();if(!m){ok=false;break}}
   C.undo();if(ok)return s}return null}
-function trapOf(u){const o=C.move(mv(u));if(!o)return null;const r={san:o.san,mate:C.in_checkmate(),chk:C.in_check(),n:0,v:0,ex:'',sac:false,bad:false};
+function mateMove(){const v=C.moves({verbose:true}),m1=v.find(m=>m.san.endsWith('#'));if(m1)return{u:m1.from+m1.to+(m1.promotion||''),n:1};
+ for(const m of v){if(!m.san.endsWith('+'))continue;C.move({from:m.from,to:m.to,promotion:m.promotion||'q'});const rs=C.moves();let ok=rs.length>0;
+  if(ok)for(const x of rs){C.move(x);const mm=C.moves().some(y=>y.endsWith('#'));C.undo();if(!mm){ok=false;break}}
+  C.undo();if(ok)return{u:m.from+m.to+(m.promotion||''),n:2}}return null}
+function trapOf(u){const o=C.move(mv(u));if(!o)return null;const r={san:o.san,mate:C.in_checkmate(),chk:C.in_check(),n:0,v:0,ex:'',sac:false,bad:false,thr:false};
  if(!r.mate){if(C.in_stalemate()||C.moves().some(s=>s.endsWith('#')))r.bad=true;
-  else{r.sac=sacAfter(o);let bv=-1;for(const q of C.moves({verbose:true})){C.move({from:q.from,to:q.to,promotion:q.promotion||'q'});let mt=C.moves().find(s=>s.endsWith('#')),m2=null;if(!mt&&q.captured)m2=mate2();C.undo();
-   if(mt||m2){r.n++;const b=q.captured?V[q.captured]:0;r.v+=1+b;if(b>bv){bv=b;r.ex=mt?`kalau lawan main ${q.san}, aku skakmat dengan ${mt}`:`kalau lawan main ${q.san}, aku skak dengan ${m2} lalu skakmat`}}}}}
+  else{r.sac=(o.piece!='p'&&o.piece!='k')&&sacNet(o)<=-2;
+   if(!r.chk){const p=C.fen().split(' ');p[1]=o.color;p[3]='-';try{r.thr=new Chess(p.join(' ')).moves().some(s=>s.endsWith('#'))}catch(e){}}
+   let bv=-1;for(const q of C.moves({verbose:true})){C.move({from:q.from,to:q.to,promotion:q.promotion||'q'});let mt=C.moves().find(s=>s.endsWith('#')),m2=null;if(!mt&&q.captured)m2=mate2();C.undo();
+    if(mt||m2){r.n++;const b=q.captured?V[q.captured]:0;r.v+=1+b;if(b>bv){bv=b;r.ex=mt?`kalau lawan main ${q.san}, aku skakmat dengan ${mt}`:`kalau lawan main ${q.san}, aku skak dengan ${m2} lalu skakmat`}}}}}
  C.undo();return r}
 const say=t=>{const e=$('alt');if(e)e.textContent=t},QP=['Sabar… umpan berikutnya sedang kupasang.','Langkah tenang sebelum badai.','Aku menyiapkan jebakan di sisi lain.','Kuncinya: bikin lawan merasa menang.'];
 async function alien(l){const f=C.fen(),t=C.turn(),h=C.history({verbose:true}).map(m=>m.from+m.to+(m.promotion||''));
- const g=gambit(t,h);if(g&&C.moves({verbose:true}).some(m=>m.from+m.to+(m.promotion||'')==g.u)){AS.gam++;if(!AS.names.includes(g.n))AS.names.push(g.n);say(`${g.n} — umpan terpasang, ambil kalau berani!`);return g.u}
+ const mm=mateMove();if(mm){say(mm.n==1?'Skakmat! Sesuai rencana.':'Skakmat dalam 2 langkah — tidak ada jalan keluar!');return mm.u}
+ const g=gambit(t,h);if(g&&C.moves({verbose:true}).some(m=>m.from+m.to+(m.promotion||'')==g.u)){AS.gam++;if(!AS.names.includes(g.n))AS.names.push(g.n);say(`${g.sig?'Gambit Witty • ':''}${g.n} — umpan terpasang, ambil kalau berani!`);return g.u}
  const bm=await ask(f,l,150+l*30,8),L=Object.values(lines);if(!L.length)return bm;
+ const ms=L.filter(x=>x.sc>=9000).sort((a,b)=>b.sc-a.sc)[0];if(ms){say(`Skakmat paksa dalam ${1e4-ms.sc} langkah.`);return ms.mv}
  const best=Math.max(...L.map(x=>x.sc));let top=null,ts=-1e9,ti=null;
- for(const x of L){const tr=trapOf(x.mv);if(!tr||tr.bad)continue;const tol=tr.n&&tr.sac?230:tr.n?170:tr.chk?100:50;if(best-x.sc>tol)continue;
-  const s=x.sc+(tr.mate?1e5:0)+(tr.n?70+40*Math.min(tr.n,4)+tr.v*12:0)+(tr.chk?35:0)+(tr.sac&&(tr.n||tr.chk)?45:0)+Math.random()*12;
+ for(const x of L){const tr=trapOf(x.mv);if(!tr||tr.bad)continue;const tol=(tr.n&&tr.sac)||tr.thr?260:tr.n?180:tr.chk?110:50;if(best-x.sc>tol)continue;
+  const s=x.sc+(tr.mate?1e5:0)+(tr.thr?90:0)+(tr.n?70+40*Math.min(tr.n,4)+tr.v*12:0)+(tr.chk?45:0)+(tr.sac&&(tr.n||tr.chk||tr.thr)?45:0)+Math.random()*12;
   if(s>ts){ts=s;top=x.mv;ti=tr}}
  if(!top)return bm;
- if(ti.mate)say('Skakmat! Sesuai rencana.');else if(ti.n){AS.set++;say(`Jebakan di ${ti.san}${ti.sac?' (korban bidak)':''}: ${ti.ex}.`)}else if(ti.chk)say(`Skak cepat lewat ${ti.san} — jangan lengah.`);else say(QP[Math.floor(Math.random()*QP.length)]);
+ if(ti.mate)say('Skakmat! Sesuai rencana.');else if(ti.n){AS.set++;say(`Jebakan di ${ti.san}${ti.sac?' (korban bidak)':''}: ${ti.ex}.`)}else if(ti.thr)say(`${ti.san} mengancam skakmat — lawan harus bertahan!`);else if(ti.chk)say(`Skak cepat lewat ${ti.san} — jangan lengah.`);else say(QP[Math.floor(Math.random()*QP.length)]);
  return top}
 
 function draw(){if(!cfg)return;fit();const b=C.board(),h=C.history({verbose:true}),lm=h[h.length-1],mk=an[h.length-1],ts=sel?C.moves({square:sel,verbose:true}).map(m=>m.to):[];
