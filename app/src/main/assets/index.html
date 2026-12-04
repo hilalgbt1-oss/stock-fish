@@ -6,7 +6,7 @@
 body{margin:0;background:radial-gradient(circle at 50% -10%,#241a47,var(--bg) 60%);color:var(--tx);font:15px system-ui;min-height:100vh}
 .scr{display:none;padding:14px;max-width:520px;margin:auto}.scr.on{display:block}
 h1{margin:4px 0;text-align:center;letter-spacing:6px;font-size:30px;background:linear-gradient(90deg,var(--gd),var(--ac));-webkit-background-clip:text;color:transparent}
-.logo{text-align:center;margin-top:18px;animation:fl 3s ease-in-out infinite}.logo img{width:140px;height:140px;filter:drop-shadow(0 0 18px var(--ac))}.mb i img,.av img{width:100%;height:100%;border-radius:50%;display:block}.av{overflow:hidden;padding:0}
+.logo{text-align:center;margin-top:18px;animation:fl 3s ease-in-out infinite}.logo img{width:190px;height:190px;border-radius:28px;box-shadow:0 0 30px #8b5cf6aa}.mb i img,.av img{width:100%;height:100%;border-radius:50%;display:block}.av{overflow:hidden;padding:0}
 @keyframes fl{50%{transform:translateY(-8px)}}
 .sub{text-align:center;color:var(--mu);margin:2px 0 14px;font-size:13px}
 .mb{display:flex;gap:14px;align-items:center;background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:9px 0;cursor:pointer}
@@ -38,11 +38,11 @@ textarea{width:100%;height:130px}
 </style></head><body>
 
 <section id="menu" class="scr on">
- <div class="logo"><img src="dark.svg" alt=""></div><h1>DARK CATUR</h1><p class="sub">Stockfish • Memori • Gaya Bermain</p>
+ <div class="logo"><img src="logo.png" alt=""></div><h1>DARK CATUR</h1><p class="sub">Stockfish • Memori • Gaya Bermain</p>
  <div class="mb" onclick="setup('hs')"><i>♟</i><div><b>Lawan Stockfish</b><small>Atur level 0–20</small></div></div>
  <div class="mb" onclick="setup('ss')"><i>⚔️</i><div><b>Stockfish vs Stockfish</b><small>Tonton dua mesin bertanding</small></div></div>
- <div class="mb dk" onclick="setup('hd')"><i><img src="dark.svg" alt=""></i><div><b>Lawan Dark Stockfish</b><small>Defensif atau menyerang, punya memori</small></div></div>
- <div class="mb dk" onclick="setup('ds')"><i><img src="dark.svg" alt=""></i><div><b>Dark vs Stockfish</b><small>Tonton Dark melawan Stockfish</small></div></div>
+ <div class="mb dk" onclick="setup('hd')"><i><img src="dark.png" alt=""></i><div><b>Lawan Dark Stockfish</b><small>Defensif atau menyerang, punya memori</small></div></div>
+ <div class="mb dk" onclick="setup('ds')"><i><img src="dark.png" alt=""></i><div><b>Dark vs Stockfish</b><small>Tonton Dark melawan Stockfish</small></div></div>
  <div class="mb dk" onclick="setup('tr')"><i>🧠</i><div><b>Latih Dark</b><small>Bertanding berulang, simpan langkah menang</small></div></div>
  <div class="mb dk" onclick="show('learn')"><i>📚</i><div><b>Belajar Gaya</b><small>Dari file PGN atau teks langkah</small></div></div>
  <p class="sub" id="mem"></p><p class="sub" id="eng">Memuat mesin…</p>
@@ -139,7 +139,7 @@ function tap(q){ctx();if(!cfg||over()||cfg[C.turn()].t!='h')return;const pc=C.ge
  if(sel&&C.moves({square:sel,verbose:true}).some(m=>m.to==q)){C.move({from:sel,to:q,promotion:'q'});sfx();sel=null;hintMv=null;draw();loop();return}
  sel=pc&&pc.color==C.turn()?q:null;draw()}
 const nm=t=>{const p=cfg[t];return p.t=='h'?'Kamu':p.t=='s'?`Stockfish Lv ${p.l}`:`Dark SF • ${p.m=='d'?'Defensif':'Menyerang'}`};
-const ic=t=>`<img src="${({h:'me',s:'sf',d:'dark'})[cfg[t].t]}.svg" alt="">`;
+const ic=t=>`<img src="${({h:'me',s:'sf',d:'dark'})[cfg[t].t]}.${cfg[t].t=='d'?'png':'svg'}" alt="">`;
 function fit(){const s=Math.max(240,Math.min(innerWidth-28,492,innerHeight-250));const b=$('bd');b.style.width=b.style.height=s+'px';b.style.setProperty('--fs',Math.floor(s/8*.82)+'px')}
 addEventListener('resize',fit);
 let AC=null;function ctx(){if(!AC){const X=window.AudioContext||window.webkitAudioContext;if(X)AC=new X()}if(AC&&AC.state=='suspended')AC.resume();return AC}
