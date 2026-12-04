@@ -115,7 +115,7 @@ async function toMenu(){await halt();training=false;$('over').classList.remove('
 async function undo(){if(training||!cfg||!Object.values(cfg).some(p=>p.t=='h'))return;await halt();if(C.history().length){C.undo();if(C.history().length&&cfg[C.turn()].t!='h')C.undo()}sel=null;hintMv=null;$('over').classList.remove('on');draw();loop()}
 async function hint(){if(!cfg||over()||cfg[C.turn()].t!='h'||res)return;const u=await ask(C.fen(),20,600,1);hintMv=mv(u);draw()}
 function setup(m){MODE=m;const T={hs:'Lawan Stockfish',ss:'Stockfish vs Stockfish',hd:'Lawan Dark Stockfish',ds:'Dark vs Stockfish',tr:'Latih Dark'};$('stt').textContent=T[m];
- document.querySelectorAll('.f').forEach(e=>e.style.display=e.dataset.for.split(' ').includes(m)?'':'none');
+ document.querySelectorAll('#sheet .f').forEach(e=>e.style.display=(e.dataset.for||'').split(' ').includes(m)?'':'none');
  $('cl').textContent=m=='ds'?'Warna Dark':'Warna kamu';$('ll').textContent=m=='hd'?'Kekuatan Dark ':'Level Stockfish ';$('sheet').classList.add('on')}
 async function go(){if(!W){alert('Mesin belum siap');return}$('sheet').classList.remove('on');await halt();
  const m=MODE,lv=+$('lv').value,st=$('sty').value;let c=$('col').value;if(c=='r')c=Math.random()<.5?'w':'b';const o=c=='w'?'b':'w';

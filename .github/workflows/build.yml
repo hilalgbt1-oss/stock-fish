@@ -15,15 +15,13 @@ jobs:
       - name: Ambil Stockfish dan chess.js
         run: |
           mkdir -p t && cd t
-          npm pack stockfish >/dev/null && mkdir sf && tar xzf stockfish-*.tgz -C sf
-          npm pack chess.js@0.13.4 >/dev/null && mkdir cj && tar xzf chess.js-*.tgz -C cj
+          npm pack stockfish@19.0.1 >/dev/null && mkdir sf && tar xzf stockfish-*.tgz -C sf
           J=$(find sf -name '*lite-single*.js' | head -1)
           [ -z "$J" ] && J=$(find sf -name '*single*.js' | head -1)
           echo "Engine: $J"; ls "$(dirname $J)"
           A=../app/src/main/assets; mkdir -p $A/engine
           cp "$J" "${J%.js}.wasm" $A/engine/
           echo "{\"js\":\"$(basename $J)\"}" > $A/engine/engine.json
-          cp cj/package/chess.js $A/chess.js
       - uses: gradle/actions/setup-gradle@v3
         with: {gradle-version: '8.5'}
       - run: gradle assembleDebug --no-daemon
