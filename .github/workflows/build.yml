@@ -26,7 +26,14 @@ jobs:
           echo "{\"js\":\"$(basename $J)\"}" > $A/engine/engine.json
       - uses: gradle/actions/setup-gradle@v3
         with: {gradle-version: '8.5'}
-      - run: gradle assembleDebug --no-daemon
+      - name: Build APK
+        run: gradle assembleDebug --no-daemon --stacktrace > build.log 2>&1 || (tail -80 build.log; cp build.log /tmp/; exit 1)
+      - name: Log error
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: buildlog
+          files: build.log
       - uses: actions/upload-artifact@v4
         with: {name: DarkCatur-apk, path: app/build/outputs/apk/debug/*.apk}
       - uses: softprops/action-gh-release@v2
