@@ -28,6 +28,8 @@ jobs:
         with: {gradle-version: '8.5'}
       - name: Build APK
         run: gradle assembleDebug --no-daemon --stacktrace > build.log 2>&1 || (tail -80 build.log; cp build.log /tmp/; exit 1)
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk chess.ai.apk
       - name: Log error
         if: failure()
         uses: softprops/action-gh-release@v2
@@ -35,9 +37,9 @@ jobs:
           tag_name: buildlog
           files: build.log
       - uses: actions/upload-artifact@v4
-        with: {name: DarkCatur-apk, path: app/build/outputs/apk/debug/*.apk}
+        with: {name: chess.ai-apk, path: chess.ai.apk}
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Dark Catur APK (terbaru)
-          files: app/build/outputs/apk/debug/*.apk
+          name: chess.ai APK (terbaru)
+          files: chess.ai.apk

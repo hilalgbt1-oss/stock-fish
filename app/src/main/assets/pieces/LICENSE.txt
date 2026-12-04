@@ -1,0 +1,1 @@
+Chess pieces: cburnett set by Colin M.L. Burnett (GPLv2+ / BSD / GFDL), taken from the chessground package (lichess).
