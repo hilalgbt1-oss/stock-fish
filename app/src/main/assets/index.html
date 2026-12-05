@@ -123,6 +123,10 @@ select,input,textarea{background:rgba(120,120,128,.24);border:0;border-radius:12
 .fld{margin:10px 2px}.fld>b{display:block;color:var(--mu);font-size:11px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:2px}.fld>div{font-size:15px;line-height:1.45;user-select:text;-webkit-user-select:text;word-break:break-word}
 .tg{display:inline-block;padding:2px 9px;border-radius:8px;background:rgba(120,120,128,.28);font-size:12px;margin-right:4px}
 .card2{background:var(--cd);border-radius:16px;padding:12px;margin:10px 0}#gti{width:100%;box-sizing:border-box;padding:10px;color:#fff;font-size:14px;margin:6px 0}#gtr{margin-top:8px}
+html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#bd,#rb,#gbd{contain:layout style;box-shadow:0 6px 18px #000a,0 0 0 .5px #ffffff22}
+.s.lm{box-shadow:none;background-image:linear-gradient(#ffd60a55,#ffd60a55)}.s.x{box-shadow:none;background-image:linear-gradient(#ffd60aaa,#ffd60aaa)}
+.pp{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px}.pp img{width:52px;height:52px}.pp small{font-size:12px}
 </style></head><body>
 
 <section id="menu" class="scr on">
@@ -137,6 +141,7 @@ select,input,textarea{background:rgba(120,120,128,.24);border:0;border-radius:12
  <div class="sec">Witty Alien</div>
  <div class="mb al" onclick="setup('ha')"><i><img src="alien.png" alt=""></i><div><b>Lawan Witty Alien</b><small>Gambit &amp; jebakan, skakmat tercepat</small></div></div>
  <div class="mb al" onclick="setup('as')"><i><img src="alien.png" alt=""></i><div><b>Witty Alien vs Stockfish</b><small>Tonton Alien memasang jebakan</small></div></div>
+ <div class="mb al" onclick="setup('ad')"><i><img src="alien.png" alt=""></i><div><b>Witty Alien vs Dark SF</b><small>Bot lawan bot: Alien Gambit melawan Dark</small></div></div>
  <div class="sec">Fun</div>
  <div class="mb gp" onclick="setup('gp')"><i><img src="gpt.png" alt=""></i><div><b>ChatGPT Chess</b><small>Mode kacau: kejadian acak + komentar AI ala pro</small></div></div>
  <div class="sec">Latihan</div>
@@ -193,6 +198,7 @@ select,input,textarea{background:rgba(120,120,128,.24);border:0;border-radius:12
  <p class="sub" id="li"></p>
 </section>
 
+<div class="ov" id="pro" onclick="if(event.target==this)this.classList.remove('on')"><div class="card"><h2 style="margin:0 0 10px">Promosi pion</h2><p class="sub" style="margin:0 0 10px">Pilih bidak pengganti</p><div class="row" id="pcs"></div></div></div>
 <div class="ov" id="anp"><div class="card"><h2 style="margin:0 0 4px">Sedang menganalisis pertandingan</h2><p class="sub" id="ans"></p><div id="anpbar"><i id="anpb"></i></div><h1 id="anpt">0%</h1><p class="sub">Tunggu sampai selesai, hasilnya langsung bisa ditonton.</p><button class="g" onclick="anCancel()">Batal</button></div></div>
 
 <div id="sheet"><div class="card"><h2 id="stt" style="margin:0 0 6px"></h2>
@@ -204,11 +210,11 @@ select,input,textarea{background:rgba(120,120,128,.24);border:0;border-radius:12
  <div class="f" data-for="gp"><label>Base URL</label><input id="gu"></div>
  <div class="f" data-for="gp"><label>Model</label><input id="gm"></div>
  <div class="f" data-for="hh"><label>Papan berputar otomatis tiap giliran</label><select id="fl"><option value="1">Ya</option><option value="0">Tidak</option></select></div>
- <div class="f" data-for="hs hd ds ha as gp"><label id="cl">Warna</label><select id="col"><option value="w">Putih</option><option value="b">Hitam</option><option value="r">Acak</option></select></div>
- <div class="f" data-for="hs hd ds tr ha as"><label><span id="ll">Level</span><b id="lvv">10</b></label><input type="range" id="lv" min="0" max="20" value="10" oninput="lvv.textContent=this.value"></div>
+ <div class="f" data-for="hs hd ds ha as ad gp"><label id="cl">Warna</label><select id="col"><option value="w">Putih</option><option value="b">Hitam</option><option value="r">Acak</option></select></div>
+ <div class="f" data-for="hs hd ds tr ha as ad"><label><span id="ll">Level</span><b id="lvv">10</b></label><input type="range" id="lv" min="0" max="20" value="10" oninput="lvv.textContent=this.value"></div>
  <div class="f" data-for="ss"><label>Level Putih <b id="lwv">10</b></label><input type="range" id="lw" min="0" max="20" value="10" oninput="lwv.textContent=this.value"></div>
  <div class="f" data-for="ss"><label>Level Hitam <b id="lbv">10</b></label><input type="range" id="lb" min="0" max="20" value="10" oninput="lbv.textContent=this.value"></div>
- <div class="f" data-for="hd ds tr"><label>Gaya Dark</label><select id="sty"><option value="d">Defensif (aman, tanpa blunder)</option><option value="a">Menyerang</option></select></div>
+ <div class="f" data-for="hd ds tr ad"><label>Gaya Dark</label><select id="sty"><option value="d">Defensif (aman, tanpa blunder)</option><option value="a">Menyerang</option></select></div>
  <div class="f" data-for="tr"><label>Jumlah game latihan</label><input type="number" id="tn" min="1" value="10"></div>
  <div class="row"><button class="g" onclick="sheet.classList.remove('on')">Batal</button><button onclick="go()">Mulai</button></div>
 </div></div>
@@ -255,7 +261,7 @@ async function dark(m,l){
  return top||bm}
 const over=()=>C.game_over()||C.history().length>=400;
 function play(u){const k=key(C.fen()),t=C.turn(),o=C.move(mv(u));if(o){log.push({k,u,t});if(!training)bgPush(o);sfx()}}
-async function loop(){const id=++run;while(id==run){await settle(id);if(id!=run)return;if(over())break;const t=C.turn(),p=cfg[t];draw();if(p.t=='h')return;
+async function loop(){const id=++run;while(id==run){await settle(id);if(id!=run)return;if(over())break;const t=C.turn(),p=cfg[t];draw();if(p.t=='h')return;await frame();if(id!=run)return;
  const u=p.t=='d'?await dark(p.m,p.l):p.t=='a'?await alien(p.l):await ask(C.fen(),p.l,training?120:300,1);if(id!=run)return;play(u);hintMv=null;await sleep(training?20:250)}
  if(id==run){draw();fin()}}
 async function fin(){const mate=C.in_checkmate(),w=mate?(C.turn()=='w'?'b':'w'):null;let n=0;
@@ -269,9 +275,9 @@ async function newG(){if(F){fnew();return}if(!cfg)return;await halt();training=f
 async function toMenu(){stopAuto();await halt();F=null;$('game').classList.remove('fun');training=false;bgStop();$('over').classList.remove('on');mem();show('menu')}
 async function undo(){if(training||!cfg||!Object.values(cfg).some(p=>p.t=='h'))return;await halt();if(C.history().length){C.undo();if(C.history().length&&cfg[C.turn()].t!='h')C.undo()}bgTrunc(C.history().length);sel=null;hintMv=null;$('over').classList.remove('on');draw();loop()}
 async function hint(){if(!cfg||over()||cfg[C.turn()].t!='h'||res)return;UI.hint();const u=await ask(C.fen(),20,600,1);hintMv=mv(u);draw()}
-function setup(m){MODE=m;if(m=='gp')fsetup();const T={gp:'ChatGPT Chess',hh:'Main Berdua',hs:'Lawan Stockfish',ss:'Stockfish vs Stockfish',hd:'Lawan Dark Stockfish',ds:'Dark vs Stockfish',tr:'Latih Dark',ha:'Lawan Witty Alien',as:'Witty Alien vs Stockfish'};$('stt').textContent=T[m];
+function setup(m){MODE=m;if(m=='gp')fsetup();const T={gp:'ChatGPT Chess',hh:'Main Berdua',hs:'Lawan Stockfish',ss:'Stockfish vs Stockfish',hd:'Lawan Dark Stockfish',ds:'Dark vs Stockfish',tr:'Latih Dark',ha:'Lawan Witty Alien',as:'Witty Alien vs Stockfish',ad:'Witty Alien vs Dark SF'};$('stt').textContent=T[m];
  document.querySelectorAll('#sheet .f').forEach(e=>e.style.display=(e.dataset.for||'').split(' ').includes(m)?'':'none');
- $('cl').textContent=m=='ds'?'Warna Dark':m=='as'?'Warna Alien':'Warna kamu';$('ll').textContent=m=='hd'?'Kekuatan Dark ':m=='ha'?'Kekuatan Alien ':'Level Stockfish ';$('sheet').classList.add('on')}
+ $('cl').textContent=m=='ds'?'Warna Dark':m=='as'||m=='ad'?'Warna Alien':'Warna kamu';$('ll').textContent=m=='hd'||m=='ad'?'Kekuatan Dark ':m=='ha'?'Kekuatan Alien ':'Level Stockfish ';$('sheet').classList.add('on')}
 async function go(){if(!W){alert('Mesin belum siap');return}$('oan').style.display='none';UI.start();$('sheet').classList.remove('on');await halt();F=null;$('game').classList.remove('fun');$('alImg').src='alien.png';
  const m=MODE,lv=+$('lv').value,st=$('sty').value;let c=$('col').value;if(c=='r')c=Math.random()<.5?'w':'b';const o=c=='w'?'b':'w';if(m=='gp'){return fgo(c)}
  const S=l=>({t:'s',l}),D=l=>({t:'d',l,m:st}),H={t:'h',l:0};
@@ -279,7 +285,7 @@ async function go(){if(!W){alert('Mesin belum siap');return}$('oan').style.displ
  FLIP2=false;if(m=='hh'){cfg={w:H,b:H};FLIP2=$('fl').value=='1'}
  if(m=='hs')cfg={[c]:H,[o]:S(lv)};if(m=='hd')cfg={[c]:H,[o]:D(lv)};
  if(m=='ha')cfg={[c]:H,[o]:{t:'a',l:lv}};if(m=='as')cfg={[c]:{t:'a',l:20},[o]:S(lv)};
- if(m=='ss')cfg={w:S(+$('lw').value),b:S(+$('lb').value)};if(m=='ds')cfg={[c]:D(20),[o]:S(lv)};
+ if(m=='ad')cfg={[c]:{t:'a',l:20},[o]:D(lv)};if(m=='ss')cfg={w:S(+$('lw').value),b:S(+$('lb').value)};if(m=='ds')cfg={[c]:D(20),[o]:S(lv)};
  orient=(m=='hs'||m=='hd'||m=='ha')?c:'w';show('game');newG()}
 async function train(n,l,st){training=true;let win=0;
  for(let i=0;i<n&&training;i++){const dw=i%2==0,D={t:'d',l:20,m:st},S={t:'s',l};cfg={w:dw?D:S,b:dw?S:D};orient='w';C.reset();log=[];const id=run+1;
@@ -292,11 +298,16 @@ function learn(txt){if(!txt.trim())return;const c=new Chess(),s=$('side').value;
  for(const m of h){const t=g.turn();if(s=='x'||s==t){A('bookAdd',key(g.fen()),m.from+m.to+(m.promotion||''),2);n++}g.move(m)}
  $('li').textContent=n?`Berhasil mempelajari ${n} langkah dari ${h.length} langkah.`:'Langkah tidak terbaca. Periksa format PGN/teks.'}
 $('fi').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{$('tx').value=t.slice(0,20000);learn(t)})};
+function doMove(f,t,p){const o=C.move({from:f,to:t,promotion:p});if(o&&!training)bgPush(o);sfx();sel=null;hintMv=null;draw();loop()}
+function askPromo(f,t,col){const N={q:'Ratu',r:'Benteng',b:'Gajah',n:'Kuda'};$('pcs').innerHTML=['q','r','b','n'].map(p=>`<button class="g pp" onclick="pickPromo('${f}','${t}','${p}')"><img src="pieces/${col}${p.toUpperCase()}.svg" alt=""><small>${N[p]}</small></button>`).join('');$('pro').classList.add('on');UI.pick()}
+function pickPromo(f,t,p){$('pro').classList.remove('on');UI.sel();doMove(f,t,p)}
 function tap(q){ctx();if(F)return ftap(q);if(res)return;if(!cfg||over()||cfg[C.turn()].t!='h')return;const pc=C.get(q);
- if(sel&&C.moves({square:sel,verbose:true}).some(m=>m.to==q)){const o=C.move({from:sel,to:q,promotion:'q'});if(o&&!training)bgPush(o);sfx();sel=null;hintMv=null;draw();loop();return}
+ if(sel){const ms=C.moves({square:sel,verbose:true}).filter(m=>m.to==q);if(ms.length){if(ms[0].promotion){askPromo(sel,q,ms[0].color);return}doMove(sel,q,'q');return}}
  const was=sel;sel=pc&&pc.color==C.turn()?q:null;if(sel&&sel!=was)UI.pick();else if(was&&!sel)UI.drop();draw()}
 const nm=t=>{const p=cfg[t];return p.t=='h'?(cfg.w.t=='h'&&cfg.b.t=='h'?(t=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam'):'Kamu'):p.t=='s'?`Stockfish Lv ${p.l}`:p.t=='a'?'Witty Alien • Gambit & Jebakan':`Dark SF • ${p.m=='d'?'Defensif':'Menyerang'}`};
 const ic=t=>`<img src="${({h:'me',s:'sf',d:'dark',a:'alien'})[cfg[t].t]}.${'da'.includes(cfg[t].t)?'png':'svg'}" alt="">`;
+function setBoard(bd,html){const t=document.createElement('template');t.innerHTML=html;const n=t.content.children;if(bd.children.length!=n.length){bd.innerHTML=html;return}for(let i=0;i<n.length;i++){const a=bd.children[i];if(a.outerHTML!==n[i].outerHTML)a.replaceWith(n[i].cloneNode(true))}}
+const yl=()=>new Promise(r=>setTimeout(r,0)),frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
 function fit(){const s=Math.max(240,Math.min(innerWidth-28,492,innerHeight-250));const b=$('bd');b.style.width=b.style.height=s+'px';b.style.setProperty('--fs',Math.floor(s/8*.82)+'px')}
 addEventListener('resize',fit);
 let AC=null,BUS=null,MUTE=false;try{MUTE=localStorage.getItem('mute')=='1'}catch(e){}
@@ -482,12 +493,12 @@ function trapOf(u){const o=C.move(mv(u));if(!o)return null;const r={san:o.san,ma
  C.undo();return r}
 const say=t=>{const e=$('alt');if(e)e.textContent=t},QP=['Sabar… umpan berikutnya sedang kupasang.','Langkah tenang sebelum badai.','Aku menyiapkan jebakan di sisi lain.','Kuncinya: bikin lawan merasa menang.'];
 async function alien(l){const f=C.fen(),t=C.turn(),h=C.history({verbose:true}).map(m=>m.from+m.to+(m.promotion||''));
- const mm=mateMove();if(mm){say(mm.n==1?'Skakmat! Sesuai rencana.':'Skakmat dalam 2 langkah — tidak ada jalan keluar!');return mm.u}
+ await yl();const mm=mateMove();if(mm){say(mm.n==1?'Skakmat! Sesuai rencana.':'Skakmat dalam 2 langkah — tidak ada jalan keluar!');return mm.u}
  const g=gambit(t,h);if(g&&C.moves({verbose:true}).some(m=>m.from+m.to+(m.promotion||'')==g.u)){AS.gam++;if(!AS.names.includes(g.n))AS.names.push(g.n);say(`${g.sig?'Gambit Witty • ':''}${g.n} — umpan terpasang, ambil kalau berani!`);return g.u}
  const bm=await ask(f,l,150+l*30,8),L=Object.values(lines);if(!L.length)return bm;
  const ms=L.filter(x=>x.sc>=9000).sort((a,b)=>b.sc-a.sc)[0];if(ms){say(`Skakmat paksa dalam ${1e4-ms.sc} langkah.`);return ms.mv}
  const best=Math.max(...L.map(x=>x.sc));let top=null,ts=-1e9,ti=null;
- for(const x of L){const tr=trapOf(x.mv);if(!tr||tr.bad)continue;const tol=(tr.n&&tr.sac)||tr.thr?260:tr.n?180:tr.chk?110:50;if(best-x.sc>tol)continue;
+ for(const x of L){await yl();const tr=trapOf(x.mv);if(!tr||tr.bad)continue;const tol=(tr.n&&tr.sac)||tr.thr?260:tr.n?180:tr.chk?110:50;if(best-x.sc>tol)continue;
   const s=x.sc+(tr.mate?1e5:0)+(tr.thr?90:0)+(tr.n?70+40*Math.min(tr.n,4)+tr.v*12:0)+(tr.chk?45:0)+(tr.sac&&(tr.n||tr.chk||tr.thr)?45:0)+Math.random()*12;
   if(s>ts){ts=s;top=x.mv;ti=tr}}
  if(!top)return bm;
@@ -499,7 +510,7 @@ function draw(){if(!cfg)return;fit();if(FLIP2&&cfg.w.t=='h'&&cfg.b.t=='h'&&!over
  let o='';for(let r=0;r<8;r++)for(let c=0;c<8;c++){const R=orient=='w'?r:7-r,K=orient=='w'?c:7-c,p=b[R][K],q='abcdefgh'[K]+(8-R);
   const cl=[(R+K)%2?'d':'l',sel==q?'x':'',ts.includes(q)?(p?'tc':'t'):'',lm&&(lm.from==q||lm.to==q)?'lm':'',q==ks?'ck':'',hintMv&&(hintMv.from==q||hintMv.to==q)?'h':''].join(' ');
   o+=`<div class="s ${cl}${anim&&lm.to==q?' mvs':''}" onclick="tap('${q}')">${c==0?`<span class="cd cr">${8-R}</span>`:''}${r==7?`<span class="cd cf">${'abcdefgh'[K]}</span>`:''}${p?`<img class="pz${anim&&lm.to==q?' sl':''}"${anim&&lm.to==q?` style="--dx:${scp(lm.from)[0]-scp(lm.to)[0]};--dy:${scp(lm.from)[1]-scp(lm.to)[1]}"`:''} src="pieces/${p.color}${p.type.toUpperCase()}.svg" alt="">`:''}${lm&&mk&&lm.to==q&&BG[mk.cls]?badge(mk.cls):''}</div>`}
- $('bd').innerHTML=o;
+ setBoard($('bd'),o);
  const cap=col=>h.filter(m=>m.color==col&&m.captured).map(m=>`<img class="cp" src="pieces/${col=='w'?'b':'w'}${m.captured.toUpperCase()}.svg" alt="">`).join('');
  const top=orient=='w'?'b':'w',bot=orient;
  $('ctop').innerHTML=`<div class="av">${ic(top)}</div><div><b>${nm(top)}</b><br><small>${cap(top)||'&nbsp;'}</small></div>`;
@@ -596,7 +607,7 @@ function fdraw(){if(!F)return;fit();const b=F.b;if(F.mode=='duo'&&F.flip&&!F.ove
  const anim=!!F.lm&&F.ply!=F.animPly;F.animPly=F.ply;const sc=i=>[orient=='w'?i%8:7-i%8,orient=='w'?i>>3:7-(i>>3)],sl=anim?` style="--dx:${sc(F.lm.f)[0]-sc(F.lm.t)[0]};--dy:${sc(F.lm.f)[1]-sc(F.lm.t)[1]}"`:'',ks=!F.over&&isCheck(b,F.turn)?kingSq(b,F.turn):-1,ts=F.sel!=null?legal(b,F.turn).filter(m=>m.f==F.sel).map(m=>m.t):[];let o='';
  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const R=orient=='w'?r:7-r,K=orient=='w'?c:7-c,i=R*8+K,p=b[i];
   o+=`<div class="s ${(R+K)%2?'d':'l'}${anim&&F.lm&&F.lm.t==i?' mvs':''} ${F.sel==i?'x':''} ${ts.includes(i)?(p?'tc':'t'):''} ${F.lm&&(F.lm.f==i||F.lm.t==i)?'lm':''} ${i==ks?'ck':''}" onclick="tap('${sqn(i)}')">${c==0?`<span class="cd cr">${8-R}</span>`:''}${r==7?`<span class="cd cf">${'abcdefgh'[K]}</span>`:''}${p?pzHtml(p,F.pop.includes(i),anim&&F.lm&&F.lm.t==i?sl:''):''}</div>`}
- $('bd').innerHTML=o;F.pop=[];
+ setBoard($('bd'),o);F.pop=[];
  const top=orient=='w'?'b':'w',bot=orient=='w'?'w':'b',cp=c=>F.caps[c].map(p=>`<img class="cp" src="pieces/${p.c}${(p.t=='x'?'q':p.t).toUpperCase()}.svg" alt="">`).join('');
  $('ctop').innerHTML=`<div class="av">${fav(top)}</div><div><b>${fname(top)}</b><br>${cp(opp(top))}</div>`;$('cbot').innerHTML=`<div class="av">${fav(bot)}</div><div><b>${fname(bot)}</b><br>${cp(opp(bot))}</div>`;
  $('ctop').classList.toggle('act',F.turn==top&&!F.over);$('cbot').classList.toggle('act',F.turn==bot&&!F.over);
