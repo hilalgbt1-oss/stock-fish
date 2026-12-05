@@ -143,7 +143,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  <div class="mb al" onclick="setup('as')"><i><img src="alien.png" alt=""></i><div><b>Witty Alien vs Stockfish</b><small>Tonton Alien memasang jebakan</small></div></div>
  <div class="mb al" onclick="setup('ad')"><i><img src="alien.png" alt=""></i><div><b>Witty Alien vs Dark SF</b><small>Bot lawan bot: Alien Gambit melawan Dark</small></div></div>
  <div class="sec">Fun</div>
- <div class="mb gp" onclick="setup('gp')"><i><img src="gpt.png" alt=""></i><div><b>ChatGPT Chess</b><small>Mode kacau: kejadian acak + komentar AI ala pro</small></div></div>
+ <div class="mb gp" onclick="setup('gp')"><i><img src="gpt.png" alt=""></i><div><b>ChatGPT Chess</b><small>Kamu vs ChatGPT: bot asal jalan, dibantu kejadian ngawur di akhir game</small></div></div>
  <div class="sec">Latihan</div>
  <div class="mb dk" onclick="setup('tr')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></i><div><b>Latih Dark</b><small>Bertanding berulang, simpan langkah menang</small></div></div>
  <div class="mb dk" onclick="show('learn')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg></i><div><b>Belajar Gaya</b><small>Dari file PGN atau teks langkah</small></div></div>
@@ -198,13 +198,11 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  <p class="sub" id="li"></p>
 </section>
 
-<div class="ov" id="pro" onclick="if(event.target==this)this.classList.remove('on')"><div class="card"><h2 style="margin:0 0 10px">Promosi pion</h2><p class="sub" style="margin:0 0 10px">Pilih bidak pengganti</p><div class="row" id="pcs"></div></div></div>
+<div class="ov" id="pro" onclick="if(event.target==this&&!F)this.classList.remove('on')"><div class="card"><h2 style="margin:0 0 10px">Promosi pion</h2><p class="sub" style="margin:0 0 10px">Pilih bidak pengganti</p><div class="row" id="pcs"></div></div></div>
 <div class="ov" id="anp"><div class="card"><h2 style="margin:0 0 4px">Sedang menganalisis pertandingan</h2><p class="sub" id="ans"></p><div id="anpbar"><i id="anpb"></i></div><h1 id="anpt">0%</h1><p class="sub">Tunggu sampai selesai, hasilnya langsung bisa ditonton.</p><button class="g" onclick="anCancel()">Batal</button></div></div>
 
 <div id="sheet"><div class="card"><h2 id="stt" style="margin:0 0 6px"></h2>
- <div class="f" data-for="gp"><label>Lawan</label><select id="gpo"><option value="bot">ChatGPT (langkah acak)</option><option value="duo">Teman (2 pemain)</option></select></div>
- <div class="f" data-for="gp"><label>Tingkat kekacauan</label><select id="gch"><option value=".4">Normal</option><option value=".7" selected>Gila</option><option value=".95">Mustahil</option></select></div>
- <div class="f" data-for="gp"><label>Papan berputar (mode teman)</label><select id="fl2"><option value="1">Ya</option><option value="0">Tidak</option></select></div>
+ <div class="f" data-for="gp"><label>Seberapa sering bantuan untuk bot muncul (late game)</label><select id="gch"><option value=".4">Normal</option><option value=".7" selected>Gila</option><option value=".95">Mustahil</option></select></div>
  <div class="f" data-for="gp"><label>Komentar AI</label><select id="gai"><option value="1">Aktif (hemat: disimpan per langkah)</option><option value="0">Mati (kalimat bawaan)</option></select></div>
  <div class="f" data-for="gp"><label>API key (disimpan hanya di HP ini)</label><input id="gk" type="password" placeholder="sk-..." autocomplete="off"></div>
  <div class="f" data-for="gp"><label>Base URL</label><input id="gu"></div>
@@ -529,6 +527,7 @@ function targets(b,i,atk){const p=b[i],r=i>>3,c=i%8,out=new Set(),fl=F.flags,add
   if(t=='p'){const d=p.c=='w'?-1:1,st=p.c=='w'?6:1;
    for(const dc of[-1,1]){const j=add(r+d,c+dc);if(j!=null&&(atk||(b[j]&&b[j].c!=p.c)))out.add(j)}
    if(fl.ninja[p.c]>0)for(const dc of[-1,1]){const j=add(r,c+dc);if(j!=null&&(atk||(b[j]&&b[j].c!=p.c)))out.add(j)}
+   if(fl.back&&fl.back[p.c]>0){const db=-d;for(const dc of[-1,1]){const j=add(r+db,c+dc);if(j!=null&&(atk||(b[j]&&b[j].c!=p.c)))out.add(j)}if(!atk){const j=add(r+db,c);if(j!=null&&!b[j])out.add(j)}}
    if(!atk){const j=add(r+d,c);if(j!=null&&!b[j]){out.add(j);const j2=add(r+2*d,c);if(r==st&&j2!=null&&!b[j2])out.add(j2)}}}
   else if(t=='n'||t=='k'){for(const[dr,dc]of(t=='n'?KNd:KGd)){const j=add(r+dr,c+dc);if(j!=null&&(atk||!b[j]||b[j].c!=p.c))out.add(j)}}
   else{const dirs=t=='b'?DBd:t=='r'?DRd:DBd.concat(DRd),jump=fl.jump[p.c]>0&&(t=='b'||t=='q');
@@ -543,59 +542,25 @@ const pcs=(f)=>{const a=[];F.b.forEach((p,i)=>{if(p&&f(p,i))a.push(i)});return a
 const pname=p=>p.t=='x'?'Fusi '+p.m.map(t=>NAMES[t]).join('+'):(p.t=='k'&&!p.main?'Raja Cadangan':NAMES[p.t]);
 // ---- kejadian acak
 const EVENTS=[
- {id:'spawnQ',w:10,run(){const c=botC(),e=emptySq();if(!c||!e.length)return null;const i=pick(e);F.b[i]={t:'q',c};F.pop.push(i);return[pick([`Ratu ${CN[c]} muncul tiba-tiba di ${sqn(i)}!`,`Portal terbuka: Ratu ${CN[c]} jatuh dari langit di ${sqn(i)}!`,`Ratu ${CN[c]} nyasar dari papan sebelah ke ${sqn(i)}!`]),'magic']}},
- {id:'spawnB',w:9,run(){const c=botC(),e=emptySq();if(!c||!e.length)return null;const i=pick(e);F.b[i]={t:'b',c};F.pop.push(i);return[`Gajah ${CN[c]} keluar duluan dari semak-semak di ${sqn(i)}!`,'boing']}},
- {id:'spawnN',w:7,run(){const c=botC(),e=emptySq();if(!c||!e.length)return null;const i=pick(e);F.b[i]={t:'n',c};F.pop.push(i);return[`Kuda ${CN[c]} datang naik ojek online ke ${sqn(i)}!`,'honk']}},
- {id:'spawnR',w:4,run(){const c=botC(),e=emptySq();if(!c||!e.length)return null;const i=pick(e);F.b[i]={t:'r',c};F.pop.push(i);return[`Benteng ${CN[c]} mendarat di ${sqn(i)} (nggak ada yang pesan)!`,'zap']}},
- {id:'fusion',w:10,run(){const c=botC();if(!c)return null;const l=pcs(p=>p.c==c&&p.t!='k');if(l.length<2)return null;l.sort(()=>Math.random()-.5);const ids=l.slice(0,Math.random()<.4&&l.length>2?3:2),set=new Set();ids.forEach(i=>comps(F.b[i]).forEach(t=>set.add(t)));
-   const nm=ids.map(i=>pname(F.b[i])).join(' + '),at=ids[0];F.b[at]={t:'x',c,m:[...set]};ids.slice(1).forEach(i=>F.b[i]=null);F.pop.push(at);return[`FUSI! ${nm} (${CN[c]}) bergabung jadi satu monster!`,'magic']}},
- {id:'ninja',w:9,run(){const c=pick(['w','b']);F.flags.ninja[c]=6;return[`Pion ${CN[c]} berubah jadi ninja: boleh makan kiri-kanan (6 langkah)!`,'zap']}},
- {id:'jump',w:6,run(){const c=pick(['w','b']);F.flags.jump[c]=5;return[`Gajah & Ratu ${CN[c]} boleh loncat keluar duluan (5 langkah)!`,'whistle']}},
- {id:'pawnKing',w:5,run(){const c0=botC();if(!c0)return null;const l=pcs(p=>p.t=='p'&&p.c==c0);if(!l.length)return null;const i=pick(l),c=F.b[i].c;F.b[i]={t:'k',c,main:false};F.pop.push(i);return[`Pion ${CN[c]} naik jabatan jadi Raja (cadangan, jangan bangga)!`,'honk']}},
- {id:'pawnQueen',w:7,run(){const c0=botC();if(!c0)return null;const l=pcs(p=>p.t=='p'&&p.c==c0);if(!l.length)return null;const i=pick(l),c=F.b[i].c;F.b[i]={t:'q',c};F.pop.push(i);return[`Pion ${CN[c]} pakai kode cheat: langsung jadi Ratu!`,'magic']}},
- {id:'swap',w:6,run(){const l=pcs(p=>p.t!='k');if(l.length<2)return null;l.sort(()=>Math.random()-.5);const[a,b]=l;const A=F.b[a],B=F.b[b];F.b[a]=B;F.b[b]=A;F.pop.push(a,b);return[`Efek lag! ${pname(A)} dan ${pname(B)} tukar tempat!`,'whistle']}},
- {id:'chicken',w:5,run(){const l=pcs(p=>p.t!='k');if(l.length<5)return null;const i=pick(l),p=F.b[i];F.b[i]=null;return[`Ayam tetangga lewat dan memakan ${pname(p)} ${CN[p.c]} di ${sqn(i)}!`,'honk']}},
- {id:'defect',w:5,run(){const bc=botC();if(!bc)return null;const l=pcs(p=>p.t!='k'&&p.c!=bc);if(!l.length)return null;const i=pick(l),p=F.b[i];p.c=bc;F.pop.push(i);return[`${pname(p)} di ${sqn(i)} membelot ke ${CN[p.c]}!`,'boing']}},
- {id:'morph',w:7,run(){const bc=botC();if(!bc)return null;const l=pcs(p=>p.t!='k'&&p.c==bc);if(!l.length)return null;const i=pick(l),p=F.b[i],old=pname(p),t=pick(['n','b','r','q']);F.b[i]={t,c:p.c};F.pop.push(i);return[`Evolusi! ${old} ${CN[p.c]} berubah jadi ${NAMES[t]}!`,'magic']}},
- {id:'bali',w:4,run(){const c=pick(['w','b']),k=kingSq(F.b,c),e=emptySq().sort(()=>Math.random()-.5);if(k<0)return null;for(const i of e.slice(0,12)){const s=F.b.slice();s[i]=s[k];s[k]=null;if(!isCheck(s,c)){F.b[i]=F.b[k];F.b[k]=null;F.pop.push(i);return[`Raja ${CN[c]} kabur liburan ke Bali (${sqn(i)})!`,'boing']}}return null}},
- {id:'quake',w:4,run(){let n=0;F.b.slice().forEach((p,i)=>{if(p&&p.t=='p'){const d=p.c=='w'?-8:8,j=i+d;if(j>=8&&j<56&&!F.b[j]){F.b[j]=p;F.b[i]=null;n++;F.pop.push(j)}}});return n?['Gempa! Semua pion maju 1 petak yang bisa!','zap']:null}},
- {id:'rain',w:4,run(){const e=emptySq().filter(i=>i>=8&&i<56);if(e.length<3||!botC())return null;for(let k=0;k<3;k++){const i=e.splice(Math.floor(Math.random()*e.length),1)[0],c=botC();F.b[i]={t:'p',c};F.pop.push(i)}return['Hujan pion! 3 pion baru jatuh dari langit!','boing']}}];
+ {id:'ninja',w:6,run(){const c=botC();if(!c||F.flags.ninja[c]>0)return null;F.flags.ninja[c]=6;return[`Pion ${CN[c]} tiba-tiba bisa makan bidak di kiri atau kanannya (6 langkah)!`,'zap']}},
+ {id:'back',w:6,run(){const c=botC();if(!c||F.flags.back[c]>0)return null;F.flags.back[c]=6;return[`Pion ${CN[c]} tiba-tiba bisa mundur dan makan ke belakang (6 langkah)!`,'whistle']}}];
+const fLate=()=>F.b.filter(p=>p&&p.t!='k').length<=10;
+const isSpecial=m=>{const p=F.b[m.f];if(!p||p.t!='p')return false;const dr=(m.t>>3)-(m.f>>3),d=p.c=='w'?-1:1;return dr==0||dr*d<0};
 function fpick(){const tot=EVENTS.reduce((a,e)=>a+e.w,0);let r=Math.random()*tot;for(const e of EVENTS){r-=e.w;if(r<=0)return e}return EVENTS[0]}
-function fpromote(i){const p=F.b[i],c=p.c,human=!(F.mode=='bot'&&c==F.bot),r=human?Math.random()*68:Math.random()*100;let tx;
- if(r<38){F.b[i]={t:'q',c};tx=`Pion ${CN[c]} promosi jadi Ratu. Normal... untuk sekarang.`}
- else if(r<48){F.b[i]={t:'r',c};tx='Promosi jadi Benteng, kesederhanaan itu indah.'}
- else if(r<58){F.b[i]={t:'b',c};tx='Promosi jadi Gajah, sopan banget.'}
- else if(r<68){F.b[i]={t:'n',c};tx='Promosi jadi Kuda, kuda hitam tak terduga.'}
- else if(r<82){F.b[i]={t:'k',c,main:false};tx=`Pion ${CN[c]} promosi jadi RAJA! (cadangan, tapi tetap raja)`}
- else if(r<92){F.b[i]={t:'x',c,m:['q','n']};tx='Promosi jadi Fusi Ratu+Kuda!'}
- else{F.b[i]={t:'x',c,m:['q','r','n']};tx='Promosi MEGA: Ratu+Benteng+Kuda!'}
- F.pop.push(i);return tx}
+async function fpromote(i){const p=F.b[i],c=p.c;
+ if(F.mode=='bot'&&c==F.bot){F.b[i]={t:'k',c,main:false};F.pop.push(i);return `Pion ${CN[c]} promosi jadi RAJA! (raja cadangan)`}
+ fdraw();const t=await fAskPromo(c);F.b[i]={t,c};F.pop.push(i);return `Promosi jadi ${NAMES[t]}.`}
+function fAskPromo(c){return new Promise(res=>{window._fp=t=>{$('pro').classList.remove('on');res(t)};const N={q:'Ratu',r:'Benteng',b:'Gajah',n:'Kuda'};$('pcs').innerHTML=['q','r','b','n'].map(p=>`<button class="g pp" onclick="_fp('${p}')"><img src="pieces/${c}${p.toUpperCase()}.svg" alt=""><small>${N[p]}</small></button>`).join('');$('pro').classList.add('on')})}
 // ---- penyelamatan skakmat
 const isMainK=p=>p&&p.t=='k'&&p.main;
-function frescueOnce(c){const all=checkers(F.b,c);if(!all.length)return null;const cs=all.filter(i=>!isMainK(F.b[i])),k=kingSq(F.b,c);
- if(!cs.length){const e=emptySq().sort(()=>Math.random()-.5);for(const i of e.slice(0,40)){const s=F.b.slice();s[i]=s[k];s[k]=null;if(!isCheck(s,c)){F.b[i]=F.b[k];F.b[k]=null;F.pop.push(i);return[`Raja ${CN[c]} kabur lewat pintu rahasia ke ${sqn(i)}!`,'boing']}}return null}
- const ci=pick(cs),ch=F.b[ci],acts=[];
- const gain=F.mode=='bot'&&c==F.bot;acts.push('eat','down','exile');if(gain)acts.push('queen','flip');
- const kr=k>>3,kc=k%8,cr=ci>>3,cc=ci%8,dr=Math.sign(cr-kr),dc=Math.sign(cc-kc),dist=Math.max(Math.abs(cr-kr),Math.abs(cc-kc));
- let path=[];if((kr==cr||kc==cc||Math.abs(cr-kr)==Math.abs(cc-kc))&&dist>1){for(let s=1;s<dist;s++)path.push((kr+dr*s)*8+kc+dc*s)}
- if(gain&&path.length&&path.every(i=>!F.b[i]))acts.push('block','block','block');
- const a=pick(acts),nm=pname(ch),w=CN[c];
- if(a=='eat'){F.b[ci]=F.b[k];F.b[k]=null;F.pop.push(ci);return[`Skakmat? Raja ${w} malah memakan ${nm} pemberi skak!`,'honk']}
- if(a=='block'){const i=pick(path);F.b[i]={t:'b',c};F.pop.push(i);return[`Skakmat dibatalkan! Gajah ${w} muncul tiba-tiba menghalangi di ${sqn(i)}!`,'boing']}
- if(a=='queen'){F.b[ci]={t:'q',c};F.pop.push(ci);return[`Ratu ${w} muncul dan menggebuk ${nm} sampai berubah jadi Ratu ${w}!`,'magic']}
- if(a=='down'){F.b[ci]={t:'p',c:ch.c};F.pop.push(ci);return[`${nm} dikutuk wasit jadi pion!`,'zap']}
- if(a=='flip'){ch.c=c;F.pop.push(ci);return[`${nm} sadar dirinya jahat, lalu membelot ke ${w}!`,'whistle']}
- const e=emptySq().sort(()=>Math.random()-.5);for(const i of e.slice(0,20)){const s=F.b.slice();s[i]=s[ci];s[ci]=null;if(!checkers(s,c).includes(i)){F.b[i]=F.b[ci];F.b[ci]=null;F.pop.push(i);return[`${nm} tersesat dan malah pindah ke ${sqn(i)}!`,'whistle']}}
- F.b[ci]=null;return[`${nm} dihapus wasit karena mengganggu!`,'zap']}
-async function frescue(c){let n=0;while(isCheck(F.b,c)&&n<6){const r=frescueOnce(c);if(!r)break;n++;fbanner(r[0],r[1]);fdraw();await sleep(1500)}
- if(isCheck(F.b,c)){checkers(F.b,c).filter(i=>!isMainK(F.b[i])).forEach(i=>F.b[i]=null);fbanner('Wasit panik: semua pemberi skak dihapus!','zap');fdraw();await sleep(1200)}}
-async function fresolve(id){for(let k=0;k<5;k++){if(id!=F.run)return;const c=F.turn;
-  if(isCheck(F.b,opp(c))){fbanner('Wasit: skak sendiri dibatalkan!','whistle');await frescue(opp(c));continue}
-  if(legal(F.b,c).length)return;
-  const chk=isCheck(F.b,c);
-  if(Math.random()<.08){fend(chk?'mate':'draw',c);return}
-  if(chk)await frescue(c);else if(!(F.mode=='bot'&&c==F.bot)){fend('draw',c);return}else{const e=emptySq().sort(()=>Math.random()-.5);let ok=false;for(const i of e.slice(0,30)){F.b[i]={t:'n',c};if(legal(F.b,c).length){ok=true;F.pop.push(i);fbanner(`Pat? Seekor Kuda ${CN[c]} numpang lewat di ${sqn(i)}!`,'honk');fdraw();await sleep(1400);break}F.b[i]=null}if(!ok){fend('draw',c);return}}
- }
+function frescueOnce(c){const all=checkers(F.b,c);if(!all.length)return null;const cs=all.filter(i=>!isMainK(F.b[i]));if(!cs.length)return null;
+ const ci=pick(cs),ch=F.b[ci],nm=pname(ch);F.b[ci]={t:'b',c};F.caps[c].push(ch);F.pop.push(ci);
+ return[`Gajah ${CN[c]} muncul dari luar papan dan memakan ${nm} yang memberi skak!`,'magic']}
+async function frescue(c){let n=0;while(isCheck(F.b,c)&&n<4){const r=frescueOnce(c);if(!r)break;n++;fbanner(r[0],r[1]);fdraw();await sleep(1500)}}
+async function fresolve(id){const bc=botC();for(let k=0;k<4;k++){if(id!=F.run)return;const c=F.turn;if(legal(F.b,c).length)return;const chk=isCheck(F.b,c);
+  if(c==bc){if(chk){await frescue(c);continue}
+   if(F.flags.ninja[c]<=0||F.flags.back[c]<=0){F.flags.ninja[c]=6;F.flags.back[c]=6;fbanner(`Buntu! Pion ${CN[c]} tiba-tiba bisa makan ke samping dan mundur!`,'zap');fdraw();await sleep(1300);continue}}
+  fend(chk?'mate':'draw',c);return}
  if(!F.over&&!legal(F.b,F.turn).length)fend(isCheck(F.b,F.turn)?'mate':'draw',F.turn)}
 function fend(kind,c){F.over=true;fdraw();$('ot').textContent=kind=='mate'?'Skakmat beneran!':'Seri (kayaknya)';$('os').textContent=kind=='mate'?`${CN[opp(c)]} menang. Kali ini wasitnya lagi tidur.`:'Tidak ada langkah. Wasit angkat bahu.';SND[kind=='mate'?'win':'draw']();$('over').classList.add('on')}
 // ---- tampilan
@@ -611,7 +576,7 @@ function fdraw(){if(!F)return;fit();const b=F.b;if(F.mode=='duo'&&F.flip&&!F.ove
  const top=orient=='w'?'b':'w',bot=orient=='w'?'w':'b',cp=c=>F.caps[c].map(p=>`<img class="cp" src="pieces/${p.c}${(p.t=='x'?'q':p.t).toUpperCase()}.svg" alt="">`).join('');
  $('ctop').innerHTML=`<div class="av">${fav(top)}</div><div><b>${fname(top)}</b><br>${cp(opp(top))}</div>`;$('cbot').innerHTML=`<div class="av">${fav(bot)}</div><div><b>${fname(bot)}</b><br>${cp(opp(bot))}</div>`;
  $('ctop').classList.toggle('act',F.turn==top&&!F.over);$('cbot').classList.toggle('act',F.turn==bot&&!F.over);
- const ch=[];['w','b'].forEach(c=>{if(F.flags.ninja[c]>0)ch.push(`Ninja ${CN[c]} ${F.flags.ninja[c]}`);if(F.flags.jump[c]>0)ch.push(`Loncat ${CN[c]} ${F.flags.jump[c]}`)});
+ const ch=[];['w','b'].forEach(c=>{if(F.flags.ninja[c]>0)ch.push(`Ninja ${CN[c]} ${F.flags.ninja[c]}`);if(F.flags.back[c]>0)ch.push(`Mundur ${CN[c]} ${F.flags.back[c]}`)});
  $('rt').textContent=ch.join(' • ');
  $('st').textContent=F.over?'Selesai':(F.mode=='bot'&&F.turn==F.bot?'ChatGPT lagi mikir (asal)…':CN[F.turn]+' jalan')+(ks>=0?' • SKAK':'');
  $('mv').textContent=F.log.slice(-8).join('   ')||'—'}
@@ -637,28 +602,28 @@ async function fcomment(key,color,cap,chk,promo,evd){const my=++_cs,k=color+':'+
 // ---- alur permainan
 const fnote=(p,m,cap,chk)=>(p.t=='p'&&cap?'abcdefgh'[m.f%8]:'')+(p.t=='p'?'':LET[p.t])+(cap?'x':'')+sqn(m.t)+(chk?'+':'');
 async function fplay(m){const id=F.run,p=F.b[m.f],cap=F.b[m.t];F.mover=p.c;F.b[m.t]=p;F.b[m.f]=null;if(cap)F.caps[p.c].push(cap);F.lm={f:m.f,t:m.t};F.ply++;
- let promo=null;if(p.t=='p'&&(m.t>>3)==(p.c=='w'?0:7)){promo=fpromote(m.t);fbanner(promo,'magic')}
+ let promo=null;if(p.t=='p'&&(m.t>>3)==(p.c=='w'?0:7)){promo=await fpromote(m.t);fbanner(promo,'magic')}
  const chk=isCheck(F.b,opp(p.c)),nt=fnote(p,m,!!cap,chk);F.log.push(`${F.ply}.${p.c=='w'?'P':'H'} ${nt}`);
- cap?SND.cap():SND.move();for(const c of['w','b']){F.flags.ninja[c]=Math.max(0,F.flags.ninja[c]-1);F.flags.jump[c]=Math.max(0,F.flags.jump[c]-1)}
+ cap?SND.cap():SND.move();for(const c of['w','b']){F.flags.ninja[c]=Math.max(0,F.flags.ninja[c]-1);F.flags.back[c]=Math.max(0,F.flags.back[c]-1)}
  fcomment(nt,p.c,!!cap,chk,!!promo);fdraw();await sleep(promo?1100:280);if(id!=F.run)return;
  F.turn=opp(p.c);
- if(!F.over&&Math.random()<F.chaos){for(let t=0;t<8;t++){const ev=fpick(),r=ev.run();if(r){fbanner(r[0],r[1]);fcomment('E:'+ev.id,'x',0,0,0,r[0].replace(/[!]/g,''));fdraw();await sleep(1500);break}}}
+ const bc0=botC(),lg0=bc0&&F.turn==bc0?legal(F.b,bc0).length:9,stuck=lg0>0&&lg0<=2;
+ if(!F.over&&(stuck||(fLate()&&Math.random()<F.chaos*.35))){for(let t=0;t<8;t++){const ev=fpick(),r=ev.run();if(r){fbanner(r[0],r[1]);fcomment('E:'+ev.id,'x',0,0,0,r[0].replace(/[!]/g,''));fdraw();await sleep(1500);break}}}
  if(id!=F.run)return;if(F.extra){F.turn=p.c;F.extra=false}
  await fresolve(id);if(id!=F.run)return;fdraw()}
 async function fbotLoop(){const id=F.run;while(F&&id==F.run&&!F.over&&F.mode=='bot'&&F.turn==F.bot){F.busy=true;fdraw();await sleep(900);if(!F||id!=F.run)return;const lg=legal(F.b,F.turn);if(!lg.length){await fresolve(id);continue}
-  const caps=lg.filter(m=>F.b[m.t]);const m=caps.length&&Math.random()<.3?pick(caps):pick(lg);await fplay(m)}
+  const sp=lg.filter(isSpecial),caps=lg.filter(m=>F.b[m.t]),spc=sp.filter(m=>F.b[m.t]);const m=spc.length&&Math.random()<.8?pick(spc):sp.length&&Math.random()<.5?pick(sp):caps.length&&Math.random()<.3?pick(caps):pick(lg);await fplay(m)}
  if(F&&id==F.run){F.busy=false;fdraw()}}
 async function ftap(q){if(!F||F.over||F.busy)return;ctx();const i=(8-+q[1])*8+'abcdefgh'.indexOf(q[0]);if(F.mode=='bot'&&F.turn==F.bot)return;
  const lg=legal(F.b,F.turn);
  if(F.sel!=null){const m=lg.find(x=>x.f==F.sel&&x.t==i);if(m){F.sel=null;F.busy=true;await fplay(m);F.busy=false;if(F&&F.mode=='bot'&&F.turn==F.bot&&!F.over)await fbotLoop();else fdraw();return}}
  const p=F.b[i],was=F.sel;F.sel=p&&p.c==F.turn&&lg.some(x=>x.f==i)?i:null;if(F.sel!=null&&F.sel!=was)UI.pick();else if(was!=null&&F.sel==null)UI.drop();fdraw()}
-function fnew(){const id=(F?F.run:0)+1,o=F||{};F={animPly:0,run:id,mode:o.mode,bot:o.bot,flip:o.flip,chaos:o.chaos,ai:o.ai,b:fstart(),turn:'w',flags:{ninja:{w:0,b:0},jump:{w:0,b:0}},lm:null,sel:null,over:false,log:[],caps:{w:[],b:[]},extra:false,busy:false,pop:[],ply:0,mover:'w'};
+function fnew(){const id=(F?F.run:0)+1,o=F||{};F={animPly:0,run:id,mode:o.mode,bot:o.bot,flip:o.flip,chaos:o.chaos,ai:o.ai,b:fstart(),turn:'w',flags:{ninja:{w:0,b:0},jump:{w:0,b:0},back:{w:0,b:0}},lm:null,sel:null,over:false,log:[],caps:{w:[],b:[]},extra:false,busy:false,pop:[],ply:0,mover:'w'};
  $('over').classList.remove('on');$('alt').textContent='Aku ChatGPT. Aku tidak tahu aturan catur, tapi aku percaya diri.';
- if(Math.random()<.7){F.flags.jump.w=F.flags.jump.b=8;setTimeout(()=>fbanner('Pembukaan gila: Gajah & Ratu boleh loncat keluar duluan (8 langkah)!','whistle'),500)}
  orient=F.mode=='bot'?(F.bot=='w'?'b':'w'):'w';fdraw();if(F.mode=='bot'&&F.bot=='w')fbotLoop()}
 function fgo(c){const g=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
  AI.key=$('gk').value.trim();AI.url=$('gu').value.trim()||'https://bandelbanget.xyz/v1';AI.model=$('gm').value.trim()||'deepseek-v4-flash';sv('gk',AI.key);sv('gu',AI.url);sv('gm',AI.model);AIERR=null;AIERRSHOWN=false;
- cfg=null;bgStop();training=false;F={run:Date.now()%1e6,mode:$('gpo').value,bot:c=='w'?'b':'w',flip:$('fl2').value=='1',chaos:+$('gch').value,ai:$('gai').value=='1'};
+ cfg=null;bgStop();training=false;F={run:Date.now()%1e6,mode:'bot',bot:c=='w'?'b':'w',flip:false,chaos:+$('gch').value,ai:$('gai').value=='1'};
  $('game').classList.add('fun');$('al').style.display='flex';$('alImg').src='gpt.png';show('game');fnew()}
 function fsetup(){const g=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};$('gk').value=g('gk');$('gu').value=g('gu')||'https://bandelbanget.xyz/v1';$('gm').value=g('gm')||'deepseek-v4-flash'}
 Object.assign(SND,{magic(){[1047,1319,1568,2093,2637].forEach((f,i)=>bell(f,i*.05,.12,.45));hap([15,30,15])},boing(){tone(180,0,.4,'triangle',.32,620);tone(120,0,.3,'sine',.3,300);hap(20)},zap(){tone(1900,0,.2,'sawtooth',.1,180);noise(0,.12,.5,3500);hap([10,20,10])},whistle(){tone(1500,0,.5,'sine',.22,280);hap(12)},honk(){tone(220,0,.18,'square',.16);tone(165,.07,.22,'square',.16);hap(18)},draw(){tone(440,0,.4,'sine',.3);tone(330,.15,.5,'sine',.3)}});
