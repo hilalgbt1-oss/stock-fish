@@ -34,7 +34,7 @@ button svg{width:18px;height:18px;flex:none}
 .pc{display:flex;align-items:center;gap:10px;padding:7px 10px;min-height:52px;background:#12121d;border:1px solid transparent;border-radius:14px;transition:border-color .2s,background .2s}
 .pc.act{border-color:#8b5cf666;background:#181830}
 .av{width:38px;height:38px;border-radius:11px;background:var(--cd);border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;padding:0;flex:none}.av img{width:100%;height:100%;object-fit:cover;display:block}
-#bd,#rb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:min(100%,492px);height:min(100vw - 28px,492px);margin:8px auto;flex:none;border-radius:12px;overflow:hidden;box-shadow:0 18px 50px #000c,0 0 0 4px #1f1f33,0 0 0 5px #ffffff12;user-select:none}
+#bd,#rb,#gbd{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:min(100%,492px);height:min(100vw - 28px,492px);margin:8px auto;flex:none;border-radius:12px;overflow:hidden;box-shadow:0 18px 50px #000c,0 0 0 4px #1f1f33,0 0 0 5px #ffffff12;user-select:none}
 .s{min-width:0;min-height:0;overflow:visible;position:relative;display:flex;align-items:center;justify-content:center;font-size:var(--fs,40px);line-height:1}
 .l{background:var(--L)}.d{background:var(--D)}
 .s.lm{box-shadow:inset 0 0 0 100px #f7f76a66}.s.x{box-shadow:inset 0 0 0 100px #f7f76acc}
@@ -117,6 +117,12 @@ select,input,textarea{background:rgba(120,120,128,.24);border:0;border-radius:12
 .scr.on{animation:in .4s cubic-bezier(.2,.9,.3,1)}
 .s.lm{box-shadow:inset 0 0 0 100px #ffd60a55}.s.x{box-shadow:inset 0 0 0 100px #ffd60aaa}
 .pz.pop{animation-timing-function:var(--sp)}
+.seg{display:flex;background:rgba(120,120,128,.24);border-radius:10px;padding:2px;margin:6px 0 10px}.seg button{flex:1;background:none;padding:8px 4px;font-size:14px;border-radius:8px;box-shadow:none}.seg button.on{background:#636366}
+#gbd{border-radius:14px;box-shadow:0 16px 40px #000c,0 0 0 .5px #ffffff22;margin:8px auto}
+#gtm{display:flex;flex-wrap:wrap;gap:4px 2px;background:var(--cd);border-radius:12px;padding:8px;font-size:13px;margin-bottom:8px}#gtm .mn{color:var(--mu);margin:0 2px 0 6px}#gtm .mc{padding:3px 6px;border-radius:7px}#gtm .mc.cur{background:var(--ac);color:#fff}
+.fld{margin:10px 2px}.fld>b{display:block;color:var(--mu);font-size:11px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:2px}.fld>div{font-size:15px;line-height:1.45;user-select:text;-webkit-user-select:text;word-break:break-word}
+.tg{display:inline-block;padding:2px 9px;border-radius:8px;background:rgba(120,120,128,.28);font-size:12px;margin-right:4px}
+.card2{background:var(--cd);border-radius:16px;padding:12px;margin:10px 0}#gti{width:100%;box-sizing:border-box;padding:10px;color:#fff;font-size:14px;margin:6px 0}#gtr{margin-top:8px}
 </style></head><body>
 
 <section id="menu" class="scr on">
@@ -136,8 +142,9 @@ select,input,textarea{background:rgba(120,120,128,.24);border:0;border-radius:12
  <div class="sec">Latihan</div>
  <div class="mb dk" onclick="setup('tr')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></i><div><b>Latih Dark</b><small>Bertanding berulang, simpan langkah menang</small></div></div>
  <div class="mb dk" onclick="show('learn')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg></i><div><b>Belajar Gaya</b><small>Dari file PGN atau teks langkah</small></div></div>
- <div class="sec">Ulasan</div>
+ <div class="sec">Ulasan &amp; Pengetahuan</div>
  <div class="mb" onclick="openMem()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></i><div><b>Memori Pertandingan</b><small>Game yang sudah dianalisis, tersimpan permanen</small></div></div>
+ <div class="mb al" onclick="openGT()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4 1.5-7.5L3 9l6.5-.5z"/></svg></i><div><b>Witty Alien Gambit &amp; Trap</b><small>Gambit, jebakan, dan rekomendasi dari posisi</small></div></div>
  <p class="sub" id="mem"></p><p class="sub" id="eng">Memuat mesin…</p>
 </section>
 
@@ -159,6 +166,18 @@ select,input,textarea{background:rgba(120,120,128,.24);border:0;border-radius:12
  <p class="sub">Game yang sudah dianalisis tersimpan di sini dan tidak terhapus sampai kamu menghapusnya sendiri.</p><div id="gml"></div>
 </section>
 
+<section id="gt" class="scr">
+ <div class="bar"><button class="g" onclick="toMenu()">← Menu</button><b>Gambit &amp; Jebakan</b><span></span></div>
+ <div class="seg" id="gseg"><button data-t="w" onclick="gtTab('w')">Putih</button><button data-t="b" onclick="gtTab('b')">Hitam</button><button data-t="t" onclick="gtTab('t')">Jebakan</button><button data-t="s" onclick="gtTab('s')">Cari</button></div>
+ <div id="gtl"></div>
+ <div id="gtf" style="display:none"><p class="sub">Tempel FEN, PGN, atau daftar langkah. Modul mengenali opening, mencari gambit dan jebakan, lalu meminta mesin memberi langkah terbaik dan alternatif.</p><textarea id="gti" rows="4" placeholder="contoh: 1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6"></textarea><div class="row"><button class="g" onclick="gtUse()">Pakai game sekarang</button><button onclick="gtFind()">Analisis posisi</button></div><div id="gtr"></div></div>
+</section>
+<section id="gtd" class="scr">
+ <div class="bar"><button class="g" onclick="show('gt')">← Kembali</button><b id="gtt"></b><span></span></div>
+ <div class="row" id="gtv"></div><div id="gbd"></div>
+ <div class="row" style="margin:8px 0"><button class="g" onclick="gtGo(0)">⏮</button><button class="g" onclick="gtGo(GV.p-1)">◀</button><button class="g" onclick="gtGo(GV.p+1)">▶</button><button class="g" onclick="gtGo(1e3)">⏭</button></div>
+ <div id="gtm"></div><div id="gtx"></div>
+</section>
 <section id="learn" class="scr">
  <div class="bar"><button class="g" onclick="toMenu()">← Menu</button><b>Belajar Gaya</b><span></span></div>
  <p class="sub">Dark akan meniru langkah dari partai yang kamu berikan (PGN atau teks langkah). Video belum didukung.</p>
@@ -627,6 +646,243 @@ function fgo(c){const g=k=>{try{return localStorage.getItem(k)||''}catch(e){retu
  $('game').classList.add('fun');$('al').style.display='flex';$('alImg').src='gpt.png';show('game');fnew()}
 function fsetup(){const g=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};$('gk').value=g('gk');$('gu').value=g('gu')||'https://bandelbanget.xyz/v1';$('gm').value=g('gm')||'deepseek-v4-flash'}
 Object.assign(SND,{magic(){[1047,1319,1568,2093,2637].forEach((f,i)=>bell(f,i*.05,.12,.45));hap([15,30,15])},boing(){tone(180,0,.4,'triangle',.32,620);tone(120,0,.3,'sine',.3,300);hap(20)},zap(){tone(1900,0,.2,'sawtooth',.1,180);noise(0,.12,.5,3500);hap([10,20,10])},whistle(){tone(1500,0,.5,'sine',.22,280);hap(12)},honk(){tone(220,0,.18,'square',.16);tone(165,.07,.22,'square',.16);hap(18)},draw(){tone(440,0,.4,'sine',.3);tone(330,.15,.5,'sine',.3)}});
+
+// ===== WITTY ALIEN GAMBIT & TRAP MODULE (tambahan; bot Witty tidak diubah) =====
+const GT_RAW=[
+{id:'alien',n:'Alien Gambit',c:'w',t:'g',lv:'Mahir',sd:'Spekulatif; mesin menilai Hitam unggul ±2 setelah Nxf7',np:6,
+ m:'e4 c6 d4 d5 Nd2 dxe4 Nxe4 Nf6 Ng5 h6 Nxf7',
+ ti:'Setelah ...h6 mengusir kuda g5, kuda berkorban di f7. Raja hitam tertarik keluar; Putih mengejar dengan Qh5+ atau Bc4+ jika Hitam menerima dengan ...Kxf7.',
+ er:'Menerima korban lalu menaruh raja tanpa perlindungan, atau melewatkan tempo dengan ...h6 yang membuka tema Nxf7.',
+ br:'Hindari tema ini dengan 4...Bf5 (Caro-Kann klasik) alih-alih 4...Nf6 5.Ng5.'},
+{id:'kings',n:"King's Gambit",c:'w',t:'g',lv:'Menengah',sd:'Playable, spekulatif',np:3,
+ m:'e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5',
+ ti:'Pion f dikorbankan untuk membuka kolom f, menguasai pusat dengan d4 dan menekan f7.',
+ er:'Mempertahankan pion f4 dengan ...g5 tanpa menghitung h4 dan Ne5 dengan teliti.',
+ br:'Menolak dengan 2...Bc5, atau countergambit 2...d5 (Falkbeer).'},
+{id:'danish',n:'Danish Gambit',c:'w',t:'g',lv:'Menengah',sd:'Spekulatif; Hitam bisa menyamakan',np:5,
+ m:'e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2',
+ ti:'Dua pion dikorbankan demi dua gajah yang mengarah ke f7 dan g7 serta perkembangan cepat.',
+ er:'Menerima kedua pion lalu tertinggal perkembangan dan membiarkan gajah menekan raja.',
+ br:'3...d5! mengembalikan pion dan menyamakan permainan; 3...Nf6 juga menolak gambit.'},
+{id:'evans',n:'Evans Gambit',c:'w',t:'g',lv:'Menengah',sd:'Sehat',np:7,
+ m:'e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4',
+ tv:'e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4 O-O',
+ ti:'Pion b dikorbankan agar c3 dan d4 membentuk pusat besar dengan tempo, gajah c4 menekan f7.',
+ er:'Menerima pion tanpa memperhatikan pembukaan pusat dan keselamatan raja.',
+ br:'Menolak dengan 4...Bb6, atau menerima dan mengembalikan pion pada saat yang tepat.'},
+{id:'morra',n:'Smith-Morra Gambit',c:'w',t:'g',lv:'Menengah',sd:'Sehat',np:5,
+ m:'e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 d6 Bc4 e6 O-O',
+ ti:'Pion dikorbankan demi perkembangan cepat, gajah c4, benteng di kolom c dan d.',
+ er:'Berkembang lambat atau menggerakkan bidak yang sama berulang kali di pembukaan.',
+ br:'3...d5!? mengembalikan pion; 3...Nf6 juga menolak gambit.'},
+{id:'halloween',n:'Halloween Gambit',c:'w',t:'g',lv:'Mahir',sd:'Spekulatif (tidak sehat di level tinggi)',np:7,
+ m:'e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5 Nxe5 d4 Ng6 e5 Ng8',
+ ti:'Kuda berkorban di e5; d4 lalu e5 mengusir kuda hitam sehingga Putih mendapat pusat dan tempo.',
+ er:'Terdesak oleh serangan pion tanpa mengembalikan material dengan tepat.',
+ br:'Menerima kuda (4...Nxe5) dan bertahan dengan tenang; secara objektif Hitam lebih baik.'},
+{id:'bdg',n:'Blackmar-Diemer Gambit',c:'w',t:'g',lv:'Menengah',sd:'Spekulatif',np:5,
+ m:'d4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Nxf3',
+ ti:'Pion e dikorbankan; gajah c1 ke g5/f4, ratu ke d2, serangan lewat kolom f dan e.',
+ er:'Menerima gambit lalu terlambat berkembang dan membiarkan Putih memegang inisiatif.',
+ br:'4.f3 e3 (Pertahanan Euwe) mengembalikan pion dengan aman; menolak dengan 2...e6.'},
+{id:'scotchg',n:'Scotch Gambit',c:'w',t:'g',lv:'Menengah',sd:'Sehat',np:7,
+ m:'e4 e5 Nf3 Nc6 d4 exd4 Bc4 Bc5 c3',
+ ti:'Alih-alih merebut pion segera, Putih berkembang dengan Bc4 dan membangun pusat dengan c3.',
+ er:'Meremehkan tekanan terhadap f7 sambil menjaga pion d4.',
+ br:'4...Nf6 atau 4...Bc5 dengan perkembangan yang akurat.'},
+{id:'vienna',n:'Vienna Gambit',c:'w',t:'g',lv:'Menengah',sd:'Sehat',np:5,
+ m:'e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Nf3',
+ ti:'Gabungan serangan sayap raja lewat kolom f dengan tekanan pusat.',
+ er:'Mengabaikan perkembangan dan tertarik mengejar material.',
+ br:'3...d5 adalah respons klasik; 3...exf4 juga bermain.'},
+{id:'wing',n:'Wing Gambit (vs Sisilia)',c:'w',t:'g',lv:'Menengah',sd:'Spekulatif',np:3,
+ m:'e4 c5 b4 cxb4 a3 d5 exd5 Qxd5 Nf3 e5 Bb2',
+ ti:'Pion b dikorbankan untuk mengalihkan pion c dan menguasai pusat lewat a3 dan Bb2.',
+ er:'Menerima pion lalu membiarkan Putih memimpin perkembangan dan membuka kolom.',
+ br:'2...cxb4 3.a3 d5! sering bagus untuk Hitam; 2...e6 menolak.'},
+{id:'goring',n:'Göring Gambit',c:'w',t:'g',lv:'Menengah',sd:'Spekulatif-sehat',np:7,
+ m:'e4 e5 Nf3 Nc6 d4 exd4 c3 dxc3 Nxc3',
+ ti:'Dua kuda dan gajah berkembang cepat dengan pion c dikorbankan; Bc4 menekan f7.',
+ er:'Menerima pion tanpa mengatur pertahanan.',
+ br:'4...d5! mengembalikan pion; atau 4...d6 menolak.'},
+{id:'jerome',n:'Jerome Gambit',c:'w',t:'g',lv:'Pemula',sd:'Tidak sehat (hanya untuk kejutan)',np:7,bot:false,
+ m:'e4 e5 Nf3 Nc6 Bc4 Bc5 Bxf7+ Kxf7 Nxe5+ Nxe5 Qh5+',
+ ti:'Gajah dan kuda dikorbankan untuk dua pion dan raja yang terbuka, dengan Qh5+ mengejar.',
+ er:'Salah melangkah saat raja diserang, misalnya tidak menyilangkan Nxe5.',
+ br:'Menerima dan bertahan dengan tenang; Hitam unggul sekitar dua bidak ringan.'},
+{id:'fried',n:'Fried Liver Attack',c:'w',t:'gt',lv:'Menengah',sd:'Sehat melawan 5...Nxd5?; 5...Na5 jawaban tepat',np:9,
+ m:'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3',
+ ti:'Kuda dikorbankan di f7; raja hitam terseret ke e6, Qf3+ lalu Nc3 dan d4 menyerang raja yang terbuka.',
+ er:'5...Nxd5? (alih-alih 5...Na5) menerima Nxf7 dengan raja tak terlindungi.',
+ br:'5...Na5 6.Bb5+ c6 7.dxc6 bxc6 8.Be2 h6 mengamankan Hitam.',
+ mat:'Hitam kehilangan perlindungan raja, bidak d5 dan f7 jatuh dengan tempo; material kembali lewat serangan.',
+ mt:'Mungkin; raja di e6 sangat rawan jika Hitam bertahan dengan buruk.',
+ av:'Jawab 4...Na5 (bukan 5...Nxd5) atau 4...Be7.'},
+{id:'legal',n:"Légal's Mate",c:'w',t:'t',lv:'Pemula',sd:'Jebakan klasik',np:9,
+ m:'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#',
+ ti:'Gajah g4 menjepit kuda f3; Putih mengorbankan ratu dengan Nxe5!, lalu Bxf7+ dan Nd5#.',
+ er:'5...Bxd1? memakan ratu (5...dxe5 menghindari).',
+ br:'5...dxe5 6.Qxg4 hanya kehilangan satu pion; atau 4...Nf6 menghindari jebakan.',
+ mat:'Putih menyerahkan ratu (9) lalu mat; jika Hitam menolak, Putih menang satu pion.',
+ mt:'Ya. Setelah 6.Bxf7+ raja hanya bisa ke e7, lalu 7.Nd5#.',
+ av:'Jangan memakan ratu dengan 5...Bxd1; main 5...dxe5.'},
+{id:'scholar',n:"Scholar's Mate",c:'w',t:'t',lv:'Pemula',sd:'Jebakan pemula',np:5,bot:false,
+ m:'e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#',
+ ti:'Ratu dan gajah menyerang f7, titik terlemah Hitam.',
+ er:'3...Nf6?? membiarkan f7 hanya dijaga raja.',
+ br:'3...g6 (menyerang ratu) atau 3...Qe7 menjaga f7.',
+ mat:'Tidak perlu; langsung mat.',
+ mt:'Ya, Qxf7#.',
+ av:'Lindungi f7: ...g6 atau ...Qe7 saat ratu menyerang.'},
+{id:'englund',n:'Englund Gambit',c:'b',t:'gt',lv:'Pemula',sd:'Tidak sehat melawan permainan terbaik; jebakan menghukum 4.Bf4?',np:2,
+ m:'d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4',
+ tv:'d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4',
+ ti:'Jebakan Englund: jika Putih bermain Bf4 lalu menerima Qb4+ dengan Bd2, Hitam memakan b2 dan mengancam ratu serta benteng a1.',
+ er:'4.Bf4? Qb4+ 5.Bd2 Qxb2 6.Bc3 Bb4 7.Qd2?? dan Putih kalah material besar.',
+ br:'3.Nf3 Qe7 4.Qd5! (menyerang ratu) memberi Putih keunggulan.',
+ mat:'Ratu hitam di b2 menekan benteng a1; Bb4 memaksa Putih rugi material besar.',
+ mt:'Tidak langsung; keuntungan material.',
+ av:'Ganti 4.Bf4 dengan 4.Qd5 atau 4.Bg5.'},
+{id:'elephantg',n:'Elephant Gambit',c:'b',t:'g',lv:'Menengah',sd:'Tidak sehat',np:4,
+ m:'e4 e5 Nf3 d5 exd5 e4 Qe2 Nf6',
+ ti:'Pion e5 mengusir kuda; Hitam mendapat tempo dan perkembangan untuk pion d5 yang dikorbankan.',
+ er:'Terlalu pasif membiarkan Hitam menguasai tempo.',
+ br:'3.Nxe5! dxe4 4.Nc3 (atau 3.exd5) membuat Putih lebih baik.'},
+{id:'latvian',n:'Latvian Gambit',c:'b',t:'g',lv:'Menengah',sd:'Tidak sehat',np:4,
+ m:'e4 e5 Nf3 f5 Nxe5 Qf6 d4 d6 Nc4 fxe4 Nc3 Qg6',
+ ti:'Pion e5 dikorbankan untuk kolom f, Qf6, dan serangan ke raja putih.',
+ er:'Melewatkan Nc4 dan Nc3 yang menguatkan pusat.',
+ br:'3.Nxe5 Qf6 4.d4 d6 5.Nc4 fxe4 6.Nc3 membuat Putih lebih baik.'},
+{id:'budapest',n:'Budapest Gambit',c:'b',t:'g',lv:'Menengah',sd:'Sehat (jarang di level elit)',np:4,
+ m:'d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 e3 Ngxe5 Nxe5 Nxe5',
+ tv:'d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 axb4 Nd3#',
+ ti:'Pion e5 dikorbankan untuk perkembangan aktif dan jebakan Kieninger.',
+ er:'7.a3?? lalu 8.axb4?? Nd3#.',
+ br:'7.e3 adalah penyempurnaan standar Putih.'},
+{id:'kieninger',n:'Kieninger Trap (Budapest)',c:'b',t:'t',lv:'Menengah',sd:'Jebakan klasik',np:6,
+ m:'d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 axb4 Nd3#',
+ ti:'Gajah b4 dikorbankan; Nd3# mat karena Nd2 menyumbat raja.',
+ er:'7.a3? lalu 8.axb4?? memakan gajah.',
+ br:'8.Nxe5 Nxe5 9.axb4 tidak berbahaya; 7.e3 menghindari jebakan.',
+ mat:'Hitam menyerahkan gajah demi mat.',
+ mt:'Ya, Nd3#.',
+ av:'Jangan memakan gajah b4; mainkan 7.e3.'},
+{id:'albin',n:'Albin Countergambit',c:'b',t:'gt',lv:'Menengah',sd:'Sehat',np:4,
+ m:'d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3 Be6 Nbd2 Qd7',
+ tv:'d4 d5 c4 e5 dxe5 d4 e3 Bb4+ Bd2 dxe3 Bxb4 exf2+ Ke2 fxg1=N+',
+ ti:'Pion d4 menyempitkan Putih; jebakan Lasker memanfaatkan e3 dan promosi kuda dengan skak.',
+ er:'4.e3?! Bb4+ 5.Bd2 dxe3 6.Bxb4? exf2+ 7.Ke2? fxg1=N+.',
+ br:'4.Nf3 Nc6 5.g3 dengan fianchetto adalah garis aman bagi Putih.',
+ mat:'Hitam menang material lewat promosi kuda dengan skak.',
+ mt:'Raja putih dapat terbuka lebar setelah Ke2.',
+ av:'Hindari 4.e3 dan 6.Bxb4; main 4.Nf3.'},
+{id:'benko',n:'Benko Gambit',c:'b',t:'g',lv:'Mahir',sd:'Sehat',np:6,
+ m:'d4 Nf6 c4 c5 d5 b5 cxb5 a6 bxa6 Bxa6 Nc3 g6 e4 Bxf1 Kxf1 d6',
+ ti:'Pion b dikorbankan untuk tekanan kolom a dan b serta benteng aktif.',
+ er:'Mempertahankan pion tambahan dengan lemah.',
+ br:'Putih bisa menolak dengan 4.Nf3 atau 4.Nd2.'},
+{id:'falkbeer',n:'Falkbeer Countergambit',c:'b',t:'g',lv:'Menengah',sd:'Sehat',np:4,
+ m:'e4 e5 f4 d5 exd5 e4 d3 Nf6 dxe4 Nxe4 Nf3 Bc5 Qe2 Bf5',
+ ti:'Menanggapi King\'s Gambit dengan serangan pusat 2...d5; pion e4 mengunci Putih.',
+ er:'Menerima gambit tetapi tertinggal perkembangan.',
+ br:'3.exd5 e4 4.d3 Nf6 dengan perkembangan yang akurat.'},
+{id:'stafford',n:'Stafford Gambit',c:'b',t:'gt',lv:'Pemula',sd:'Spekulatif',np:5,
+ m:'e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5',
+ tv:'e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Bg5 Bxf2+ Kxf2 Ng4+ Ke1 Qxg5',
+ ti:'Pion e5 dikorbankan untuk perkembangan cepat; jebakan Bg5? Bxf2+ dan Ng4+.',
+ er:'6.Bg5?? Bxf2+ 7.Kxf2 Ng4+ 8.Ke1 Qxg5.',
+ br:'6.Be2 atau 6.Be3 adalah jawaban aman.',
+ mat:'Hitam memenangkan gajah dengan Qxg5 sambil menempatkan raja putih di tengah.',
+ mt:'Tidak langsung; bisa muncul jika Putih salah lagi.',
+ av:'Hindari 6.Bg5; mainkan 6.Be2 atau 6.Be3.'},
+{id:'blackburne',n:'Blackburne Shilling Gambit',c:'b',t:'t',lv:'Pemula',sd:'Jebakan',np:6,
+ m:'e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#',
+ ti:'Kuda hitam di d4 membuka ancaman Qg5; Putih serakah dengan Nxf7 jatuh ke Qxg2 dan Nf3#.',
+ er:'4.Nxe5? Qg5 lalu 5.Nxf7?? Qxg2.',
+ br:'4.Nxd4 exd4 5.O-O memberi Putih keunggulan.',
+ mat:'Hitam menang ratu dengan ancaman mat.',
+ mt:'Ya, Nf3#.',
+ av:'Ambil kuda dengan 4.Nxd4; jangan 4.Nxe5.'},
+{id:'noahs',n:"Noah's Ark Trap",c:'b',t:'t',lv:'Menengah',sd:'Jebakan klasik',np:11,
+ m:'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6 d4 b5 Bb3 Nxd4 Nxd4 exd4 Qxd4 c5 Qd5 Be6 Qc6+ Bd7 Qd5 c4',
+ ti:'Pion c5-c4 menjebak gajah b3 yang tidak punya jalan keluar.',
+ er:'8.Qxd4?? (setelah 7.Nxd4 exd4) lalu 8...c5! dan 11...c4 menjebak gajah b3.',
+ br:'Putih menghindari dengan 5.Bxc6+ bxc6 6.d4 (garis standar).',
+ mat:'Gajah b3 terjebak; Putih memberi gajah demi dua pion.',
+ mt:'Tidak.',
+ av:'Main 5.Bxc6+ bxc6 6.d4 alih-alih 5.d4.'},
+{id:'elephanttrap',n:'Elephant Trap (Gambit Ratu Ditolak)',c:'b',t:'t',lv:'Menengah',sd:'Jebakan klasik',np:10,
+ m:'d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5 Nxd5 Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8',
+ ti:'Kuda hitam d5 diserang sepertinya bebas, tetapi Bxd8 dibalas Bb4+ dengan menang kembali ratu.',
+ er:'6.Nxd5?? memakan pion beracun.',
+ br:'Putih cukup main 6.e3 atau 6.Nf3.',
+ mat:'Hitam menang satu kuda untuk satu pion.',
+ mt:'Tidak.',
+ av:'Jangan 6.Nxd5; main 6.e3.'},
+{id:'fools',n:"Fool's Mate",c:'b',t:'t',lv:'Pemula',sd:'Jebakan pemula',np:3,bot:false,
+ m:'f3 e5 g4 Qh4#',
+ ti:'Putih membuka diagonal h4-e1 dengan f3 dan g4.',
+ er:'1.f3?? dan 2.g4?? membuka raja.',
+ br:'Putih cukup menjaga diagonal e1-h4.',
+ mat:'Tidak perlu; langsung mat.',
+ mt:'Ya, Qh4#.',
+ av:'Jangan memainkan f3 dan g4 bersamaan.'}
+];
+
+const GT=[];(function(){for(const e of GT_RAW){try{const L={};for(const k of['m','tv']){if(!e[k])continue;const c=new Chess(),u=[],sn=[];for(const s of e[k].split(' ')){const m=c.move(s);if(!m)throw 0;u.push(m.from+m.to+(m.promotion||''));sn.push(m.san)}L[k]={u,sn,fen:c.fen(),pgn:c.pgn({max_width:999}),mate:c.in_checkmate()}}GT.push(Object.assign({},e,{L}))}catch(x){}}})();
+(function(){const ex=new Set(GB.map(g=>g.m.join(' ')));for(const e of GT){if(e.bot===false)continue;const ks=e.t=='t'?['m']:e.t=='gt'?['m','tv']:['m'];for(const k of ks){const l=e.L[k];if(!l)continue;const key=l.u.join(' ');if(ex.has(key))continue;ex.add(key);GB.push({s:e.c,n:e.n,m:l.u,w:e.t=='t'?3:2})}}})();
+const fk=f=>f.split(' ').slice(0,2).join(' ');
+const GP=new Map();(function(){GT.forEach(e=>{for(const k in e.L){const c=new Chess();e.L[k].u.forEach((u,i)=>{c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});const key=fk(c.fen());if(!GP.has(key))GP.set(key,[]);GP.get(key).push({e,k,i:i+1})})}})})();
+const GTS=fk(new Chess().fen()),CLN={w:'Putih',b:'Hitam'};
+let GTT='w',GV=null;
+const mvStr=(sn,np)=>{let s='';sn.forEach((m,i)=>{s+=(i%2==0?`${i/2+1}. `:'')+m+' '});return s.trim()};
+const lineStr=(sn,from)=>{let s='';sn.forEach((m,i)=>{if(i<from)return;s+=((i%2==0)?`${i/2+1}.`:(i==from?`${Math.floor(i/2)+1}...`:''))+m+' '});return s.trim()};
+function gtFields(e,k){const l=e.L[k]||e.L.m,np=e.np;
+ const row=(a,b)=>b?`<div class="fld"><b>${a}</b><div>${b}</div></div>`:'';
+ return `<div class="fld"><span class="tg">${e.c=='w'?'Putih':'Hitam'}</span><span class="tg">${e.lv}</span><span class="tg">${e.t=='t'?'Jebakan':e.t=='gt'?'Gambit + Jebakan':'Gambit'}</span></div>`
+ +row('Nama Gambit',esc(e.n))+row('Warna',e.c=='w'?'Putih':'Hitam')+row('Difficulty',esc(e.lv)+' • '+esc(e.sd))
+ +row('Langkah Awal',esc(mvStr(e.L.m.sn.slice(0,np))))+row('Main Line',esc(mvStr(e.L.m.sn)))+row('Trap Variation',e.L.tv?esc(mvStr(e.L.tv.sn)):'')
+ +row('Tactical Ideas',esc(e.ti))+row('Kesalahan Lawan',esc(e.er))+row('Best Response',esc(e.br))
+ +row('Cara memenangkan material',esc(e.mat||''))+row('Kemungkinan checkmate',esc(e.mt||''))+row('Cara lawan menghindarinya',esc(e.av||''))
+ +row('FEN (akhir garis)',esc(l.fen))+row('PGN',esc(l.pgn))}
+function openGT(){gtTab(GTT);show('gt')}
+function gtTab(t){GTT=t;document.querySelectorAll('#gseg button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
+ $('gtf').style.display=t=='s'?'':'none';$('gtl').style.display=t=='s'?'none':'';
+ if(t=='s')return;const a=GT.filter(e=>t=='t'?e.t.includes('t'):e.c==t);
+ $('gtl').innerHTML=(t=='w'?'<p class="sub">Gambit dan serangan untuk Putih.</p>':t=='b'?'<p class="sub">Gambit, countergambit, dan pertahanan agresif untuk Hitam.</p>':'<p class="sub">Jebakan pembukaan: nama, warna, langkah lengkap, kesalahan lawan, dan cara menghindarinya.</p>')
+ +a.map(e=>`<div class="mb gmi" onclick="gtOpen('${e.id}')"><div><b>${esc(e.n)}</b><small>${e.c=='w'?'Putih':'Hitam'} • ${esc(e.lv)} • ${e.t=='t'?'Jebakan':e.t=='gt'?'Gambit + Jebakan':'Gambit'}</small></div></div>`).join('')+`<p class="sub">${GT.length} entri terverifikasi legal oleh mesin catur. Hanya garis yang sudah dicek yang dimasukkan.</p>`}
+function gtOpen(id,k){const e=GT.find(x=>x.id==id);if(!e)return;GV={e,k:k||'m',p:0};show('gtd');gtDraw()}
+function gtDraw(){const{e,k}=GV,l=e.L[k]||e.L.m,p=GV.p,Y=new Chess();let lm=null;for(let i=0;i<p;i++){lm=Y.move({from:l.u[i].slice(0,2),to:l.u[i].slice(2,4),promotion:l.u[i][4]||'q'})}
+ const o=e.c,b=Y.board(),s=Math.max(240,Math.min(innerWidth-28,460,innerHeight-420)),bd=$('gbd');bd.style.width=bd.style.height=s+'px';bd.style.setProperty('--fs',Math.floor(s/8*.82)+'px');
+ let h='';for(let r=0;r<8;r++)for(let c=0;c<8;c++){const R=o=='w'?r:7-r,K=o=='w'?c:7-c,pc=b[R][K],q='abcdefgh'[K]+(8-R);h+=`<div class="s ${(R+K)%2?'d':'l'}${lm&&(lm.from==q||lm.to==q)?' lm':''}">${c==0?`<span class="cd cr">${8-R}</span>`:''}${r==7?`<span class="cd cf">${'abcdefgh'[K]}</span>`:''}${pc?`<img class="pz" src="pieces/${pc.color}${pc.type.toUpperCase()}.svg" alt="">`:''}</div>`}
+ bd.innerHTML=h;$('gtt').textContent=e.n;
+ $('gtv').innerHTML=(e.L.tv?`<button class="${k=='m'?'':'g'}" onclick="gtOpen('${e.id}','m')">Main Line</button><button class="${k=='tv'?'':'g'}" onclick="gtOpen('${e.id}','tv')">Trap Variation</button>`:'');
+ $('gtm').innerHTML=l.sn.map((m,i)=>(i%2==0?`<span class="mn">${i/2+1}.</span>`:'')+`<span class="mc${p==i+1?' cur':''}" onclick="gtGo(${i+1})">${esc(m)}</span>`).join('');
+ $('gtx').innerHTML=gtFields(e,k)}
+function gtGo(p){const l=GV.e.L[GV.k]||GV.e.L.m;GV.p=Math.max(0,Math.min(l.u.length,p));gtDraw()}
+function gtUse(){if(cfg&&C.history().length)$('gti').value=C.pgn();else $('gti').value=C.fen()}
+function gtParse(t){t=t.trim();if(!t)return{err:'Tempel FEN, PGN, atau daftar langkah dulu.'};const c=new Chess();
+ if(/^[prnbqkPRNBQK1-8\/]+\s+[wb]\s/.test(t)){if(c.load(t))return{c};return{err:'FEN tidak valid.'}}
+ if(c.load_pgn(t,{sloppy:true}))return{c};
+ const cl=t.replace(/\{[^}]*\}|\([^)]*\)|\d+\.(\.\.)?|\$\d+|1-0|0-1|1\/2-1\/2|\*/g,' ').trim().split(/\s+/).filter(Boolean),d=new Chess();
+ for(const s of cl){if(!d.move(s,{sloppy:true}))return{err:'Langkah ilegal: '+s}}return{c:d}}
+async function gtFind(){const out=$('gtr'),P=gtParse($('gti').value);if(P.err){out.innerHTML=`<p class="sub">${esc(P.err)}</p>`;return}
+ const c=P.c,fen=c.fen(),key=fk(fen),turn=c.turn(),hist=c.history().length;let h='';
+ h+=`<div class="fld"><b>Posisi</b><div>${hist?hist+' langkah • ':''}giliran ${CLN[turn]}${c.in_check()?' • SKAK':''}</div></div><div class="fld"><b>FEN</b><div>${esc(fen)}</div></div>`;
+ if(c.game_over()){out.innerHTML=h+`<p class="sub">Game sudah selesai (${c.in_checkmate()?'skakmat':'seri'}).</p>`;return}
+ let mt=c.moves({verbose:true}).find(m=>{const X=new Chess(fen);X.move(m);return X.in_checkmate()});
+ const hit=(GP.get(key)||[]).filter(x=>x.i<x.e.L[x.k].u.length),by={};hit.forEach(x=>{if(!by[x.e.id]||x.k=='m')by[x.e.id]=x});const hs=Object.values(by);
+ if(key==GTS){const rec=GT.filter(e=>e.c==turn&&e.bot!==false||e.c==turn);h+=`<div class="fld"><b>Opening</b><div>Posisi awal. Rekomendasi untuk ${CLN[turn]}:</div></div>`+rec.slice(0,12).map(e=>`<div class="mb gmi" onclick="gtOpen('${e.id}')"><div><b>${esc(e.n)}</b><small>${esc(e.lv)} • ${esc(e.sd)}</small></div></div>`).join('')}
+ else if(hs.length){h+=`<div class="fld"><b>Opening teridentifikasi</b><div>${hs.map(x=>esc(x.e.n)).join(', ')}</div></div>`;
+  for(const x of hs){const e=x.e,l=e.L[x.k],nx=l.sn[x.i],pl=x.i%2==0?'w':'b';const isTrap=e.t.includes('t'),isG=e.t.includes('g');
+   h+=`<div class="card2"><b>${esc(e.n)}</b><div class="fld"><b>${isTrap&&!isG?'Trap potensial':isG&&!isTrap?'Gambit tersedia':'Gambit/trap tersedia'}</b><div>${pl==e.c?`Langkah berikutnya dalam garis: <b>${esc(nx)}</b> (${esc(lineStr(l.sn,x.i))})`:`Giliran lawan penyusun garis; ia diharapkan memainkan <b>${esc(nx)}</b> (${esc(lineStr(l.sn,x.i))})`}</div></div>`
+   +(e.er?`<div class="fld"><b>Kesalahan lawan</b><div>${esc(e.er)}</div></div>`:'')+`<div class="fld"><b>Alternatif jika lawan bertahan</b><div>${esc(e.br)}</div></div><button class="g" onclick="gtOpen('${e.id}','${x.k}')">Lihat lengkap</button></div>`}}
+ else h+=`<div class="fld"><b>Opening</b><div>Posisi ini tidak ada di database gambit/jebakan. Langkah terbaik dihitung mesin di bawah.</div></div>`;
+ if(mt)h+=`<div class="fld"><b>Kombinasi taktis</b><div>Skakmat dalam 1 langkah: <b>${esc(mt.san)}</b></div></div>`;
+ out.innerHTML=h+`<p class="sub" id="gte">Mesin sedang menghitung langkah terbaik…</p>`;
+ try{const P2=await mkPool(),L=await pAsk(P2[0],fen,900,16);const q=(x)=>{if(!x||!x.mv)return null;const o=new Chess(fen).move({from:x.mv.slice(0,2),to:x.mv.slice(2,4),promotion:x.mv[4]||'q'});if(!o)return null;const w=turn=='w'?x.sc:-x.sc;return `${esc(o.san)} (${fmtEv(w)})`};
+  const a=q(L&&L[1]),b=q(L&&L[2]);let t='';if(L&&L[1]&&L[1].sc>=9000)t=`<div class="fld"><b>Kombinasi taktis</b><div>Mesin menemukan skakmat paksa dalam ${1e4-L[1].sc} langkah.</div></div>`;
+  $('gte').outerHTML=t+`<div class="fld"><b>Langkah terbaik (mesin)</b><div>${a||'-'}</div></div>`+(b?`<div class="fld"><b>Alternatif jika lawan bertahan</b><div>${b}</div></div>`:'')}catch(x){$('gte').textContent='Mesin belum siap.'}}
 
 init();sndIcon();
 </script></body></html>
