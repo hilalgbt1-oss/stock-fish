@@ -26,7 +26,23 @@ class Db(c: Context) : SQLiteOpenHelper(c, "dark.db", null, 1) {
     fun count(): Int = readableDatabase.rawQuery("SELECT COUNT(*) FROM book", null).use { it.moveToFirst(); it.getInt(0) }
 }
 
-class Bridge(val d: Db) {
+class Bridge(val d: Db, val w: WebView) {
+    @JavascriptInterface fun aiReq(id: Int, url: String, key: String, body: String) {
+        Thread {
+            var code = 0; var out = ""
+            try {
+                val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                c.requestMethod = "POST"; c.connectTimeout = 10000; c.readTimeout = 25000; c.doOutput = true
+                c.setRequestProperty("Content-Type", "application/json")
+                c.setRequestProperty("Authorization", "Bearer " + key)
+                c.outputStream.use { it.write(body.toByteArray()) }
+                code = c.responseCode
+                val st = if (code in 200..299) c.inputStream else c.errorStream
+                out = st?.bufferedReader()?.use { it.readText() } ?: ""
+            } catch (e: Exception) { code = -1; out = e.toString() }
+            w.post { w.evaluateJavascript("window.aiCb(" + id + "," + JSONObject.quote(out) + "," + code + ")", null) }
+        }.start()
+    }
     @JavascriptInterface fun bookAdd(k: String, m: String, w: Int) { d.add(k, m, w) }
     @JavascriptInterface fun bookGet(k: String): String = d.get(k)
     @JavascriptInterface fun bookCount(): Int = d.count()
@@ -41,7 +57,7 @@ class MainActivity : Activity() {
         w.settings.javaScriptEnabled = true
         w.settings.mediaPlaybackRequiresUserGesture = false
         w.settings.domStorageEnabled = true
-        w.addJavascriptInterface(Bridge(Db(this)), "Android")
+        w.addJavascriptInterface(Bridge(Db(this), w), "Android")
         w.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? {
                 val x = loader.shouldInterceptRequest(r.url)
