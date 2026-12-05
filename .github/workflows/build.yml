@@ -43,3 +43,10 @@ jobs:
           tag_name: latest
           name: chess.ai APK (terbaru)
           files: chess.ai.apk
+      - name: Terbitkan APK (link unduh langsung)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: chess.ai terbaru
+          files: chess.ai.apk
+          make_latest: true
