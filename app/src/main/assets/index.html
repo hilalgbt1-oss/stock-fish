@@ -34,7 +34,7 @@ button svg{width:18px;height:18px;flex:none}
 .pc{display:flex;align-items:center;gap:10px;padding:7px 10px;min-height:52px;background:#12121d;border:1px solid transparent;border-radius:14px;transition:border-color .2s,background .2s}
 .pc.act{border-color:#8b5cf666;background:#181830}
 .av{width:38px;height:38px;border-radius:11px;background:var(--cd);border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;padding:0;flex:none}.av img{width:100%;height:100%;object-fit:cover;display:block}
-#bd{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:min(100%,492px);height:min(100vw - 28px,492px);margin:8px auto;flex:none;border-radius:12px;overflow:hidden;box-shadow:0 18px 50px #000c,0 0 0 4px #1f1f33,0 0 0 5px #ffffff12;user-select:none}
+#bd,#rb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:min(100%,492px);height:min(100vw - 28px,492px);margin:8px auto;flex:none;border-radius:12px;overflow:hidden;box-shadow:0 18px 50px #000c,0 0 0 4px #1f1f33,0 0 0 5px #ffffff12;user-select:none}
 .s{min-width:0;min-height:0;overflow:visible;position:relative;display:flex;align-items:center;justify-content:center;font-size:var(--fs,40px);line-height:1}
 .l{background:var(--L)}.d{background:var(--D)}
 .s.lm{box-shadow:inset 0 0 0 100px #f7f76a66}.s.x{box-shadow:inset 0 0 0 100px #f7f76acc}
@@ -68,6 +68,19 @@ textarea{width:100%;height:130px}
 .shake{animation:shk .45s}@keyframes shk{20%{transform:translate(-5px,3px) rotate(-.6deg)}40%{transform:translate(5px,-3px) rotate(.6deg)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}
 .pz.fu{filter:drop-shadow(0 0 3px #f0f) drop-shadow(0 0 7px #0ff)}.pz.sp{filter:drop-shadow(0 0 4px #f5c451) hue-rotate(40deg)}
 .s.mvs{z-index:6}.pz.sl{animation:slide .24s cubic-bezier(.25,.8,.3,1);z-index:6}@keyframes slide{from{transform:translate(calc(var(--dx)*104%),calc(var(--dy)*104%))}to{transform:none}}
+#rvc{display:flex;align-items:center;gap:10px;background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:10px 12px;min-height:62px}
+#rvc .rt{flex:1;font-size:15px}.dot.big{width:34px;height:34px;font-size:15px;flex:none}
+.evp{background:var(--cd2);border-radius:10px;padding:6px 10px;font-weight:800;flex:none}
+#rve{height:8px;background:#222;border-radius:6px;overflow:hidden;margin:8px 0}#rve i{display:block;height:100%;background:#eee;transition:width .3s}
+#rvn{margin:8px 0}#rvn button{padding:12px 4px}
+#rvm{display:flex;flex-wrap:wrap;gap:4px 2px;max-height:130px;overflow-y:auto;background:var(--cd);border:1px solid var(--ln);border-radius:12px;padding:8px;font-size:13px;margin-bottom:8px}
+#rvm .mn{color:var(--mu);margin:0 2px 0 6px}#rvm .mc{padding:3px 6px;border-radius:7px;display:inline-flex;align-items:center;gap:4px}#rvm .mc i{width:8px;height:8px;border-radius:50%;display:inline-block}#rvm .mc.cur{background:var(--ac);color:#fff}
+#rvs{text-align:left;margin:6px 4px}
+#anpbar{height:12px;background:#222;border-radius:8px;overflow:hidden;margin:10px 0}#anpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac2),var(--ac));transition:width .25s}
+#anpt{margin:0 0 6px;font-size:40px}
+.gmi{flex-wrap:nowrap}.gmi::after{display:none}.gmi>div{flex:1;min-width:0}.gmi small{display:block}.gmi .del{padding:8px 10px;flex:none;font-size:12px}
+#oan{width:100%;margin-top:10px;background:linear-gradient(180deg,#22d3ee,#0e9ab5);box-shadow:0 4px 0 #0a6478}
+#anb{animation:pl 1.4s ease-in-out infinite}@keyframes pl{50%{filter:brightness(1.35)}}
 </style></head><body>
 
 <section id="menu" class="scr on">
@@ -87,6 +100,8 @@ textarea{width:100%;height:130px}
  <div class="sec">Latihan</div>
  <div class="mb dk" onclick="setup('tr')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></i><div><b>Latih Dark</b><small>Bertanding berulang, simpan langkah menang</small></div></div>
  <div class="mb dk" onclick="show('learn')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg></i><div><b>Belajar Gaya</b><small>Dari file PGN atau teks langkah</small></div></div>
+ <div class="sec">Ulasan</div>
+ <div class="mb" onclick="openMem()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></i><div><b>Memori Pertandingan</b><small>Game yang sudah dianalisis, tersimpan permanen</small></div></div>
  <p class="sub" id="mem"></p><p class="sub" id="eng">Memuat mesin…</p>
 </section>
 
@@ -94,7 +109,18 @@ textarea{width:100%;height:130px}
  <div class="bar"><button class="g" onclick="toMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Menu</button><b>chess.ai</b><div class="grp"><button class="g" id="snd" onclick="toggleSnd()"></button><button class="g" onclick="orient=orient=='w'?'b':'w';UI.flip();F?fdraw():draw()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></button></div></div>
  <div class="pc" id="ctop"></div><div id="bd"></div><div class="pc" id="cbot"></div>
  <div class="pc" id="al" style="display:none"><div class="av"><img id="alImg" src="alien.png" alt=""></div><div id="alt"></div></div><div id="ev"></div><div id="rt"></div><div id="st"></div><div id="mv"></div>
- <div class="row"><button class="nofun" onclick="undo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button><button class="nofun" onclick="hint()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0 0 12 3z"/></svg>Petunjuk</button><button class="g" onclick="newG()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Baru</button></div>
+ <div class="row"><button class="nofun" onclick="undo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button><button class="nofun" onclick="hint()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0 0 12 3z"/></svg>Petunjuk</button><button id="anb" class="nofun" style="display:none" onclick="startAn()">📊 Analisis</button><button class="g" onclick="newG()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Baru</button></div>
+</section>
+
+<section id="review" class="scr">
+ <div class="bar"><button class="g" onclick="rvBack()">← Kembali</button><b>Ulasan Permainan</b><span></span></div>
+ <div id="rvc"></div><div id="rve"><i id="rvef"></i></div><div id="rb"></div>
+ <div class="row" id="rvn"><button class="g" onclick="rvGo(0,1)">⏮</button><button class="g" onclick="rvGo(RV.p-1,1)">◀</button><button id="rva" onclick="rvAuto()">▶ Otomatis</button><button class="g" onclick="rvGo(RV.p+1,1)">▶</button><button class="g" onclick="rvGo(1e3,1)">⏭</button></div>
+ <div id="rvm"></div><div id="rvs" class="sub"></div><p class="sub" id="rvsv"></p>
+</section>
+<section id="gm" class="scr">
+ <div class="bar"><button class="g" onclick="toMenu()">← Menu</button><b>Memori Pertandingan</b><span></span></div>
+ <p class="sub">Game yang sudah dianalisis tersimpan di sini dan tidak terhapus sampai kamu menghapusnya sendiri.</p><div id="gml"></div>
 </section>
 
 <section id="learn" class="scr">
@@ -106,6 +132,8 @@ textarea{width:100%;height:130px}
  <button style="width:100%;margin-top:10px" onclick="learn($('tx').value)">Pelajari</button>
  <p class="sub" id="li"></p>
 </section>
+
+<div class="ov" id="anp"><div class="card"><h2 style="margin:0 0 4px">Sedang menganalisis pertandingan</h2><p class="sub" id="ans"></p><div id="anpbar"><i id="anpb"></i></div><h1 id="anpt">0%</h1><p class="sub">Tunggu sampai selesai, hasilnya langsung bisa ditonton.</p><button class="g" onclick="anCancel()">Batal</button></div></div>
 
 <div id="sheet"><div class="card"><h2 id="stt" style="margin:0 0 6px"></h2>
  <div class="f" data-for="gp"><label>Lawan</label><select id="gpo"><option value="bot">ChatGPT (langkah acak)</option><option value="duo">Teman (2 pemain)</option></select></div>
@@ -126,7 +154,7 @@ textarea{width:100%;height:130px}
 </div></div>
 
 <div class="ov" id="over"><div class="card"><h2 id="ot"></h2><p id="os" class="sub"></p>
- <div class="row"><button class="g" onclick="toMenu()">Menu</button><button onclick="newG()">Main lagi</button></div></div></div>
+ <div class="row"><button class="g" onclick="toMenu()">Menu</button><button onclick="newG()">Main lagi</button></div><button id="oan" onclick="startAn()">📊 Analisis Pertandingan</button></div></div>
 
 <script src="chess.js"></script>
 <script>
@@ -150,11 +178,7 @@ const bgReset=f=>{bgStop();BQ.fens=[f];bgPump()};
 const bgPush=o=>{BQ.mv[BQ.fens.length]=o;BQ.fens.push(C.fen());bgPump()};
 function bgTrunc(n){BQ.gen++;BQ.fens.length=n+1;BQ.res.length=Math.min(BQ.res.length,n+1);BQ.mv.length=n+1;an.length=n;animPly=n;if(BQ.r2&&W2)W2.postMessage('stop');bgPump()}
 async function bgAn(fen,ms,dep){const X=new Chess(fen);if(X.game_over())return{fen,l1:{mv:'',sc:X.in_checkmate()?-1e4:0}};const L=await askA(fen,ms,2,dep);return{fen,l1:L[1],l2:L[2]}}
-async function bgPump(){if(BQ.busy||!W2)return;BQ.busy=true;
- try{while(true){const g=BQ.gen,k=BQ.fens.findIndex((f,i)=>!BQ.res[i]);if(k<0)break;const r=await bgAn(BQ.fens[k],1800,16);if(g!=BQ.gen)continue;if(!r.l1){BQ.res[k]={fen:r.fen,l1:{mv:'',sc:0}};continue}BQ.res[k]=r;
-  if(k>=1&&BQ.res[k-1]){let c=rateMove(k);if(c&&SUS.includes(c.cls)&&BQ.fens.length-k<=3){const b2=await bgAn(BQ.fens[k-1],4500,20),a2=await bgAn(BQ.fens[k],4500,20);if(g!=BQ.gen)continue;if(b2.l1&&a2.l1){BQ.res[k-1]=b2;BQ.res[k]=a2;c=rateMove(k)||c}}
-   if(c&&g==BQ.gen){an[k-1]=c;if(cfg&&!F)draw()}}}}
- finally{BQ.busy=false}}
+function bgPump(){}
 async function bgWait(ms){const t=Date.now();while(Date.now()-t<ms&&(BQ.busy||BQ.fens.some((f,i)=>!BQ.res[i])))await sleep(200)}
 async function halt(){run++;if(res){W.postMessage('stop');await new Promise(r=>{const o=res;res=u=>{o(u);r()}})}}
 const key=f=>f.split(' ').slice(0,4).join(' '),mv=u=>({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
@@ -180,15 +204,15 @@ async function fin(){const mate=C.in_checkmate(),w=mate?(C.turn()=='w'?'b':'w'):
  const hu=['w','b'].find(c=>cfg[c].t=='h');if(mate&&hu)setTimeout(()=>(cfg.w.t=='h'&&cfg.b.t=='h')||w==hu?SND.win():SND.lose(),700);
  $('ot').textContent=mate?'Skakmat!':'Seri';let tx=(mate?(w=='w'?'Putih':'Hitam')+' menang. ':'')+(n?`Dark menyimpan ${n} langkah ke memori.`:'');
  const ac=['w','b'].find(c=>cfg[c].t=='a');if(ac){const mv=Math.ceil(C.history().length/2);tx+=`<br><b>Analisis Witty Alien:</b> ${AS.gam?'gambit '+AS.names.join(', '):'tanpa gambit'} • ${AS.set} jebakan dipasang. `+(mate&&w==ac?`Jebakan berhasil — skakmat di langkah ${mv}!`:mate?'Jebakanku gagal kali ini… aku belajar.':'Lawan lolos dari semua jebakan.')}
- $('os').innerHTML=tx+'<br><br>Menganalisis langkah…';$('over').classList.add('on');await bgWait(25000);if(!C.game_over())return;$('os').innerHTML=tx+'<br><br>'+summ();draw()}
+ $('os').innerHTML=tx;$('oan').style.display=C.history().length>=2?'':'none';$('over').classList.add('on');draw()}
 async function newG(){if(F){fnew();return}if(!cfg)return;await halt();training=false;C.reset();log=[];sel=null;hintMv=null;an=[];animPly=0;bgReset(C.fen());AS={set:0,gam:0,names:[]};const ha=Object.values(cfg).some(p=>p.t=='a');$('al').style.display=ha?'flex':'none';say(ha?'Aku punya kejutan untukmu…':'');$('over').classList.remove('on');draw();loop()}
-async function toMenu(){await halt();F=null;$('game').classList.remove('fun');training=false;bgStop();$('over').classList.remove('on');mem();show('menu')}
+async function toMenu(){stopAuto();await halt();F=null;$('game').classList.remove('fun');training=false;bgStop();$('over').classList.remove('on');mem();show('menu')}
 async function undo(){if(training||!cfg||!Object.values(cfg).some(p=>p.t=='h'))return;await halt();if(C.history().length){C.undo();if(C.history().length&&cfg[C.turn()].t!='h')C.undo()}bgTrunc(C.history().length);sel=null;hintMv=null;$('over').classList.remove('on');draw();loop()}
 async function hint(){if(!cfg||over()||cfg[C.turn()].t!='h'||res)return;UI.hint();const u=await ask(C.fen(),20,600,1);hintMv=mv(u);draw()}
 function setup(m){MODE=m;if(m=='gp')fsetup();const T={gp:'ChatGPT Chess',hh:'Main Berdua',hs:'Lawan Stockfish',ss:'Stockfish vs Stockfish',hd:'Lawan Dark Stockfish',ds:'Dark vs Stockfish',tr:'Latih Dark',ha:'Lawan Witty Alien',as:'Witty Alien vs Stockfish'};$('stt').textContent=T[m];
  document.querySelectorAll('#sheet .f').forEach(e=>e.style.display=(e.dataset.for||'').split(' ').includes(m)?'':'none');
  $('cl').textContent=m=='ds'?'Warna Dark':m=='as'?'Warna Alien':'Warna kamu';$('ll').textContent=m=='hd'?'Kekuatan Dark ':m=='ha'?'Kekuatan Alien ':'Level Stockfish ';$('sheet').classList.add('on')}
-async function go(){if(!W){alert('Mesin belum siap');return}UI.start();$('sheet').classList.remove('on');await halt();F=null;$('game').classList.remove('fun');$('alImg').src='alien.png';
+async function go(){if(!W){alert('Mesin belum siap');return}$('oan').style.display='none';UI.start();$('sheet').classList.remove('on');await halt();F=null;$('game').classList.remove('fun');$('alImg').src='alien.png';
  const m=MODE,lv=+$('lv').value,st=$('sty').value;let c=$('col').value;if(c=='r')c=Math.random()<.5?'w':'b';const o=c=='w'?'b':'w';if(m=='gp'){return fgo(c)}
  const S=l=>({t:'s',l}),D=l=>({t:'d',l,m:st}),H={t:'h',l:0};
  if(m=='tr'){show('game');return train(+$('tn').value,lv,st)}
@@ -201,7 +225,7 @@ async function train(n,l,st){training=true;let win=0;
  for(let i=0;i<n&&training;i++){const dw=i%2==0,D={t:'d',l:20,m:st},S={t:'s',l};cfg={w:dw?D:S,b:dw?S:D};orient='w';C.reset();log=[];const id=run+1;
   $('st').textContent=`Latihan ${i+1}/${n} • Dark menang ${win}`;await loop();if(run!=id||!training)return;
   if(C.in_checkmate()&&((C.turn()=='b')==dw))win++}
- training=false;$('ot').textContent='Latihan selesai';$('os').textContent=`Dark menang ${win} dari ${n} game. Langkah kemenangan sudah masuk memori.`;$('over').classList.add('on')}
+ training=false;$('ot').textContent='Latihan selesai';$('os').textContent=`Dark menang ${win} dari ${n} game. Langkah kemenangan sudah masuk memori.`;$('oan').style.display='none';$('over').classList.add('on')}
 function learn(txt){if(!txt.trim())return;const c=new Chess(),s=$('side').value;
  if(!c.load_pgn(txt,{sloppy:true})){c.reset();const tk=txt.replace(/\{[^}]*\}|\([^)]*\)|\d+\.(\.\.)?|[0-1]-[0-1]|1\/2-1\/2|\*/g,' ').split(/\s+/).filter(Boolean);for(const t of tk)if(!c.move(t,{sloppy:true}))break}
  const h=c.history({verbose:true}),g=new Chess();let n=0;
@@ -262,18 +286,22 @@ function sacNet(o,X){X=X||C;return(o.captured?V[o.captured]:0)-see(o.to,0,X)}
 const matBal=(X,c)=>{let s=0;for(const r of X.board())for(const p of r)if(p&&p.type!='k')s+=(p.color==c?1:-1)*V[p.type];return s};
 const SUS=['inacc','mistake','blunder','brill','great'];
 function inBook(seq){return GB.some(g=>g.m.length>=seq.length&&seq.every((x,i)=>g.m[i]==x))}
+function hangs(X,c){const bd=X.board();for(let r=0;r<8;r++)for(let f=0;f<8;f++){const q=bd[r][f];if(q&&q.color==c&&V[q.type]>=3&&V[q.type]<99&&see('abcdefgh'[f]+(8-r),0,X)>=2)return true}return false}
 function isSacrifice(f0,o,a,X){const c=o.color,m0=matBal(new Chess(f0),c),pv=(a.l1&&a.l1.pv)||[];
- if(pv.length>=2){const Y=new Chess(X.fen());let n=0;for(let i=0;i<Math.min(pv.length,8);i++){const u=pv[i];if(!Y.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'}))break;n++}
-  if(n%2){Y.undo();n--}
-  return matBal(Y,c)-m0<=-2}
- return sacNet(o,X)<=-2}
+ if(sacNet(o,X)<=-2)return true;
+ if(hangs(X,c))return true;
+ if(pv.length>=2){const Y=new Chess(X.fen());let mn=0;
+  for(let i=0;i<Math.min(pv.length,10);i++){const u=pv[i];if(!Y.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'}))break;
+   const nx=pv[i+1];if(nx&&Y.get(nx.slice(2,4)))continue;mn=Math.min(mn,matBal(Y,c)-m0)}
+  return mn<=-2}
+ return false}
 function rateMove(k){const o=BQ.mv[k],b=BQ.res[k-1],a=BQ.res[k];if(!o||!b||!b.l1||!a||!a.l1||a.l1.sc==null)return null;
  const f0=BQ.fens[k-1],bl=b.l1,pl=-a.l1.sc,u=o.from+o.to+(o.promotion||''),isB=u==bl.mv,wb=wp(bl.sc),wpl=wp(pl),loss=isB?0:Math.max(0,wb-wpl);
  let c=isB||loss<.3?'best':loss<2?'excellent':loss<5?'good':loss<10?'inacc':loss<20?'mistake':'blunder';
  const X=new Chess(f0);if(!X.move({from:o.from,to:o.to,promotion:o.promotion||'q'}))return null;
  const pm=BQ.mv[k-1],recap=o.captured&&pm&&pm.to==o.to,hist=BQ.mv.slice(1,k+1).map(m=>m.from+m.to+(m.promotion||'')),book=inBook(hist);
  if(c=='best'&&b.l2&&!recap&&wb-wp(b.l2.sc)>=10&&wb>25&&wb<95)c='great';
- if(!book&&loss<1.5&&wpl>=45&&wb<85&&isSacrifice(f0,o,a,X))c='brill';
+ if(!book&&loss<2.5&&wpl>=50&&Math.abs(bl.sc)<9000&&!recap&&isSacrifice(f0,o,a,X))c='brill';
  else if((book||k<=6)&&['best','excellent','good','great'].includes(c))c='book';
  return{c:o.color,cls:c,loss}}
 async function settle(){}
@@ -281,6 +309,70 @@ async function settle(){}
 function summ(){const S={w:{},b:{}},T={w:[],b:[]};an.forEach(a=>{if(!a)return;S[a.c][a.cls]=(S[a.c][a.cls]||0)+1;T[a.c].push(a.loss)});
  const acc=c=>{const l=T[c];if(!l.length)return '-';const a=l.reduce((x,y)=>x+y,0)/l.length;return Math.round(Math.max(0,Math.min(100,103.1668*Math.exp(-.04354*a)-3.1669)))};
  return ['w','b'].map(c=>`<b>${c=='w'?'Putih':'Hitam'}</b> • akurasi ${acc(c)}%<br><small>${Object.keys(BG).filter(k=>S[c][k]).map(k=>`${BG[k].n} ${S[c][k]}`).join(' • ')||'-'}</small>`).join('<br>')}
+// ===== Analisis Pertandingan + Memori Pertandingan =====
+const TXT={brill:'adalah langkah brilian',great:'adalah langkah bagus sekali',best:'adalah langkah terbaik',excellent:'adalah langkah sangat baik',good:'adalah langkah baik',book:'adalah langkah buku',inacc:'adalah langkah kurang akurat',mistake:'adalah sebuah kesalahan',blunder:'adalah blunder'};
+const fmtEv=cp=>Math.abs(cp)>=9000?(cp>0?'+':'−')+'M'+(1e4-Math.abs(cp)):(cp>=0?'+':'−')+(Math.abs(cp)/100).toFixed(2);
+const accOf=l=>{if(!l.length)return '-';const a=l.reduce((x,y)=>x+y,0)/l.length;return Math.round(Math.max(0,Math.min(100,103.1668*Math.exp(-.04354*a)-3.1669)))};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+let ANID=0,ANR=false,RV=null,LASTRV=null;
+function gmAll(){try{if(window.Android)return JSON.parse(A('gameList')||'[]').map(r=>({id:r.id,t:r.t,d:JSON.parse(r.j)}));return JSON.parse(localStorage.getItem('gm')||'[]')}catch(e){return[]}}
+function gmSave(d){try{if(window.Android)return A('gameSave',JSON.stringify(d));const a=JSON.parse(localStorage.getItem('gm')||'[]'),id=Date.now();a.unshift({id,t:id,d});localStorage.setItem('gm',JSON.stringify(a));return id}catch(e){return null}}
+function gmDel(id){try{if(window.Android)A('gameDel',id);else localStorage.setItem('gm',JSON.stringify(JSON.parse(localStorage.getItem('gm')||'[]').filter(r=>r.id!=id)))}catch(e){}}
+async function anPos(fen,ms,dep){const X=new Chess(fen);if(X.game_over())return{fen,l1:{mv:'',sc:X.in_checkmate()?-1e4:0}};
+ if(W2){const L=await askA(fen,ms,2,dep);return{fen,l1:L[1],l2:L[2]}}
+ await ask(fen,20,ms,2);return{fen,l1:lines[1],l2:lines[2]}}
+async function startAn(){
+ if(!cfg||training||F||ANR)return;const h=C.history({verbose:true});if(h.length<2||!W)return;
+ const key=h.map(m=>m.from+m.to+(m.promotion||'')).join(',');
+ if(LASTRV&&LASTRV.key==key){$('over').classList.remove('on');openRv(LASTRV.d,'game',true);return}
+ ANR=true;const id=++ANID;$('over').classList.remove('on');await halt();
+ const fens=[],mvs=[null],X=new Chess();fens.push(X.fen());
+ for(const m of h){X.move({from:m.from,to:m.to,promotion:m.promotion});mvs.push(m);fens.push(X.fen())}
+ const n=h.length;BQ.gen++;BQ.fens=fens;BQ.mv=mvs;BQ.res=[];
+ const prog=p=>{p=Math.min(100,Math.round(p));$('anpb').style.width=p+'%';$('anpt').textContent=p+'%'},stopped=()=>id!=ANID;
+ prog(0);$('ans').textContent='Menyiapkan…';$('anp').classList.add('on');
+ try{
+  for(let i=0;i<=n;i++){const r=await anPos(fens[i],1300,16);if(stopped())return;BQ.res[i]=r.l1?r:{fen:fens[i],l1:{mv:'',sc:0}};prog((i+1)/(n+1)*70);$('ans').textContent=`Menganalisis posisi ${i+1} dari ${n+1}`}
+  let AN=[];const sus=new Set();
+  for(let k=1;k<=n;k++){const c=rateMove(k);AN[k-1]=c;if(c&&SUS.includes(c.cls)){sus.add(k-1);sus.add(k)}}
+  const need=[...sus].sort((a,b)=>a-b);
+  for(let j=0;j<need.length;j++){const i=need[j],r=await anPos(fens[i],2500,18);if(stopped())return;if(r.l1)BQ.res[i]=r;prog(70+(j+1)/need.length*30);$('ans').textContent=`Memeriksa langkah penting ${j+1} dari ${need.length}`}
+  for(let k=1;k<=n;k++)AN[k-1]=rateMove(k)||AN[k-1];
+  prog(100);
+  const ev=fens.map((f,i)=>{const sc=BQ.res[i].l1.sc||0;return f.split(' ')[1]=='w'?sc:-sc}),bm=[];
+  for(let k=1;k<=n;k++){const b=BQ.res[k-1].l1,pm=h[k-1];let s=null;if(b&&b.mv&&b.mv!=pm.from+pm.to+(pm.promotion||'')){const o=new Chess(fens[k-1]).move(mv(b.mv));if(o)s=o.san}bm.push(s)}
+  const L={w:[],b:[]};AN.forEach(a=>a&&L[a.c].push(a.loss));
+  const mate=C.in_checkmate(),data={v:1,t:Date.now(),w:nm('w'),b:nm('b'),r:mate?(C.turn()=='w'?'0-1':'1-0'):'1/2-1/2',o:orient,u:h.map(m=>m.from+m.to+(m.promotion||'')),s:h.map(m=>m.san),k:AN.map(a=>a?a.cls:null),l:AN.map(a=>a?Math.round(a.loss*10)/10:0),ev,bm,aw:accOf(L.w),ab:accOf(L.b)};
+  const sid=gmSave(data);LASTRV={key,d:data};
+  $('anp').classList.remove('on');openRv(data,'game',sid!=null)
+ }catch(e){$('anp').classList.remove('on');alert('Analisis gagal: '+e)}
+ finally{ANR=false}}
+function anCancel(){ANID++;ANR=false;if(W2)W2.postMessage('stop');$('anp').classList.remove('on');$('over').classList.add('on')}
+function stopAuto(){if(RV&&RV.auto){clearInterval(RV.auto);RV.auto=null}const b=$('rva');if(b)b.textContent='▶ Otomatis'}
+function openRv(d,from,saved){stopAuto();const Y=new Chess(),fens=[Y.fen()],mvs=[];
+ for(const u of d.u){const m=Y.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});if(!m)break;mvs.push(m);fens.push(Y.fen())}
+ RV={d,fens,mvs,p:0,from,auto:null};$('rvsv').textContent=saved?'✓ Tersimpan di Memori Pertandingan (tidak akan terhapus)':'';
+ const S={w:{},b:{}};d.k.forEach((k,i)=>{if(k){const c=i%2?'b':'w';S[c][k]=(S[c][k]||0)+1}});
+ $('rvs').innerHTML=['w','b'].map(c=>`<b>${c=='w'?'Putih':'Hitam'}</b> • akurasi ${c=='w'?d.aw:d.ab}%<br><small>${Object.keys(BG).filter(k=>S[c][k]).map(k=>`${BG[k].n} ${S[c][k]}`).join(' • ')||'-'}</small>`).join('<br>');
+ show('review');rvDraw()}
+function rvDraw(){const R=RV,d=R.d,p=R.p,Z=new Chess(R.fens[p]),b=Z.board(),lm=p?R.mvs[p-1]:null,cls=p?d.k[p-1]:null,o=d.o||'w',ok=cls&&BG[cls];
+ const s=Math.max(240,Math.min(innerWidth-28,492,innerHeight-360)),bd=$('rb');bd.style.width=bd.style.height=s+'px';bd.style.setProperty('--fs',Math.floor(s/8*.82)+'px');
+ let h='';for(let r=0;r<8;r++)for(let c=0;c<8;c++){const Rr=o=='w'?r:7-r,K=o=='w'?c:7-c,pc=b[Rr][K],q='abcdefgh'[K]+(8-Rr);
+  h+=`<div class="s ${(Rr+K)%2?'d':'l'}${lm&&(lm.from==q||lm.to==q)?' lm':''}">${c==0?`<span class="cd cr">${8-Rr}</span>`:''}${r==7?`<span class="cd cf">${'abcdefgh'[K]}</span>`:''}${pc?`<img class="pz" src="pieces/${pc.color}${pc.type.toUpperCase()}.svg" alt="">`:''}${lm&&ok&&lm.to==q?badge(cls):''}</div>`}
+ bd.innerHTML=h;const ev=d.ev[p];
+ $('rvc').innerHTML=p?`${ok?`<span class="dot big" style="background:${BG[cls].c}">${BG[cls].g}</span>`:''}<div class="rt"><b>${esc(lm.san)}</b> ${ok?TXT[cls]:''}${d.bm[p-1]?`<br><small>Terbaik: <b>${esc(d.bm[p-1])}</b></small>`:''}</div><span class="evp">${fmtEv(ev)}</span>`:`<div class="rt"><b>Posisi awal</b><br><small>Tekan ▶ atau Otomatis untuk menonton</small></div><span class="evp">${fmtEv(ev)}</span>`;
+ $('rvef').style.width=wp(ev)+'%';
+ let m='';d.s.forEach((x,i)=>{if(i%2==0)m+=`<span class="mn">${i/2+1}.</span>`;const k=d.k[i];m+=`<span class="mc${p==i+1?' cur':''}" id="mc${i+1}" onclick="rvGo(${i+1},1)">${k&&BG[k]?`<i style="background:${BG[k].c}"></i>`:''}${esc(x)}</span>`});
+ $('rvm').innerHTML=m;const e=$('mc'+p);if(e)e.scrollIntoView({block:'nearest',inline:'center'})}
+function rvGo(p,man){if(!RV)return;if(man!==undefined&&man!==2)stopAuto();p=Math.max(0,Math.min(RV.mvs.length,p));const fw=p==RV.p+1;RV.p=p;rvDraw();if(fw)try{SND.move()}catch(e){}}
+function rvAuto(){if(!RV)return;if(RV.auto){stopAuto();return}if(RV.p>=RV.mvs.length)RV.p=0,rvDraw();$('rva').textContent='⏸ Berhenti';RV.auto=setInterval(()=>{if(!RV||RV.p>=RV.mvs.length){stopAuto();return}rvGo(RV.p+1,2)},1200)}
+function rvBack(){stopAuto();if(RV&&RV.from=='gm')openMem();else show('game')}
+function openMem(){stopAuto();const a=gmAll();
+ $('gml').innerHTML=a.length?a.map(r=>{const d=r.d,dt=new Date(r.t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  return `<div class="mb gmi" onclick="openRvId(${r.id})"><div><b>${esc(d.w)} vs ${esc(d.b)}</b><small>${d.s.length} langkah • ${esc(d.r)} • ${dt}</small><small>Akurasi Putih ${d.aw}% • Hitam ${d.ab}%</small></div><button class="g del" onclick="event.stopPropagation();gmRm(${r.id},this)">Hapus</button></div>`}).join(''):'<p class="sub">Belum ada game yang dianalisis. Selesaikan game lalu tekan Analisis Pertandingan.</p>';
+ show('gm')}
+function openRvId(id){const r=gmAll().find(x=>x.id==id);if(r)openRv(r.d,'gm',true)}
+function gmRm(id,el){if(el.dataset.c){gmDel(id);openMem();return}el.dataset.c=1;el.textContent='Yakin?';setTimeout(()=>{el.dataset.c='';el.textContent='Hapus'},2500)}
 const GB=[
 ['w',"Gambit Raja (Muzio)","e2e4 e7e5 f2f4 e5f4 g1f3 g7g5 f1c4 g5g4 e1g1 g4f3 d1f3",5],
 ['w',"Gambit Denmark","e2e4 e7e5 d2d4 e5d4 c2c3 d4c3 f1c4 c3b2 c1b2",5],
@@ -327,7 +419,7 @@ async function alien(l){const f=C.fen(),t=C.turn(),h=C.history({verbose:true}).m
  if(ti.mate)say('Skakmat! Sesuai rencana.');else if(ti.n){AS.set++;say(`Jebakan di ${ti.san}${ti.sac?' (korban bidak)':''}: ${ti.ex}.`)}else if(ti.thr)say(`${ti.san} mengancam skakmat — lawan harus bertahan!`);else if(ti.chk)say(`Skak cepat lewat ${ti.san} — jangan lengah.`);else say(QP[Math.floor(Math.random()*QP.length)]);
  return top}
 
-function draw(){if(!cfg)return;fit();if(FLIP2&&cfg.w.t=='h'&&cfg.b.t=='h'&&!over())orient=C.turn();const b=C.board(),h=C.history({verbose:true}),lm=h[h.length-1],mk=an[h.length-1],anim=!!lm&&h.length>animPly;animPly=h.length;const scp=sq=>[orient=='w'?sq.charCodeAt(0)-97:104-sq.charCodeAt(0),orient=='w'?8-+sq[1]:+sq[1]-1],ts=sel?C.moves({square:sel,verbose:true}).map(m=>m.to):[];
+function draw(){if(!cfg)return;fit();if(FLIP2&&cfg.w.t=='h'&&cfg.b.t=='h'&&!over())orient=C.turn();const b=C.board(),h=C.history({verbose:true}),lm=h[h.length-1],mk=null,anim=!!lm&&h.length>animPly;animPly=h.length;const scp=sq=>[orient=='w'?sq.charCodeAt(0)-97:104-sq.charCodeAt(0),orient=='w'?8-+sq[1]:+sq[1]-1],ts=sel?C.moves({square:sel,verbose:true}).map(m=>m.to):[];
  let ks='';if(C.in_check())for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p&&p.type=='k'&&p.color==C.turn())ks='abcdefgh'[c]+(8-r)}
  let o='';for(let r=0;r<8;r++)for(let c=0;c<8;c++){const R=orient=='w'?r:7-r,K=orient=='w'?c:7-c,p=b[R][K],q='abcdefgh'[K]+(8-R);
   const cl=[(R+K)%2?'d':'l',sel==q?'x':'',ts.includes(q)?(p?'tc':'t'):'',lm&&(lm.from==q||lm.to==q)?'lm':'',q==ks?'ck':'',hintMv&&(hintMv.from==q||hintMv.to==q)?'h':''].join(' ');
@@ -339,7 +431,7 @@ function draw(){if(!cfg)return;fit();if(FLIP2&&cfg.w.t=='h'&&cfg.b.t=='h'&&!over
  $('cbot').innerHTML=`<div class="av">${ic(bot)}</div><div><b>${nm(bot)}</b><br><small>${cap(bot)||'&nbsp;'}</small></div>`;
  $('ctop').classList.toggle('act',C.turn()==top&&!over());$('cbot').classList.toggle('act',C.turn()==bot&&!over());
  if(!training)$('st').textContent=C.in_checkmate()?'Skakmat!':over()?'Seri':(C.turn()=='w'?'Putih':'Hitam')+(cfg[C.turn()].t!='h'?' berpikir…':' jalan')+(C.in_check()?' • SKAK':'');
- let s='';h.forEach((m,i)=>{s+=(i%2==0?`${i/2+1}. `:'')+m.san+' '});$('rt').innerHTML=mk&&lm&&BG[mk.cls]?`<span class="dot" style="background:${BG[mk.cls].c}">${BG[mk.cls].g}</span> <b>${lm.san}</b> • ${BG[mk.cls].n}`:'';$('mv').textContent=s||'Belum ada langkah';$('mv').scrollLeft=1e5}
+ let s='';h.forEach((m,i)=>{s+=(i%2==0?`${i/2+1}. `:'')+m.san+' '});$('rt').innerHTML=!over()&&h.length>=2&&!training?'<small>📊 Analisis tersedia setelah game selesai</small>':'';$('anb').style.display=over()&&!training?'':'none';$('mv').textContent=s||'Belum ada langkah';$('mv').scrollLeft=1e5}
 // ===== ChatGPT Chess (mode fun) =====
 let F=null,AI={key:'',url:'https://bandelbanget.xyz/v1',model:'deepseek-v4-flash'},AIERR=null,AIERRSHOWN=false;
 const NAMES={p:'Pion',n:'Kuda',b:'Gajah',r:'Benteng',q:'Ratu',k:'Raja'},LET={p:'',n:'N',b:'B',r:'R',q:'Q',k:'K',x:'F'},CN={w:'Putih',b:'Hitam'};

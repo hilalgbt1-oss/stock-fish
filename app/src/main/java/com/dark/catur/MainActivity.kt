@@ -8,9 +8,13 @@ import android.webkit.*
 import androidx.webkit.WebViewAssetLoader
 import org.json.*
 
-class Db(c: Context) : SQLiteOpenHelper(c, "dark.db", null, 1) {
-    override fun onCreate(d: SQLiteDatabase) { d.execSQL("CREATE TABLE book(k TEXT,m TEXT,w INTEGER,PRIMARY KEY(k,m))") }
-    override fun onUpgrade(d: SQLiteDatabase, a: Int, b: Int) {}
+class Db(c: Context) : SQLiteOpenHelper(c, "dark.db", null, 2) {
+    override fun onCreate(d: SQLiteDatabase) { d.execSQL("CREATE TABLE book(k TEXT,m TEXT,w INTEGER,PRIMARY KEY(k,m))"); mk(d) }
+    override fun onUpgrade(d: SQLiteDatabase, a: Int, b: Int) { mk(d) }
+    private fun mk(d: SQLiteDatabase) { d.execSQL("CREATE TABLE IF NOT EXISTS saved(id INTEGER PRIMARY KEY AUTOINCREMENT,t INTEGER,j TEXT)") }
+    fun gSave(j: String): Long { val d = writableDatabase; mk(d); d.execSQL("INSERT INTO saved(t,j) VALUES(?,?)", arrayOf(System.currentTimeMillis(), j)); return d.rawQuery("SELECT last_insert_rowid()", null).use { it.moveToFirst(); it.getLong(0) } }
+    fun gList(): String { val a = JSONArray(); val d = writableDatabase; mk(d); d.rawQuery("SELECT id,t,j FROM saved ORDER BY id DESC", null).use { while (it.moveToNext()) a.put(JSONObject().put("id", it.getLong(0)).put("t", it.getLong(1)).put("j", it.getString(2))) }; return a.toString() }
+    fun gDel(id: Long) { writableDatabase.execSQL("DELETE FROM saved WHERE id=?", arrayOf(id)) }
     fun add(k: String, m: String, w: Int) {
         val d = writableDatabase
         d.execSQL("INSERT OR IGNORE INTO book VALUES(?,?,0)", arrayOf(k, m))
@@ -46,6 +50,9 @@ class Bridge(val d: Db, val w: WebView) {
     @JavascriptInterface fun bookAdd(k: String, m: String, w: Int) { d.add(k, m, w) }
     @JavascriptInterface fun bookGet(k: String): String = d.get(k)
     @JavascriptInterface fun bookCount(): Int = d.count()
+    @JavascriptInterface fun gameSave(j: String): Long = d.gSave(j)
+    @JavascriptInterface fun gameList(): String = d.gList()
+    @JavascriptInterface fun gameDel(id: Long) { d.gDel(id) }
 }
 
 class MainActivity : Activity() {
