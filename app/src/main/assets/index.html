@@ -545,21 +545,44 @@ const EVENTS=[
  {id:'ninja',w:6,run(){const c=botC();if(!c||F.flags.ninja[c]>0)return null;F.flags.ninja[c]=6;return[`Pion ${CN[c]} tiba-tiba bisa makan bidak di kiri atau kanannya (6 langkah)!`,'zap']}},
  {id:'back',w:6,run(){const c=botC();if(!c||F.flags.back[c]>0)return null;F.flags.back[c]=6;return[`Pion ${CN[c]} tiba-tiba bisa mundur dan makan ke belakang (6 langkah)!`,'whistle']}}];
 const fLate=()=>F.b.filter(p=>p&&p.t!='k').length<=10;
+const fPromoSq=(c,t)=>(t>>3)==(c=='w'?0:7)||(F.mode=='bot'&&c==F.bot&&(t>>3)==(c=='w'?7:0));
 const isSpecial=m=>{const p=F.b[m.f];if(!p||p.t!='p')return false;const dr=(m.t>>3)-(m.f>>3),d=p.c=='w'?-1:1;return dr==0||dr*d<0};
 function fpick(){const tot=EVENTS.reduce((a,e)=>a+e.w,0);let r=Math.random()*tot;for(const e of EVENTS){r-=e.w;if(r<=0)return e}return EVENTS[0]}
 async function fpromote(i){const p=F.b[i],c=p.c;
  if(F.mode=='bot'&&c==F.bot){F.b[i]={t:'k',c,main:false};F.pop.push(i);return `Pion ${CN[c]} promosi jadi RAJA! (raja cadangan)`}
  fdraw();const t=await fAskPromo(c);F.b[i]={t,c};F.pop.push(i);return `Promosi jadi ${NAMES[t]}.`}
 function fAskPromo(c){return new Promise(res=>{window._fp=t=>{$('pro').classList.remove('on');res(t)};const N={q:'Ratu',r:'Benteng',b:'Gajah',n:'Kuda'};$('pcs').innerHTML=['q','r','b','n'].map(p=>`<button class="g pp" onclick="_fp('${p}')"><img src="pieces/${c}${p.toUpperCase()}.svg" alt=""><small>${N[p]}</small></button>`).join('');$('pro').classList.add('on')})}
-// ---- penyelamatan skakmat
+// ---- penyelamatan skakmat (animasi, tanpa teks)
 const isMainK=p=>p&&p.t=='k'&&p.main;
-function frescueOnce(c){const all=checkers(F.b,c);if(!all.length)return null;const cs=all.filter(i=>!isMainK(F.b[i]));if(!cs.length)return null;
- const ci=pick(cs),ch=F.b[ci],nm=pname(ch);F.b[ci]={t:'b',c};F.caps[c].push(ch);F.pop.push(ci);
- return[`Gajah ${CN[c]} muncul dari luar papan dan memakan ${nm} yang memberi skak!`,'magic']}
-async function frescue(c){let n=0;while(isCheck(F.b,c)&&n<4){const r=frescueOnce(c);if(!r)break;n++;fbanner(r[0],r[1]);fdraw();await sleep(1500)}}
+const fsfx=n=>{try{if(n&&SND[n])SND[n]()}catch(e){}};
+function fSq(i){const R=i>>3,K=i%8,r=orient=='w'?R:7-R,c=orient=='w'?K:7-K,e=$('bd').children[r*8+c];return e?e.getBoundingClientRect():null}
+function fGhost(col,t,rc){const g=document.createElement('img'),w=rc.width*.96;g.src=`pieces/${col}${t.toUpperCase()}.svg`;g.alt='';g.style.cssText=`position:fixed;left:${rc.left+rc.width*.02}px;top:${rc.top+rc.height*.02}px;width:${w}px;height:${w}px;z-index:90;pointer-events:none;filter:drop-shadow(0 8px 6px #000a);will-change:transform`;document.body.appendChild(g);return g}
+function fHit(){const b=$('bd');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),480)}
+const fgone=id=>!F||id!=F.run;
+const kingBoxed=c=>{const k=kingSq(F.b,c);if(k<0)return false;let n=0;for(const[dr,dc]of KGd){const rr=(k>>3)+dr,cc=k%8+dc;if(rr<0||rr>7||cc<0||cc>7)continue;const q=F.b[rr*8+cc];if(!q||q.c!=c)return false;n++}return n>0};
+// gajah terbang dari luar papan ke bidak pemberi skak lalu memakannya
+async function fFlyBishop(c,ci,ch,id){const tr=fSq(ci),bd=$('bd').getBoundingClientRect();
+ if(tr&&tr.width){const s=tr.width*1.6,side=Math.floor(Math.random()*4);let x0,y0;
+  if(side==0){x0=bd.left-s;y0=bd.top+Math.random()*bd.height}else if(side==1){x0=bd.right+s;y0=bd.top+Math.random()*bd.height}else if(side==2){y0=bd.top-s;x0=bd.left+Math.random()*bd.width}else{y0=bd.bottom+s;x0=bd.left+Math.random()*bd.width}
+  const dx=x0-(tr.left+tr.width/2),dy=y0-(tr.top+tr.height/2),g=fGhost(c,'b',tr);fsfx('magic');
+  try{await g.animate([{transform:`translate(${dx}px,${dy}px) rotate(-540deg) scale(.45)`,opacity:.25},{transform:`translate(${dx*.18}px,${dy*.18-26}px) rotate(-90deg) scale(1.35)`,opacity:1,offset:.78},{transform:'translate(0,0) rotate(0deg) scale(1)',opacity:1}],{duration:1150,easing:'cubic-bezier(.35,.6,.3,1)',fill:'forwards'}).finished}catch(e){await sleep(1150)}
+  if(fgone(id)){g.remove();return}
+  F.b[ci]={t:'b',c};F.caps[c].push(ch);F.pop.push(ci);fdraw();fsfx('cap');fHit();await sleep(60);g.remove()}
+ else{F.b[ci]={t:'b',c};F.caps[c].push(ch);F.pop.push(ci);fdraw();fsfx('cap')}}
+// raja terkurung bidak sendiri melompat memakan bidak pemberi skak
+async function fJumpKing(c,k,ci,ch,id){const a=fSq(k),b=fSq(ci),king=F.b[k];
+ if(a&&b&&a.width){F.b[k]=null;fdraw();const g=fGhost(c,'k',a),dx=b.left-a.left,dy=b.top-a.top,lift=Math.max(70,Math.hypot(dx,dy)*.45);fsfx('zap');
+  try{await g.animate([{transform:'translate(0,0) scale(1,1)'},{transform:'translate(0,6px) scale(1.12,.82)',offset:.14},{transform:`translate(${dx*.5}px,${dy*.5-lift}px) scale(1.55) rotate(200deg)`,offset:.55},{transform:`translate(${dx}px,${dy}px) scale(1,1) rotate(360deg)`,offset:.9},{transform:`translate(${dx}px,${dy}px) scale(1.12,.85) rotate(360deg)`}],{duration:1050,easing:'ease-in-out',fill:'forwards'}).finished}catch(e){await sleep(1050)}
+  if(fgone(id)){g.remove();return}
+  F.b[ci]=king;F.caps[c].push(ch);F.pop.push(ci);fdraw();fsfx('cap');fHit();await sleep(60);g.remove()}
+ else{F.b[k]=null;F.b[ci]=king;F.caps[c].push(ch);F.pop.push(ci);fdraw();fsfx('cap')}}
+async function frescueOnce(c,id){const all=checkers(F.b,c);if(!all.length)return false;const cs=all.filter(i=>!isMainK(F.b[i]));if(!cs.length)return false;
+ const ci=pick(cs),ch=F.b[ci],k=kingSq(F.b,c);
+ if(k>=0&&kingBoxed(c))await fJumpKing(c,k,ci,ch,id);else await fFlyBishop(c,ci,ch,id);return true}
+async function frescue(c,id){let n=0;while(!fgone(id)&&isCheck(F.b,c)&&n<4){const ok=await frescueOnce(c,id);if(!ok)break;n++;await sleep(450)}}
 async function fresolve(id){const bc=botC();for(let k=0;k<4;k++){if(id!=F.run)return;const c=F.turn;if(legal(F.b,c).length)return;const chk=isCheck(F.b,c);
-  if(c==bc){if(chk){await frescue(c);continue}
-   if(F.flags.ninja[c]<=0||F.flags.back[c]<=0){F.flags.ninja[c]=6;F.flags.back[c]=6;fbanner(`Buntu! Pion ${CN[c]} tiba-tiba bisa makan ke samping dan mundur!`,'zap');fdraw();await sleep(1300);continue}}
+  if(c==bc){if(chk){await frescue(c,id);continue}
+   if(F.flags.ninja[c]<=0||F.flags.back[c]<=0){F.flags.ninja[c]=6;F.flags.back[c]=6;fsfx('zap');fdraw();await sleep(900);continue}}
   fend(chk?'mate':'draw',c);return}
  if(!F.over&&!legal(F.b,F.turn).length)fend(isCheck(F.b,F.turn)?'mate':'draw',F.turn)}
 function fend(kind,c){F.over=true;fdraw();$('ot').textContent=kind=='mate'?'Skakmat beneran!':'Seri (kayaknya)';$('os').textContent=kind=='mate'?`${CN[opp(c)]} menang. Kali ini wasitnya lagi tidur.`:'Tidak ada langkah. Wasit angkat bahu.';SND[kind=='mate'?'win':'draw']();$('over').classList.add('on')}
@@ -602,16 +625,17 @@ async function fcomment(key,color,cap,chk,promo,evd){const my=++_cs,k=color+':'+
 // ---- alur permainan
 const fnote=(p,m,cap,chk)=>(p.t=='p'&&cap?'abcdefgh'[m.f%8]:'')+(p.t=='p'?'':LET[p.t])+(cap?'x':'')+sqn(m.t)+(chk?'+':'');
 async function fplay(m){const id=F.run,p=F.b[m.f],cap=F.b[m.t];F.mover=p.c;F.b[m.t]=p;F.b[m.f]=null;if(cap)F.caps[p.c].push(cap);F.lm={f:m.f,t:m.t};F.ply++;
- let promo=null;if(p.t=='p'&&(m.t>>3)==(p.c=='w'?0:7)){promo=await fpromote(m.t);fbanner(promo,'magic')}
+ let promo=null;if(p.t=='p'&&fPromoSq(p.c,m.t)){promo=await fpromote(m.t);fsfx('magic')}
  const chk=isCheck(F.b,opp(p.c)),nt=fnote(p,m,!!cap,chk);F.log.push(`${F.ply}.${p.c=='w'?'P':'H'} ${nt}`);
  cap?SND.cap():SND.move();for(const c of['w','b']){F.flags.ninja[c]=Math.max(0,F.flags.ninja[c]-1);F.flags.back[c]=Math.max(0,F.flags.back[c]-1)}
  fcomment(nt,p.c,!!cap,chk,!!promo);fdraw();await sleep(promo?1100:280);if(id!=F.run)return;
  F.turn=opp(p.c);
  const bc0=botC(),lg0=bc0&&F.turn==bc0?legal(F.b,bc0).length:9,stuck=lg0>0&&lg0<=2;
- if(!F.over&&(stuck||(fLate()&&Math.random()<F.chaos*.35))){for(let t=0;t<8;t++){const ev=fpick(),r=ev.run();if(r){fbanner(r[0],r[1]);fcomment('E:'+ev.id,'x',0,0,0,r[0].replace(/[!]/g,''));fdraw();await sleep(1500);break}}}
+ if(!F.over&&(stuck||(fLate()&&Math.random()<F.chaos*.35))){for(let t=0;t<8;t++){const ev=fpick(),r=ev.run();if(r){fsfx(r[1]);fdraw();await sleep(900);break}}}
  if(id!=F.run)return;if(F.extra){F.turn=p.c;F.extra=false}
  await fresolve(id);if(id!=F.run)return;fdraw()}
 async function fbotLoop(){const id=F.run;while(F&&id==F.run&&!F.over&&F.mode=='bot'&&F.turn==F.bot){F.busy=true;fdraw();await sleep(900);if(!F||id!=F.run)return;const lg=legal(F.b,F.turn);if(!lg.length){await fresolve(id);continue}
+  const pm=lg.filter(m=>F.b[m.f].t=='p'&&fPromoSq(F.b[m.f].c,m.t));if(pm.length&&Math.random()<.75){await fplay(pick(pm));continue}
   const sp=lg.filter(isSpecial),caps=lg.filter(m=>F.b[m.t]),spc=sp.filter(m=>F.b[m.t]);const m=spc.length&&Math.random()<.8?pick(spc):sp.length&&Math.random()<.5?pick(sp):caps.length&&Math.random()<.3?pick(caps):pick(lg);await fplay(m)}
  if(F&&id==F.run){F.busy=false;fdraw()}}
 async function ftap(q){if(!F||F.over||F.busy)return;ctx();const i=(8-+q[1])*8+'abcdefgh'.indexOf(q[0]);if(F.mode=='bot'&&F.turn==F.bot)return;
