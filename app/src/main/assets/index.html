@@ -530,8 +530,8 @@ function targets(b,i,atk){const p=b[i],r=i>>3,c=i%8,out=new Set(),fl=F.flags,add
    if(fl.back&&fl.back[p.c]>0){const db=-d;for(const dc of[-1,1]){const j=add(r+db,c+dc);if(j!=null&&(atk||(b[j]&&b[j].c!=p.c)))out.add(j)}if(!atk){const j=add(r+db,c);if(j!=null&&!b[j])out.add(j)}}
    if(!atk){const j=add(r+d,c);if(j!=null&&!b[j]){out.add(j);const j2=add(r+2*d,c);if(r==st&&j2!=null&&!b[j2])out.add(j2)}}}
   else if(t=='n'||t=='k'){for(const[dr,dc]of(t=='n'?KNd:KGd)){const j=add(r+dr,c+dc);if(j!=null&&(atk||!b[j]||b[j].c!=p.c))out.add(j)}}
-  else{const dirs=t=='b'?DBd:t=='r'?DRd:DBd.concat(DRd),jump=fl.jump[p.c]>0&&(t=='b'||t=='q');
-   for(const[dr,dc]of dirs){let rr=r+dr,cc=c+dc;while(rr>=0&&rr<8&&cc>=0&&cc<8){const j=rr*8+cc;if(!b[j])out.add(j);else{if(b[j].c!=p.c||atk)out.add(j);if(!jump)break}rr+=dr;cc+=dc}}}}
+  else{const dirs=t=='b'?DBd:t=='r'?DRd:DBd.concat(DRd),jump=fl.jump[p.c]>0&&(t=='b'||t=='q'),bj=!atk&&!jump&&t=='b'&&F.mode=='bot'&&p.c==F.bot;
+   for(const[dr,dc]of dirs){let rr=r+dr,cc=c+dc,blk=false;while(rr>=0&&rr<8&&cc>=0&&cc<8){const j=rr*8+cc;if(!b[j]){if(!blk)out.add(j)}else{if(!blk){if(b[j].c!=p.c||atk)out.add(j)}else if(bj&&b[j].c!=p.c&&b[j].t!='k')out.add(j);if(!jump){if(!bj)break;blk=true}}rr+=dr;cc+=dc}}}}
  out.delete(i);return[...out]}
 const kingSq=(b,c)=>b.findIndex(p=>p&&p.t=='k'&&p.main&&p.c==c);
 function checkers(b,c){const k=kingSq(b,c),o=[];if(k<0)return o;b.forEach((p,i)=>{if(p&&p.c!=c&&targets(b,i,true).includes(k))o.push(i)});return o}
@@ -559,6 +559,10 @@ function fSq(i){const R=i>>3,K=i%8,r=orient=='w'?R:7-R,c=orient=='w'?K:7-K,e=$('
 function fGhost(col,t,rc){const g=document.createElement('img'),w=rc.width*.96;g.src=`pieces/${col}${t.toUpperCase()}.svg`;g.alt='';g.style.cssText=`position:fixed;left:${rc.left+rc.width*.02}px;top:${rc.top+rc.height*.02}px;width:${w}px;height:${w}px;z-index:90;pointer-events:none;filter:drop-shadow(0 8px 6px #000a);will-change:transform`;document.body.appendChild(g);return g}
 function fHit(){const b=$('bd');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),480)}
 const fgone=id=>!F||id!=F.run;
+function fBlocked(f,t){const dr=Math.sign((t>>3)-(f>>3)),dc=Math.sign(t%8-f%8);if(Math.abs((t>>3)-(f>>3))!=Math.abs(t%8-f%8))return false;let r=(f>>3)+dr,c=f%8+dc;while(r*8+c!=t){if(F.b[r*8+c])return true;r+=dr;c+=dc}return false}
+async function fHop(p,f,t,id){const a=fSq(f),b=fSq(t);if(!a||!b||!a.width)return false;F.b[f]=null;fdraw();const g=fGhost(p.c,'b',a),dx=b.left-a.left,dy=b.top-a.top,lift=Math.max(50,Math.hypot(dx,dy)*.3);fsfx('whistle');
+ try{await g.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.5}px,${dy*.5-lift}px) scale(1.4) rotate(180deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(1) rotate(360deg)`}],{duration:750,easing:'ease-in-out',fill:'forwards'}).finished}catch(e){await sleep(750)}
+ g.remove();return true}
 const kingBoxed=c=>{const k=kingSq(F.b,c);if(k<0)return false;let n=0;for(const[dr,dc]of KGd){const rr=(k>>3)+dr,cc=k%8+dc;if(rr<0||rr>7||cc<0||cc>7)continue;const q=F.b[rr*8+cc];if(!q||q.c!=c)return false;n++}return n>0};
 // gajah terbang dari luar papan ke bidak pemberi skak lalu memakannya
 async function fFlyBishop(c,ci,ch,id){const tr=fSq(ci),bd=$('bd').getBoundingClientRect();
@@ -576,11 +580,28 @@ async function fJumpKing(c,k,ci,ch,id){const a=fSq(k),b=fSq(ci),king=F.b[k];
   if(fgone(id)){g.remove();return}
   F.b[ci]=king;F.caps[c].push(ch);F.pop.push(ci);fdraw();fsfx('cap');fHit();await sleep(60);g.remove()}
  else{F.b[k]=null;F.b[ci]=king;F.caps[c].push(ch);F.pop.push(ci);fdraw();fsfx('cap')}}
+// raja memakan pemberi skak yang menempel, walau dijaga: raja jadi bisa dimakan pemain
+async function fKingEat(c,k,ci,ch,id){const king=F.b[k];F.b[k]=null;F.b[ci]=king;F.caps[c].push(ch);F.lm={f:k,t:ci};F.ply++;F.log.push(`${F.ply}.${c=='w'?'P':'H'} K${'x'}${sqn(ci)}`);fsfx('cap');fdraw();fHit();await sleep(800);F.turn=opp(c)}
+// setelah raja dimakan: pion muncul di wilayah lawan, promosi jadi raja, lalu melompat memakan pemakannya
+async function fRevive(c,capSq,id){
+ if(F.rev>=3){fend('mate',c);return false}
+ F.rev++;const rows=c=='w'?[0,1,2,3]:[7,6,5,4];let cand=[];
+ for(const R of rows){const a=[];for(let K=0;K<8;K++)if(!F.b[R*8+K])a.push(R*8+K);if(a.length){cand=a;break}}
+ if(!cand.length)cand=emptySq();if(!cand.length){fend('mate',c);return false}
+ const sq=pick(cand);await sleep(600);if(fgone(id))return false;
+ F.b[sq]={t:'p',c};F.pop.push(sq);fdraw();fsfx('magic');await sleep(900);if(fgone(id))return false;
+ F.b[sq]={t:'k',c,main:true};F.pop.push(sq);fdraw();fsfx('zap');await sleep(900);if(fgone(id))return false;
+ const ch=F.b[capSq];if(ch&&ch.c!=c){await fJumpKing(c,sq,capSq,ch,id);if(fgone(id))return false;if(ch.t=='k'&&ch.main){fend('mate',opp(c));return false}}
+ return true}
 async function frescueOnce(c,id){const all=checkers(F.b,c);if(!all.length)return false;const cs=all.filter(i=>!isMainK(F.b[i]));if(!cs.length)return false;
- const ci=pick(cs),ch=F.b[ci],k=kingSq(F.b,c);
- if(k>=0&&kingBoxed(c))await fJumpKing(c,k,ci,ch,id);else await fFlyBishop(c,ci,ch,id);return true}
-async function frescue(c,id){let n=0;while(!fgone(id)&&isCheck(F.b,c)&&n<4){const ok=await frescueOnce(c,id);if(!ok)break;n++;await sleep(450)}}
-async function fresolve(id){const bc=botC();for(let k=0;k<4;k++){if(id!=F.run)return;const c=F.turn;if(legal(F.b,c).length)return;const chk=isCheck(F.b,c);
+ const k=kingSq(F.b,c),adj=k<0?[]:cs.filter(i=>Math.abs((i>>3)-(k>>3))<=1&&Math.abs(i%8-k%8)<=1),opts=['bishop'];
+ if(k>=0){opts.push('jump');if(kingBoxed(c))opts.push('jump');if(adj.length)opts.push('eat')}
+ let pool=opts.filter(o=>o!=F.lastRescue);if(!pool.length)pool=opts;const kind=pick(pool);F.lastRescue=kind;
+ if(kind=='eat'){const ci=pick(adj);await fKingEat(c,k,ci,F.b[ci],id);return 'turn'}
+ const ci=pick(cs),ch=F.b[ci];
+ if(kind=='jump')await fJumpKing(c,k,ci,ch,id);else await fFlyBishop(c,ci,ch,id);return true}
+async function frescue(c,id){let n=0;while(!fgone(id)&&isCheck(F.b,c)&&n<4){const ok=await frescueOnce(c,id);if(!ok)break;if(ok==='turn')return;n++;await sleep(450)}}
+async function fresolve(id){const bc=botC();for(let k=0;k<4;k++){if(id!=F.run||F.over)return;const c=F.turn;if(legal(F.b,c).length)return;const chk=isCheck(F.b,c);
   if(c==bc){if(chk){await frescue(c,id);continue}
    if(F.flags.ninja[c]<=0||F.flags.back[c]<=0){F.flags.ninja[c]=6;F.flags.back[c]=6;fsfx('zap');fdraw();await sleep(900);continue}}
   fend(chk?'mate':'draw',c);return}
@@ -592,9 +613,9 @@ function pzHtml(p,pop,sty){const base=p.t=='x'?['q','r','b','n','k','p'].find(t=
 function fname(c){return F.mode=='bot'?(c==F.bot?'ChatGPT • Acak':'Kamu'):(c=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam')}
 function fav(c){return`<img src="${F.mode=='bot'&&c==F.bot?'gpt.png':'me.svg'}" alt="">`}
 function fdraw(){if(!F)return;fit();const b=F.b;if(F.mode=='duo'&&F.flip&&!F.over)orient=F.turn;
- const anim=!!F.lm&&F.ply!=F.animPly;F.animPly=F.ply;const sc=i=>[orient=='w'?i%8:7-i%8,orient=='w'?i>>3:7-(i>>3)],sl=anim?` style="--dx:${sc(F.lm.f)[0]-sc(F.lm.t)[0]};--dy:${sc(F.lm.f)[1]-sc(F.lm.t)[1]}"`:'',ks=!F.over&&isCheck(b,F.turn)?kingSq(b,F.turn):-1,ts=F.sel!=null?legal(b,F.turn).filter(m=>m.f==F.sel).map(m=>m.t):[];let o='';
+ const anim=!!F.lm&&F.ply!=F.animPly;F.animPly=F.ply;const sc=i=>[orient=='w'?i%8:7-i%8,orient=='w'?i>>3:7-(i>>3)],sl=anim?` style="--dx:${sc(F.lm.f)[0]-sc(F.lm.t)[0]};--dy:${sc(F.lm.f)[1]-sc(F.lm.t)[1]}"`:'',ks=!F.over&&isCheck(b,F.turn)?kingSq(b,F.turn):-1,hk=!F.over&&F.mode=='bot'&&F.turn!=F.bot&&isCheck(b,F.bot)?kingSq(b,F.bot):-1,ts=F.sel!=null?legal(b,F.turn).filter(m=>m.f==F.sel).map(m=>m.t):[];let o='';
  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const R=orient=='w'?r:7-r,K=orient=='w'?c:7-c,i=R*8+K,p=b[i];
-  o+=`<div class="s ${(R+K)%2?'d':'l'}${anim&&F.lm&&F.lm.t==i?' mvs':''} ${F.sel==i?'x':''} ${ts.includes(i)?(p?'tc':'t'):''} ${F.lm&&(F.lm.f==i||F.lm.t==i)?'lm':''} ${i==ks?'ck':''}" onclick="tap('${sqn(i)}')">${c==0?`<span class="cd cr">${8-R}</span>`:''}${r==7?`<span class="cd cf">${'abcdefgh'[K]}</span>`:''}${p?pzHtml(p,F.pop.includes(i),anim&&F.lm&&F.lm.t==i?sl:''):''}</div>`}
+  o+=`<div class="s ${(R+K)%2?'d':'l'}${anim&&F.lm&&F.lm.t==i?' mvs':''} ${F.sel==i?'x':''} ${ts.includes(i)?(p?'tc':'t'):''} ${F.lm&&(F.lm.f==i||F.lm.t==i)?'lm':''} ${i==ks||i==hk?'ck':''}" onclick="tap('${sqn(i)}')">${c==0?`<span class="cd cr">${8-R}</span>`:''}${r==7?`<span class="cd cf">${'abcdefgh'[K]}</span>`:''}${p?pzHtml(p,F.pop.includes(i),anim&&F.lm&&F.lm.t==i?sl:''):''}</div>`}
  setBoard($('bd'),o);F.pop=[];
  const top=orient=='w'?'b':'w',bot=orient=='w'?'w':'b',cp=c=>F.caps[c].map(p=>`<img class="cp" src="pieces/${p.c}${(p.t=='x'?'q':p.t).toUpperCase()}.svg" alt="">`).join('');
  $('ctop').innerHTML=`<div class="av">${fav(top)}</div><div><b>${fname(top)}</b><br>${cp(opp(top))}</div>`;$('cbot').innerHTML=`<div class="av">${fav(bot)}</div><div><b>${fname(bot)}</b><br>${cp(opp(bot))}</div>`;
@@ -624,25 +645,28 @@ async function fcomment(key,color,cap,chk,promo,evd){const my=++_cs,k=color+':'+
  if(my==_cs&&F)$('alt').textContent=t}
 // ---- alur permainan
 const fnote=(p,m,cap,chk)=>(p.t=='p'&&cap?'abcdefgh'[m.f%8]:'')+(p.t=='p'?'':LET[p.t])+(cap?'x':'')+sqn(m.t)+(chk?'+':'');
-async function fplay(m){const id=F.run,p=F.b[m.f],cap=F.b[m.t];F.mover=p.c;F.b[m.t]=p;F.b[m.f]=null;if(cap)F.caps[p.c].push(cap);F.lm={f:m.f,t:m.t};F.ply++;
+async function fplay(m){const id=F.run,p=F.b[m.f],cap=F.b[m.t];F.mover=p.c;let hopped=false;if(p.t=='b'&&cap&&F.mode=='bot'&&p.c==F.bot&&fBlocked(m.f,m.t)){hopped=await fHop(p,m.f,m.t,id);if(fgone(id))return}
+ F.b[m.t]=p;F.b[m.f]=null;if(cap)F.caps[p.c].push(cap);F.lm={f:m.f,t:m.t};F.ply++;if(hopped)F.animPly=F.ply;
  let promo=null;if(p.t=='p'&&fPromoSq(p.c,m.t)){promo=await fpromote(m.t);fsfx('magic')}
  const chk=isCheck(F.b,opp(p.c)),nt=fnote(p,m,!!cap,chk);F.log.push(`${F.ply}.${p.c=='w'?'P':'H'} ${nt}`);
  cap?SND.cap():SND.move();for(const c of['w','b']){F.flags.ninja[c]=Math.max(0,F.flags.ninja[c]-1);F.flags.back[c]=Math.max(0,F.flags.back[c]-1)}
  fcomment(nt,p.c,!!cap,chk,!!promo);fdraw();await sleep(promo?1100:280);if(id!=F.run)return;
  F.turn=opp(p.c);
+ if(cap&&cap.t=='k'&&cap.main&&F.mode=='bot'&&cap.c==F.bot){const rv=await fRevive(cap.c,m.t,id);if(fgone(id))return;if(rv)F.turn=p.c}
  const bc0=botC(),lg0=bc0&&F.turn==bc0?legal(F.b,bc0).length:9,stuck=lg0>0&&lg0<=2;
  if(!F.over&&(stuck||(fLate()&&Math.random()<F.chaos*.35))){for(let t=0;t<8;t++){const ev=fpick(),r=ev.run();if(r){fsfx(r[1]);fdraw();await sleep(900);break}}}
  if(id!=F.run)return;if(F.extra){F.turn=p.c;F.extra=false}
  await fresolve(id);if(id!=F.run)return;fdraw()}
 async function fbotLoop(){const id=F.run;while(F&&id==F.run&&!F.over&&F.mode=='bot'&&F.turn==F.bot){F.busy=true;fdraw();await sleep(900);if(!F||id!=F.run)return;const lg=legal(F.b,F.turn);if(!lg.length){await fresolve(id);continue}
   const pm=lg.filter(m=>F.b[m.f].t=='p'&&fPromoSq(F.b[m.f].c,m.t));if(pm.length&&Math.random()<.75){await fplay(pick(pm));continue}
+  const bjm=lg.filter(m=>F.b[m.f].t=='b'&&F.b[m.t]&&fBlocked(m.f,m.t));if(bjm.length&&Math.random()<.65){await fplay(pick(bjm));continue}
   const sp=lg.filter(isSpecial),caps=lg.filter(m=>F.b[m.t]),spc=sp.filter(m=>F.b[m.t]);const m=spc.length&&Math.random()<.8?pick(spc):sp.length&&Math.random()<.5?pick(sp):caps.length&&Math.random()<.3?pick(caps):pick(lg);await fplay(m)}
  if(F&&id==F.run){F.busy=false;fdraw()}}
 async function ftap(q){if(!F||F.over||F.busy)return;ctx();const i=(8-+q[1])*8+'abcdefgh'.indexOf(q[0]);if(F.mode=='bot'&&F.turn==F.bot)return;
  const lg=legal(F.b,F.turn);
  if(F.sel!=null){const m=lg.find(x=>x.f==F.sel&&x.t==i);if(m){F.sel=null;F.busy=true;await fplay(m);F.busy=false;if(F&&F.mode=='bot'&&F.turn==F.bot&&!F.over)await fbotLoop();else fdraw();return}}
  const p=F.b[i],was=F.sel;F.sel=p&&p.c==F.turn&&lg.some(x=>x.f==i)?i:null;if(F.sel!=null&&F.sel!=was)UI.pick();else if(was!=null&&F.sel==null)UI.drop();fdraw()}
-function fnew(){const id=(F?F.run:0)+1,o=F||{};F={animPly:0,run:id,mode:o.mode,bot:o.bot,flip:o.flip,chaos:o.chaos,ai:o.ai,b:fstart(),turn:'w',flags:{ninja:{w:0,b:0},jump:{w:0,b:0},back:{w:0,b:0}},lm:null,sel:null,over:false,log:[],caps:{w:[],b:[]},extra:false,busy:false,pop:[],ply:0,mover:'w'};
+function fnew(){const id=(F?F.run:0)+1,o=F||{};F={animPly:0,run:id,mode:o.mode,bot:o.bot,flip:o.flip,chaos:o.chaos,ai:o.ai,b:fstart(),turn:'w',flags:{ninja:{w:0,b:0},jump:{w:0,b:0},back:{w:0,b:0}},lm:null,sel:null,over:false,log:[],caps:{w:[],b:[]},extra:false,busy:false,pop:[],ply:0,mover:'w',rev:0,lastRescue:null};
  $('over').classList.remove('on');$('alt').textContent='Aku ChatGPT. Aku tidak tahu aturan catur, tapi aku percaya diri.';
  orient=F.mode=='bot'?(F.bot=='w'?'b':'w'):'w';fdraw();if(F.mode=='bot'&&F.bot=='w')fbotLoop()}
 function fgo(c){const g=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
