@@ -144,6 +144,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  <div class="mb al" onclick="setup('ad')"><i><img src="alien.png" alt=""></i><div><b>Witty Alien vs Dark SF</b><small>Bot lawan bot: Alien Gambit melawan Dark</small></div></div>
  <div class="sec">Fun</div>
  <div class="mb gp" onclick="setup('gp')"><i><img src="gpt.png" alt=""></i><div><b>ChatGPT Chess</b><small>Kamu vs ChatGPT: bot asal jalan, dibantu kejadian ngawur di akhir game</small></div></div>
+ <div class="mb gp" onclick="setup('gb')"><i><img src="gpt.png" alt=""></i><div><b>ChatGPT vs Bot</b><small>Tonton ChatGPT melawan Stockfish, Dark, Witty Alien, atau acak</small></div></div>
  <div class="sec">Latihan</div>
  <div class="mb dk" onclick="setup('tr')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></i><div><b>Latih Dark</b><small>Bertanding berulang, simpan langkah menang</small></div></div>
  <div class="mb dk" onclick="show('learn')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg></i><div><b>Belajar Gaya</b><small>Dari file PGN atau teks langkah</small></div></div>
@@ -202,17 +203,18 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <div class="ov" id="anp"><div class="card"><h2 style="margin:0 0 4px">Sedang menganalisis pertandingan</h2><p class="sub" id="ans"></p><div id="anpbar"><i id="anpb"></i></div><h1 id="anpt">0%</h1><p class="sub">Tunggu sampai selesai, hasilnya langsung bisa ditonton.</p><button class="g" onclick="anCancel()">Batal</button></div></div>
 
 <div id="sheet"><div class="card"><h2 id="stt" style="margin:0 0 6px"></h2>
- <div class="f" data-for="gp"><label>Seberapa sering bantuan untuk bot muncul (late game)</label><select id="gch"><option value=".4">Normal</option><option value=".7" selected>Gila</option><option value=".95">Mustahil</option></select></div>
- <div class="f" data-for="gp"><label>Komentar AI</label><select id="gai"><option value="1">Aktif (hemat: disimpan per langkah)</option><option value="0">Mati (kalimat bawaan)</option></select></div>
- <div class="f" data-for="gp"><label>API key (disimpan hanya di HP ini)</label><input id="gk" type="password" placeholder="sk-..." autocomplete="off"></div>
- <div class="f" data-for="gp"><label>Base URL</label><input id="gu"></div>
- <div class="f" data-for="gp"><label>Model</label><input id="gm"></div>
+ <div class="f" data-for="gp gb"><label>Seberapa sering bantuan untuk bot muncul (late game)</label><select id="gch"><option value=".4">Normal</option><option value=".7" selected>Gila</option><option value=".95">Mustahil</option></select></div>
+ <div class="f" data-for="gp gb"><label>Komentar AI</label><select id="gai"><option value="1">Aktif (hemat: disimpan per langkah)</option><option value="0">Mati (kalimat bawaan)</option></select></div>
+ <div class="f" data-for="gp gb"><label>API key (disimpan hanya di HP ini)</label><input id="gk" type="password" placeholder="sk-..." autocomplete="off"></div>
+ <div class="f" data-for="gp gb"><label>Base URL</label><input id="gu"></div>
+ <div class="f" data-for="gp gb"><label>Model</label><input id="gm"></div>
  <div class="f" data-for="hh"><label>Papan berputar otomatis tiap giliran</label><select id="fl"><option value="1">Ya</option><option value="0">Tidak</option></select></div>
- <div class="f" data-for="hs hd ds ha as ad gp"><label id="cl">Warna</label><select id="col"><option value="w">Putih</option><option value="b">Hitam</option><option value="r">Acak</option></select></div>
- <div class="f" data-for="hs hd ds tr ha as ad"><label><span id="ll">Level</span><b id="lvv">10</b></label><input type="range" id="lv" min="0" max="20" value="10" oninput="lvv.textContent=this.value"></div>
+ <div class="f" data-for="gb"><label>Lawan ChatGPT</label><select id="gop"><option value="s">Stockfish</option><option value="d">Dark Stockfish</option><option value="a">Witty Alien</option><option value="r">Acak (semua bot)</option></select></div>
+ <div class="f" data-for="hs hd ds ha as ad gp gb"><label id="cl">Warna</label><select id="col"><option value="w">Putih</option><option value="b">Hitam</option><option value="r">Acak</option></select></div>
+ <div class="f" data-for="hs hd ds tr ha as ad gb"><label><span id="ll">Level</span><b id="lvv">10</b></label><input type="range" id="lv" min="0" max="20" value="10" oninput="lvv.textContent=this.value"></div>
  <div class="f" data-for="ss"><label>Level Putih <b id="lwv">10</b></label><input type="range" id="lw" min="0" max="20" value="10" oninput="lwv.textContent=this.value"></div>
  <div class="f" data-for="ss"><label>Level Hitam <b id="lbv">10</b></label><input type="range" id="lb" min="0" max="20" value="10" oninput="lbv.textContent=this.value"></div>
- <div class="f" data-for="hd ds tr ad"><label>Gaya Dark</label><select id="sty"><option value="d">Defensif (aman, tanpa blunder)</option><option value="a">Menyerang</option></select></div>
+ <div class="f" data-for="hd ds tr ad gb"><label>Gaya Dark</label><select id="sty"><option value="d">Defensif (aman, tanpa blunder)</option><option value="a">Menyerang</option></select></div>
  <div class="f" data-for="tr"><label>Jumlah game latihan</label><input type="number" id="tn" min="1" value="10"></div>
  <div class="row"><button class="g" onclick="sheet.classList.remove('on')">Batal</button><button onclick="go()">Mulai</button></div>
 </div></div>
@@ -273,11 +275,11 @@ async function newG(){if(F){fnew();return}if(!cfg)return;await halt();training=f
 async function toMenu(){stopAuto();await halt();F=null;$('game').classList.remove('fun');training=false;bgStop();$('over').classList.remove('on');mem();show('menu')}
 async function undo(){if(training||!cfg||!Object.values(cfg).some(p=>p.t=='h'))return;await halt();if(C.history().length){C.undo();if(C.history().length&&cfg[C.turn()].t!='h')C.undo()}bgTrunc(C.history().length);sel=null;hintMv=null;$('over').classList.remove('on');draw();loop()}
 async function hint(){if(!cfg||over()||cfg[C.turn()].t!='h'||res)return;UI.hint();const u=await ask(C.fen(),20,600,1);hintMv=mv(u);draw()}
-function setup(m){MODE=m;if(m=='gp')fsetup();const T={gp:'ChatGPT Chess',hh:'Main Berdua',hs:'Lawan Stockfish',ss:'Stockfish vs Stockfish',hd:'Lawan Dark Stockfish',ds:'Dark vs Stockfish',tr:'Latih Dark',ha:'Lawan Witty Alien',as:'Witty Alien vs Stockfish',ad:'Witty Alien vs Dark SF'};$('stt').textContent=T[m];
+function setup(m){MODE=m;if(m=='gp'||m=='gb')fsetup();const T={gb:'ChatGPT vs Bot',gp:'ChatGPT Chess',hh:'Main Berdua',hs:'Lawan Stockfish',ss:'Stockfish vs Stockfish',hd:'Lawan Dark Stockfish',ds:'Dark vs Stockfish',tr:'Latih Dark',ha:'Lawan Witty Alien',as:'Witty Alien vs Stockfish',ad:'Witty Alien vs Dark SF'};$('stt').textContent=T[m];
  document.querySelectorAll('#sheet .f').forEach(e=>e.style.display=(e.dataset.for||'').split(' ').includes(m)?'':'none');
- $('cl').textContent=m=='ds'?'Warna Dark':m=='as'||m=='ad'?'Warna Alien':'Warna kamu';$('ll').textContent=m=='hd'||m=='ad'?'Kekuatan Dark ':m=='ha'?'Kekuatan Alien ':'Level Stockfish ';$('sheet').classList.add('on')}
+ $('cl').textContent=m=='gb'?'Warna ChatGPT':m=='ds'?'Warna Dark':m=='as'||m=='ad'?'Warna Alien':'Warna kamu';$('ll').textContent=m=='gb'?'Kekuatan bot ':m=='hd'||m=='ad'?'Kekuatan Dark ':m=='ha'?'Kekuatan Alien ':'Level Stockfish ';$('sheet').classList.add('on')}
 async function go(){if(!W){alert('Mesin belum siap');return}$('oan').style.display='none';UI.start();$('sheet').classList.remove('on');await halt();F=null;$('game').classList.remove('fun');$('alImg').src='alien.png';
- const m=MODE,lv=+$('lv').value,st=$('sty').value;let c=$('col').value;if(c=='r')c=Math.random()<.5?'w':'b';const o=c=='w'?'b':'w';if(m=='gp'){return fgo(c)}
+ const m=MODE,lv=+$('lv').value,st=$('sty').value;let c=$('col').value;if(c=='r')c=Math.random()<.5?'w':'b';const o=c=='w'?'b':'w';if(m=='gp'){return fgo(c)}if(m=='gb'){const gv=$('gop').value;return fgo(c,{t:gv=='r'?'s':gv,l:lv,m:st,rand:gv=='r'})}
  const S=l=>({t:'s',l}),D=l=>({t:'d',l,m:st}),H={t:'h',l:0};
  if(m=='tr'){show('game');return train(+$('tn').value,lv,st)}
  FLIP2=false;if(m=='hh'){cfg={w:H,b:H};FLIP2=$('fl').value=='1'}
@@ -550,6 +552,7 @@ const isSpecial=m=>{const p=F.b[m.f];if(!p||p.t!='p')return false;const dr=(m.t>
 function fpick(){const tot=EVENTS.reduce((a,e)=>a+e.w,0);let r=Math.random()*tot;for(const e of EVENTS){r-=e.w;if(r<=0)return e}return EVENTS[0]}
 async function fpromote(i){const p=F.b[i],c=p.c;
  if(F.mode=='bot'&&c==F.bot){F.b[i]={t:'k',c,main:false};F.pop.push(i);return `Pion ${CN[c]} promosi jadi RAJA! (raja cadangan)`}
+ if(F.eng&&c==F.eng.col){const t=F.engPromo||'q';F.engPromo=null;F.b[i]={t,c};F.pop.push(i);return `Promosi jadi ${NAMES[t]}.`}
  fdraw();const t=await fAskPromo(c);F.b[i]={t,c};F.pop.push(i);return `Promosi jadi ${NAMES[t]}.`}
 function fAskPromo(c){return new Promise(res=>{window._fp=t=>{$('pro').classList.remove('on');res(t)};const N={q:'Ratu',r:'Benteng',b:'Gajah',n:'Kuda'};$('pcs').innerHTML=['q','r','b','n'].map(p=>`<button class="g pp" onclick="_fp('${p}')"><img src="pieces/${c}${p.toUpperCase()}.svg" alt=""><small>${N[p]}</small></button>`).join('');$('pro').classList.add('on')})}
 // ---- penyelamatan skakmat (animasi, tanpa teks)
@@ -606,12 +609,13 @@ async function fresolve(id){const bc=botC();for(let k=0;k<4;k++){if(id!=F.run||F
    if(F.flags.ninja[c]<=0||F.flags.back[c]<=0){F.flags.ninja[c]=6;F.flags.back[c]=6;fsfx('zap');fdraw();await sleep(900);continue}}
   fend(chk?'mate':'draw',c);return}
  if(!F.over&&!legal(F.b,F.turn).length)fend(isCheck(F.b,F.turn)?'mate':'draw',F.turn)}
-function fend(kind,c){F.over=true;fdraw();$('ot').textContent=kind=='mate'?'Skakmat beneran!':'Seri (kayaknya)';$('os').textContent=kind=='mate'?`${CN[opp(c)]} menang. Kali ini wasitnya lagi tidur.`:'Tidak ada langkah. Wasit angkat bahu.';SND[kind=='mate'?'win':'draw']();$('over').classList.add('on')}
+function fend(kind,c){F.over=true;fdraw();$('ot').textContent=kind=='mate'?'Skakmat beneran!':'Seri (kayaknya)';$('os').textContent=kind=='mate'?`${F.eng?fname(opp(c)):CN[opp(c)]} menang. Kali ini wasitnya lagi tidur.`:(F.ply>=300?'Sudah 300 langkah, wasit menyerah. Seri.':'Tidak ada langkah. Wasit angkat bahu.');SND[kind=='mate'?'win':'draw']();$('over').classList.add('on')}
 // ---- tampilan
 let _bt;function fbanner(t,snd){const e=$('ev');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(_bt);_bt=setTimeout(()=>e.classList.remove('on'),3400);if(snd&&SND[snd])SND[snd]();}
 function pzHtml(p,pop,sty){const base=p.t=='x'?['q','r','b','n','k','p'].find(t=>p.m.includes(t)):p.t;return`<img${sty||''} class="pz${pop?' pop':''}${sty?' sl':''}${p.t=='x'?' fu':''}${p.t=='k'&&!p.main?' sp':''}" src="pieces/${p.c}${base.toUpperCase()}.svg" alt="">`}
-function fname(c){return F.mode=='bot'?(c==F.bot?'ChatGPT • Acak':'Kamu'):(c=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam')}
-function fav(c){return`<img src="${F.mode=='bot'&&c==F.bot?'gpt.png':'me.svg'}" alt="">`}
+const ENM=E=>E.t=='s'?`Stockfish Lv ${E.l}`:E.t=='a'?'Witty Alien':`Dark SF • ${E.m=='a'?'Menyerang':'Defensif'}`;
+function fname(c){if(F.eng&&c==F.eng.col)return ENM(F.eng);return F.mode=='bot'?(c==F.bot?'ChatGPT • Acak':'Kamu'):(c=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam')}
+function fav(c){if(F.eng&&c==F.eng.col){const t=F.eng.t;return`<img src="${({s:'sf',d:'dark',a:'alien'})[t]}.${t=='s'?'svg':'png'}" alt="">`}return`<img src="${F.mode=='bot'&&c==F.bot?'gpt.png':'me.svg'}" alt="">`}
 function fdraw(){if(!F)return;fit();const b=F.b;if(F.mode=='duo'&&F.flip&&!F.over)orient=F.turn;
  const anim=!!F.lm&&F.ply!=F.animPly;F.animPly=F.ply;const sc=i=>[orient=='w'?i%8:7-i%8,orient=='w'?i>>3:7-(i>>3)],sl=anim?` style="--dx:${sc(F.lm.f)[0]-sc(F.lm.t)[0]};--dy:${sc(F.lm.f)[1]-sc(F.lm.t)[1]}"`:'',ks=!F.over&&isCheck(b,F.turn)?kingSq(b,F.turn):-1,hk=!F.over&&F.mode=='bot'&&F.turn!=F.bot&&isCheck(b,F.bot)?kingSq(b,F.bot):-1,ts=F.sel!=null?legal(b,F.turn).filter(m=>m.f==F.sel).map(m=>m.t):[];let o='';
  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const R=orient=='w'?r:7-r,K=orient=='w'?c:7-c,i=R*8+K,p=b[i];
@@ -622,7 +626,7 @@ function fdraw(){if(!F)return;fit();const b=F.b;if(F.mode=='duo'&&F.flip&&!F.ove
  $('ctop').classList.toggle('act',F.turn==top&&!F.over);$('cbot').classList.toggle('act',F.turn==bot&&!F.over);
  const ch=[];['w','b'].forEach(c=>{if(F.flags.ninja[c]>0)ch.push(`Ninja ${CN[c]} ${F.flags.ninja[c]}`);if(F.flags.back[c]>0)ch.push(`Mundur ${CN[c]} ${F.flags.back[c]}`)});
  $('rt').textContent=ch.join(' • ');
- $('st').textContent=F.over?'Selesai':(F.mode=='bot'&&F.turn==F.bot?'ChatGPT lagi mikir (asal)…':CN[F.turn]+' jalan')+(ks>=0?' • SKAK':'');
+ $('st').textContent=F.over?'Selesai':(F.mode=='bot'&&F.turn==F.bot?'ChatGPT lagi mikir (asal)…':F.eng&&F.turn==F.eng.col?fname(F.turn)+' lagi mikir…':CN[F.turn]+' jalan')+(ks>=0?' • SKAK':'');
  $('mv').textContent=F.log.slice(-8).join('   ')||'—'}
 // ---- komentar AI (hemat: disimpan per langkah)
 const SYS='Kamu ChatGPT, komentator catur kelas grandmaster. Komentari langkah dengan 1-2 kalimat pendek (maks 25 kata), bahasa Indonesia, gaya pemain pro yang menganalisis (ide posisi, pembukaan, taktik) dengan humor kering. Game ini kacau dan acak tapi kamu pura-pura semuanya normal. Tanpa emoji, tanpa tanda kutip.';
@@ -657,21 +661,33 @@ async function fplay(m){const id=F.run,p=F.b[m.f],cap=F.b[m.t];F.mover=p.c;let h
  if(!F.over&&(stuck||(fLate()&&Math.random()<F.chaos*.35))){for(let t=0;t<8;t++){const ev=fpick(),r=ev.run();if(r){fsfx(r[1]);fdraw();await sleep(900);break}}}
  if(id!=F.run)return;if(F.extra){F.turn=p.c;F.extra=false}
  await fresolve(id);if(id!=F.run)return;fdraw()}
-async function fbotLoop(){const id=F.run;while(F&&id==F.run&&!F.over&&F.mode=='bot'&&F.turn==F.bot){F.busy=true;fdraw();await sleep(900);if(!F||id!=F.run)return;const lg=legal(F.b,F.turn);if(!lg.length){await fresolve(id);continue}
+const sqIx=q=>(8-+q[1])*8+'abcdefgh'.indexOf(q[0]);
+function fFen(){let o='';for(let r=0;r<8;r++){let e=0;for(let c=0;c<8;c++){const p=F.b[r*8+c];if(!p){e++;continue}if(e){o+=e;e=0}let t=p.t=='x'?'q':p.t;if(t=='k'&&!p.main)t='n';o+=p.c=='w'?t.toUpperCase():t}if(e)o+=e;if(r<7)o+='/'}return o+' '+F.turn+' - - 0 1'}
+async function engIdle(){if(res&&W){W.postMessage('stop');await new Promise(r=>{const o=res;res=u=>{o(u);r()}})}}
+async function fEngMove(lg,id){const E=F.eng;F.engPromo='q';
+ const kc=lg.filter(m=>F.b[m.t]&&F.b[m.t].t=='k'&&F.b[m.t].main);if(kc.length)return pick(kc);
+ let u=null;
+ try{if(kingSq(F.b,'w')>=0&&kingSq(F.b,'b')>=0){const fen=fFen();if(C.load(fen)){await engIdle();if(fgone(id))return null;
+   const job=E.t=='s'?ask(fen,E.l,300,1):E.t=='d'?dark(E.m,E.l):alien(E.l);u=await Promise.race([job,sleep(9000).then(()=>null)])}}}catch(e){u=null}
+ if(fgone(id))return null;
+ if(u&&u!='(none)'){const m=lg.find(x=>x.f==sqIx(u.slice(0,2))&&x.t==sqIx(u.slice(2,4)));if(m){F.engPromo=u[4]||'q';return m}}
+ const V2={p:1,n:3,b:3,r:5,q:9,x:9};let best=null,bv=-1;for(const m of lg){const v=F.b[m.t]?V2[F.b[m.t].t]||1:0;if(v>bv||v==bv&&Math.random()<.3){bv=v;best=m}}return best}
+async function fbotLoop(){const id=F.run;while(F&&id==F.run&&!F.over&&F.mode=='bot'&&(F.eng||F.turn==F.bot)){if(F.ply>=300){fend('draw',F.turn);break}F.busy=true;fdraw();await sleep(F.eng?700:900);if(!F||id!=F.run)return;const lg=legal(F.b,F.turn);if(!lg.length){await fresolve(id);continue}
+  if(F.eng&&F.turn==F.eng.col){const em=await fEngMove(lg,id);if(!F||id!=F.run)return;if(em)await fplay(em);continue}
   const pm=lg.filter(m=>F.b[m.f].t=='p'&&fPromoSq(F.b[m.f].c,m.t));if(pm.length&&Math.random()<.75){await fplay(pick(pm));continue}
   const bjm=lg.filter(m=>F.b[m.f].t=='b'&&F.b[m.t]&&fBlocked(m.f,m.t));if(bjm.length&&Math.random()<.65){await fplay(pick(bjm));continue}
   const sp=lg.filter(isSpecial),caps=lg.filter(m=>F.b[m.t]),spc=sp.filter(m=>F.b[m.t]);const m=spc.length&&Math.random()<.8?pick(spc):sp.length&&Math.random()<.5?pick(sp):caps.length&&Math.random()<.3?pick(caps):pick(lg);await fplay(m)}
  if(F&&id==F.run){F.busy=false;fdraw()}}
-async function ftap(q){if(!F||F.over||F.busy)return;ctx();const i=(8-+q[1])*8+'abcdefgh'.indexOf(q[0]);if(F.mode=='bot'&&F.turn==F.bot)return;
+async function ftap(q){if(!F||F.over||F.busy||F.eng)return;ctx();const i=(8-+q[1])*8+'abcdefgh'.indexOf(q[0]);if(F.mode=='bot'&&F.turn==F.bot)return;
  const lg=legal(F.b,F.turn);
  if(F.sel!=null){const m=lg.find(x=>x.f==F.sel&&x.t==i);if(m){F.sel=null;F.busy=true;await fplay(m);F.busy=false;if(F&&F.mode=='bot'&&F.turn==F.bot&&!F.over)await fbotLoop();else fdraw();return}}
  const p=F.b[i],was=F.sel;F.sel=p&&p.c==F.turn&&lg.some(x=>x.f==i)?i:null;if(F.sel!=null&&F.sel!=was)UI.pick();else if(was!=null&&F.sel==null)UI.drop();fdraw()}
-function fnew(){const id=(F?F.run:0)+1,o=F||{};F={animPly:0,run:id,mode:o.mode,bot:o.bot,flip:o.flip,chaos:o.chaos,ai:o.ai,b:fstart(),turn:'w',flags:{ninja:{w:0,b:0},jump:{w:0,b:0},back:{w:0,b:0}},lm:null,sel:null,over:false,log:[],caps:{w:[],b:[]},extra:false,busy:false,pop:[],ply:0,mover:'w',rev:0,lastRescue:null};
+function fnew(){const id=(F?F.run:0)+1,o=F||{};F={animPly:0,run:id,mode:o.mode,bot:o.bot,eng:o.eng?(o.eng.rand?Object.assign({},o.eng,{t:pick(['s','d','a'])}):o.eng):null,flip:o.flip,chaos:o.chaos,ai:o.ai,b:fstart(),turn:'w',flags:{ninja:{w:0,b:0},jump:{w:0,b:0},back:{w:0,b:0}},lm:null,sel:null,over:false,log:[],caps:{w:[],b:[]},extra:false,busy:false,pop:[],ply:0,mover:'w',rev:0,lastRescue:null};
  $('over').classList.remove('on');$('alt').textContent='Aku ChatGPT. Aku tidak tahu aturan catur, tapi aku percaya diri.';
- orient=F.mode=='bot'?(F.bot=='w'?'b':'w'):'w';fdraw();if(F.mode=='bot'&&F.bot=='w')fbotLoop()}
-function fgo(c){const g=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ orient=F.eng?F.bot:F.mode=='bot'?(F.bot=='w'?'b':'w'):'w';fdraw();if(F.mode=='bot'&&(F.eng||F.bot=='w'))fbotLoop()}
+function fgo(c,eng){const g=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
  AI.key=$('gk').value.trim();AI.url=$('gu').value.trim()||'https://bandelbanget.xyz/v1';AI.model=$('gm').value.trim()||'deepseek-v4-flash';sv('gk',AI.key);sv('gu',AI.url);sv('gm',AI.model);AIERR=null;AIERRSHOWN=false;
- cfg=null;bgStop();training=false;F={run:Date.now()%1e6,mode:'bot',bot:c=='w'?'b':'w',flip:false,chaos:+$('gch').value,ai:$('gai').value=='1'};
+ cfg=null;bgStop();training=false;F={run:Date.now()%1e6,mode:'bot',bot:eng?c:(c=='w'?'b':'w'),eng:eng?Object.assign({},eng,{col:c=='w'?'b':'w'}):null,flip:false,chaos:+$('gch').value,ai:$('gai').value=='1'};
  $('game').classList.add('fun');$('al').style.display='flex';$('alImg').src='gpt.png';show('game');fnew()}
 function fsetup(){const g=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};$('gk').value=g('gk');$('gu').value=g('gu')||'https://bandelbanget.xyz/v1';$('gm').value=g('gm')||'deepseek-v4-flash'}
 Object.assign(SND,{magic(){[1047,1319,1568,2093,2637].forEach((f,i)=>bell(f,i*.05,.12,.45));hap([15,30,15])},boing(){tone(180,0,.4,'triangle',.32,620);tone(120,0,.3,'sine',.3,300);hap(20)},zap(){tone(1900,0,.2,'sawtooth',.1,180);noise(0,.12,.5,3500);hap([10,20,10])},whistle(){tone(1500,0,.5,'sine',.22,280);hap(12)},honk(){tone(220,0,.18,'square',.16);tone(165,.07,.22,'square',.16);hap(18)},draw(){tone(440,0,.4,'sine',.3);tone(330,.15,.5,'sine',.3)}});
