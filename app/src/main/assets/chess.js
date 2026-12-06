@@ -878,7 +878,22 @@ var Chess = function(fen) {
     })
   }
 
+  /* langkah ganda: satu giliran berisi dua langkah (move.move2) oleh pihak yang sama */
   function make_move(move) {
+    if (!move.move2) {
+      make_move1(move)
+      return
+    }
+    var us = turn
+    make_move1(move)
+    turn = us
+    if (us === BLACK) move_number--
+    ep_square = EMPTY
+    make_move1(move.move2)
+    history.pop()
+  }
+
+  function make_move1(move) {
     var us = turn
     var them = swap_color(us)
     push(move)
@@ -988,7 +1003,14 @@ var Chess = function(fen) {
     move_number = old.move_number
 
     var us = turn
-    var them = swap_color(turn)
+    if (move.move2) unmake_board(move.move2, us)
+    unmake_board(move, us)
+
+    return move
+  }
+
+  function unmake_board(move, us) {
+    var them = swap_color(us)
 
     board[move.from] = board[move.to]
     board[move.from].type = move.piece // to undo any promotions
@@ -1019,8 +1041,6 @@ var Chess = function(fen) {
       board[castling_to] = board[castling_from]
       board[castling_from] = null
     }
-
-    return move
   }
 
   /* this function is used to uniquely identify ambiguous moves */
@@ -1177,7 +1197,23 @@ var Chess = function(fen) {
   /* pretty = external move object */
   function make_pretty(ugly_move) {
     var move = clone(ugly_move)
-    move.san = move_to_san(move, false)
+    if (ugly_move.move2) {
+      var a1 = clone(ugly_move)
+      delete a1.move2
+      var us0 = turn
+      var san1 = move_to_san(a1, false).replace(/[+#]$/, '')
+      var b0 = ugly_move.move2
+      make_move1(a1)
+      turn = us0
+      if (us0 === BLACK) move_number--
+      ep_square = EMPTY
+      var san2 = move_to_san(b0, false)
+      undo_move()
+      move.san = san1 + '&' + san2
+      move.move2 = { from: algebraic(b0.from), to: algebraic(b0.to), piece: b0.piece, color: b0.color, captured: b0.captured, promotion: b0.promotion }
+    } else {
+      move.san = move_to_san(move, false)
+    }
     move.to = algebraic(move.to)
     move.from = algebraic(move.from)
 
@@ -1678,6 +1714,37 @@ var Chess = function(fen) {
       return pretty_move
     },
 
+    move_double: function(a, b) {
+      var us = turn
+      var find = function(list, m) {
+        for (var i = 0, len = list.length; i < len; i++) {
+          if (
+            m.from === algebraic(list[i].from) &&
+            m.to === algebraic(list[i].to) &&
+            (!('promotion' in list[i]) || m.promotion === list[i].promotion)
+          ) {
+            return list[i]
+          }
+        }
+        return null
+      }
+      var a_obj = find(generate_moves(), a)
+      if (!a_obj) return null
+      var cnt = history.length
+      make_move1(a_obj)
+      turn = us
+      if (us === BLACK) move_number--
+      ep_square = EMPTY
+      var b_obj = find(generate_moves(), b)
+      var bad = !b_obj || (board[b_obj.to] && board[b_obj.to].type === KING)
+      undo_move()
+      if (bad) return null
+      a_obj.move2 = b_obj
+      var pretty_move = make_pretty(a_obj)
+      make_move(a_obj)
+      return pretty_move
+    },
+
     undo: function() {
       var move = undo_move()
       return move ? make_pretty(move) : null
@@ -1729,7 +1796,7 @@ var Chess = function(fen) {
         if (verbose) {
           move_history.push(make_pretty(move))
         } else {
-          move_history.push(move_to_san(move))
+          move_history.push(move.move2 ? make_pretty(move).san : move_to_san(move))
         }
         make_move(move)
       }
