@@ -34,7 +34,7 @@ button svg{width:18px;height:18px;flex:none}
 .pc{display:flex;align-items:center;gap:10px;padding:7px 10px;min-height:52px;background:#12121d;border:1px solid transparent;border-radius:14px;transition:border-color .2s,background .2s}
 .pc.act{border-color:#8b5cf666;background:#181830}
 .av{width:38px;height:38px;border-radius:11px;background:var(--cd);border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;padding:0;flex:none}.av img{width:100%;height:100%;object-fit:cover;display:block}
-#bd,#rb,#gbd{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:min(100%,492px);height:min(100vw - 28px,492px);margin:8px auto;flex:none;border-radius:12px;overflow:hidden;box-shadow:0 18px 50px #000c,0 0 0 4px #1f1f33,0 0 0 5px #ffffff12;user-select:none}
+#bd,#rb,#gbd,#cbd{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:min(100%,492px);height:min(100vw - 28px,492px);margin:8px auto;flex:none;border-radius:12px;overflow:hidden;box-shadow:0 18px 50px #000c,0 0 0 4px #1f1f33,0 0 0 5px #ffffff12;user-select:none}
 .s{min-width:0;min-height:0;overflow:visible;position:relative;display:flex;align-items:center;justify-content:center;font-size:var(--fs,40px);line-height:1}
 .l{background:var(--L)}.d{background:var(--D)}
 .s.lm{box-shadow:inset 0 0 0 100px #f7f76a66}.s.x{box-shadow:inset 0 0 0 100px #f7f76acc}
@@ -179,6 +179,17 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #menu .stat .sub{margin:0;padding:6px 12px;border-radius:99px;background:#1c1c1e;border:.5px solid #ffffff1a;font-size:12px}
 .pz.sl.kc{animation:slide .6s cubic-bezier(.45,.05,.3,1)}.pz.sl.rk{animation:slideh .6s ease-in-out;z-index:7}
 @keyframes slideh{0%{transform:translate(calc(var(--dx)*104%),calc(var(--dy)*104%)) scale(1) rotate(0)}50%{transform:translate(calc(var(--dx)*52%),calc(var(--dy)*52% - 45%)) scale(1.3) rotate(180deg)}100%{transform:none}}
+
+#cust .tb{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0}
+#cust .tb button{padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:700;min-width:0;border-radius:12px}
+#cust .tb button img{width:30px;height:30px;pointer-events:none}
+#cust .tb button.on{outline:2.5px solid #0a84ff;background:#1c2a44}
+#cust .seg{display:flex;gap:6px;margin:6px 0}#cust .seg button{flex:1;padding:9px 4px;font-size:13px}#cust .seg button.on{outline:2.5px solid #0a84ff;background:#1c2a44}
+#cust .cnt{font-size:12px;color:var(--mu);margin:6px 2px;line-height:1.7}#cust .cnt b{color:#fff}
+#cust .num{display:flex;align-items:center;gap:8px;margin:6px 0}#cust .num input[type=range]{flex:1}#cust .num b{min-width:26px;text-align:center}
+#cust .f{margin:8px 0}#cust .f label{display:block;font-size:12.5px;color:var(--mu);margin-bottom:4px}#cust select{width:100%}
+#cust .msg{min-height:20px;margin:6px 2px;font-size:13px;font-weight:700;color:#ff8a80;text-align:center}
+#cust .mini{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:6px 0}#cust .mini button{padding:9px 4px;font-size:12.5px}
 </style></head><body>
 
 <section id="menu" class="scr on">
@@ -193,6 +204,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  </div>
  <div class="tabs"><button class="on" data-t="main" onclick="mtab('main')">Main</button><button data-t="dark" onclick="mtab('dark')">Dark</button><button data-t="alien" onclick="mtab('alien')">Alien</button><button data-t="patricia" onclick="mtab('patricia')">Patricia</button><button data-t="ayano" onclick="mtab('ayano')">Ayano</button><button data-t="latih" onclick="mtab('latih')">Latih</button></div>
  <div class="grid on" id="mt-main">
+  <div class="tile st" onclick="cuOpen()"><div class="ic"><img class="pn" src="pieces/wR.svg" alt=""><img class="pn" src="pieces/bQ.svg" alt=""></div><div class="tx"><b>Mode Custom</b><small>Atur sendiri jumlah &amp; jenis bidak, lawan engine atau 2 pemain</small></div><span class="go">›</span></div>
   <div class="tile st" onclick="setup('hh')"><div class="ic"><img class="pn" src="pieces/wP.svg" alt=""><img class="pn" src="pieces/bP.svg" alt=""></div><div class="tx"><b>Main Berdua</b><small>2 pemain bergantian di satu HP</small></div><span class="go">›</span></div>
   <div class="tile st" onclick="setup('hs')"><div class="ic"><img class="pn" src="pieces/wN.svg" alt=""></div><div class="tx"><b>Lawan Stockfish</b><small>Atur level 0–20</small></div><span class="go">›</span></div>
   <div class="tile st wide" onclick="setup('ss')"><div class="ic"><img class="pn" src="pieces/wN.svg" alt=""><img class="pn" src="pieces/bN.svg" alt=""></div><div class="tx"><b>Stockfish vs Stockfish</b><small>Tonton dua mesin bertanding</small></div><span class="go">›</span></div>
@@ -230,6 +242,23 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  <div class="pc" id="ctop"></div><div id="bd"></div><div class="pc" id="cbot"></div>
  <div class="pc" id="al" style="display:none"><div class="av"><img id="alImg" src="alien.png" alt=""></div><div id="alt"></div></div><div id="ev"></div><div id="rt"></div><div id="st"></div><div id="mv"></div>
  <div class="row"><button class="nofun" onclick="undo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button><button class="nofun" onclick="hint()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0 0 12 3z"/></svg>Petunjuk</button><button id="anb" class="nofun" style="display:none" onclick="startAn()">📊 Analisis</button><button class="g" onclick="newG()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Baru</button></div>
+</section>
+
+<section id="cust" class="scr">
+ <div class="bar"><button class="g" onclick="show('menu')">← Menu</button><b>Mode Custom</b><span></span></div>
+ <div class="seg" id="cu-sd"><button class="on" data-c="w" onclick="cuSide('w')">Bidak Putih</button><button data-c="b" onclick="cuSide('b')">Bidak Hitam</button></div>
+ <div class="tb" id="cu-tb"></div>
+ <div id="cbd"></div>
+ <div class="msg" id="cu-msg"></div>
+ <div class="cnt" id="cu-cnt"></div>
+ <div class="num"><span style="font-size:13px">Jumlah</span><input type="range" id="cu-n" min="1" max="30" value="5" oninput="$('cu-nv').textContent=this.value"><b id="cu-nv">5</b></div>
+ <div class="mini"><button class="g" onclick="cuRand()">➕ Tambah acak sebanyak jumlah</button><button class="g" onclick="cuClearType()">🗑 Hapus semua jenis ini</button><button class="g" onclick="cuStd()">Posisi standar</button><button class="g" onclick="cuEmpty()">Kosongkan (sisakan raja)</button><button class="g" onclick="cuMirror()">Cermin Putih → Hitam</button><button class="g" onclick="cuSwap()">Tukar warna bidak</button></div>
+ <div class="f"><label>Lawan</label><select id="cu-opp" onchange="cuOpt()"><option value="hh">2 Pemain (satu HP)</option><option value="hs" selected>Lawan Stockfish</option><option value="hy">Lawan Ayanokoji (Elo ±2500)</option></select></div>
+ <div class="f" id="cu-f1"><label>Warna kamu</label><select id="cu-col"><option value="w">Putih</option><option value="b">Hitam</option><option value="r">Acak</option></select></div>
+ <div class="f" id="cu-f2"><label>Level Stockfish <b id="cu-lvv">10</b></label><input type="range" id="cu-lv" min="0" max="20" value="10" oninput="$('cu-lvv').textContent=this.value"></div>
+ <div class="f"><label>Yang jalan pertama</label><select id="cu-turn"><option value="w">Putih</option><option value="b">Hitam</option></select></div>
+ <div class="f" id="cu-f3"><label>Papan berputar otomatis tiap giliran</label><select id="cu-fl"><option value="1">Ya</option><option value="0">Tidak</option></select></div>
+ <button style="width:100%;margin-top:8px" onclick="cuStart()">▶ Mulai Main</button>
 </section>
 
 <section id="review" class="scr">
@@ -357,8 +386,8 @@ async function fin(){const mate=C.in_checkmate(),w=mate?(C.turn()=='w'?'b':'w'):
  const hu=['w','b'].find(c=>cfg[c].t=='h');if(mate&&hu)setTimeout(()=>(cfg.w.t=='h'&&cfg.b.t=='h')||w==hu?SND.win():SND.lose(),700);
  const lc=w=='w'?'b':'w';$('ot').textContent=mate?'🏆 '+nm(w)+(cfg[w].t=='h'&&cfg[lc].t!='h'?' ('+(w=='w'?'Putih':'Hitam')+')':'')+' menang!':'Seri';let tx=(mate?'Skakmat! Raja '+(lc=='w'?'Putih':'Hitam')+' jatuh dan kalah. ':'')+(n?`Dark menyimpan ${n} langkah ke memori.`:'');
  const ac=['w','b'].find(c=>cfg[c].t=='a');if(ac){const mv=Math.ceil(C.history().length/2);if(AS.gam)WAM.rec(WAM.followed(C.history({verbose:true}).map(m=>m.from+m.to+(m.promotion||'')),ac),mate?(w==ac?'w':'l'):'d');tx+=`<br><b>Analisis Witty Alien:</b> ${AS.gam?'gambit '+AS.names.join(', '):'tanpa gambit'} • ${AS.set} jebakan dipasang. `+(mate&&w==ac?`Jebakan berhasil — skakmat di langkah ${mv}!`:mate?'Jebakanku gagal kali ini… memori Witty Alien diperbarui.':'Lawan lolos dari semua jebakan.')}
- $('os').innerHTML=tx;$('oan').style.display=C.history().length>=2?'':'none';if(mate){const ks=c=>{const b=C.board();for(let r=0;r<8;r++)for(let q=0;q<8;q++){const x=b[r][q];if(x&&x.type=='k'&&x.color==c)return 'abcdefgh'[q]+(8-r)}return ''};KO={sq:ks(lc),ws:ks(w),done:false};setTimeout(()=>{if(KO)KO.done=true},1500);koShow()}else $('over').classList.add('on');draw()}
-async function newG(){if(F){fnew();return}if(!cfg)return;await halt();training=false;C.reset();log=[];sel=null;hintMv=null;an=[];animPly=0;bgReset(C.fen());AS={set:0,gam:0,names:[]};const ha=Object.values(cfg).some(p=>p.t=='a');$('al').style.display=ha?'flex':'none';say(ha?'Aku punya kejutan untukmu…':'');$('over').classList.remove('on');draw();loop()}
+ $('os').innerHTML=tx;$('oan').style.display=C.history().length>=2&&!CUF?'':'none';if(mate){const ks=c=>{const b=C.board();for(let r=0;r<8;r++)for(let q=0;q<8;q++){const x=b[r][q];if(x&&x.type=='k'&&x.color==c)return 'abcdefgh'[q]+(8-r)}return ''};KO={sq:ks(lc),ws:ks(w),done:false};setTimeout(()=>{if(KO)KO.done=true},1500);koShow()}else $('over').classList.add('on');draw()}
+async function newG(){if(F){fnew();return}if(!cfg)return;await halt();training=false;if(CUF)C.load(CUF);else C.reset();log=[];sel=null;hintMv=null;an=[];animPly=0;bgReset(C.fen());AS={set:0,gam:0,names:[]};const ha=Object.values(cfg).some(p=>p.t=='a');$('al').style.display=ha?'flex':'none';say(ha?'Aku punya kejutan untukmu…':'');$('over').classList.remove('on');draw();loop()}
 async function toMenu(){stopAuto();await halt();patKill();F=null;$('game').classList.remove('fun');training=false;bgStop();$('over').classList.remove('on');mem();show('menu')}
 async function undo(){if(training||!cfg||!Object.values(cfg).some(p=>p.t=='h'))return;await halt();if(C.history().length){C.undo();if(C.history().length&&cfg[C.turn()].t!='h')C.undo()}bgTrunc(C.history().length);sel=null;hintMv=null;$('over').classList.remove('on');draw();loop()}
 async function hint(){if(!cfg||over()||cfg[C.turn()].t!='h'||res)return;UI.hint();const u=await ask(C.fen(),20,600,1);hintMv=mv(u);draw()}
@@ -495,7 +524,7 @@ async function pEval(list,ms,dep,onp,stopped){const P=await mkPool(),out={};let 
   else{const L=await pAsk(w,it.fen,ms,dep);out[it.i]=L&&L[1]?{fen:it.fen,l1:L[1],l2:L[2]}:{fen:it.fen,l1:{mv:'',sc:0}}}
   dn++;onp(dn,list.length)}}));return out}
 async function startAn(){
- if(!cfg||training||F||ANR)return;const h=C.history({verbose:true});if(h.length<2||!W)return;
+ if(!cfg||training||F||ANR||CUF)return;const h=C.history({verbose:true});if(h.length<2||!W)return;
  const key=h.map(m=>m.from+m.to+(m.promotion||'')).join(',');
  if(LASTRV&&LASTRV.key==key){$('over').classList.remove('on');openRv(LASTRV.d,'game',true);return}
  ANR=true;const id=++ANID;$('over').classList.remove('on');await halt();
@@ -607,7 +636,7 @@ function draw(){if(!cfg)return;fit();if(FLIP2&&cfg.w.t=='h'&&cfg.b.t=='h'&&!over
  $('cbot').innerHTML=`<div class="av">${ic(bot)}</div><div><b>${nm(bot)}</b><br><small>${cap(bot)||'&nbsp;'}</small></div>`;
  $('ctop').classList.toggle('act',C.turn()==top&&!over());$('cbot').classList.toggle('act',C.turn()==bot&&!over());
  if(!training)$('st').textContent=C.in_checkmate()?'Skakmat!':over()?'Seri':(C.turn()=='w'?'Putih':'Hitam')+(cfg[C.turn()].t!='h'?' berpikir…':' jalan')+(C.in_check()?' • SKAK':'');
- let s='';h.forEach((m,i)=>{s+=(i%2==0?`${i/2+1}. `:'')+m.san+' '});$('rt').innerHTML=!over()&&h.length>=2&&!training?'<small>📊 Analisis tersedia setelah game selesai</small>':'';$('anb').style.display=over()&&!training?'':'none';$('mv').textContent=s||'Belum ada langkah';$('mv').scrollLeft=1e5}
+ let s='';h.forEach((m,i)=>{s+=(i%2==0?`${i/2+1}. `:'')+m.san+' '});$('rt').innerHTML=!over()&&h.length>=2&&!training&&!CUF?'<small>📊 Analisis tersedia setelah game selesai</small>':'';$('anb').style.display=over()&&!training&&!CUF?'':'none';$('mv').textContent=s||'Belum ada langkah';$('mv').scrollLeft=1e5}
 // ===== ChatGPT Chess (mode fun) =====
 let F=null,AI={key:'',url:'https://bandelbanget.xyz/v1',model:'deepseek-v4-flash'},AIERR=null,AIERRSHOWN=false;
 const NAMES={p:'Pion',n:'Kuda',b:'Gajah',r:'Benteng',q:'Ratu',k:'Raja'},LET={p:'',n:'N',b:'B',r:'R',q:'Q',k:'K',x:'F'},CN={w:'Putih',b:'Hitam'};
@@ -1074,6 +1103,64 @@ var KO=null,KT=0;
 function koApply(){if(!KO)return;const g=q=>q?document.querySelector(`#bd .s[onclick="tap('${q}')"]`):null,e=g(KO.sq);if(e){e.classList.add('ck');const i=e.querySelector('.pz');if(i)i.classList.add(KO.done?'kodown':'kofall')}const w=g(KO.ws);if(w){const i=w.querySelector('.pz');if(i)i.classList.add('kowin')}}
 function koShow(){clearTimeout(KT);KT=setTimeout(()=>$('over').classList.add('on'),2000)}
 function koReset(){KO=null;clearTimeout(KT)}
+
+// ---- Mode Custom: atur sendiri bidak di papan
+var CUF=null,CU={b:[],pc:'w',tool:'r',init:0};
+const CUN={p:'Pion',n:'Kuda',b:'Gajah',r:'Benteng',q:'Ratu',k:'Raja',x:'Hapus'};
+function cuStdBoard(){const b=Array(64).fill(null),bk='rnbqkbnr';for(let i=0;i<8;i++){b[i]={c:'b',t:bk[i]};b[8+i]={c:'b',t:'p'};b[48+i]={c:'w',t:'p'};b[56+i]={c:'w',t:bk[i]}}return b}
+function cuOpen(){if(!CU.init){CU.b=cuStdBoard();CU.init=1;CU.tool='r'}cuOpt();show('cust');cuDraw()}
+function cuLim(){return $('cu-opp').value=='hh'?64:32}
+function cuTotal(){return CU.b.filter(Boolean).length}
+function cuMsg(t){$('cu-msg').textContent=t||''}
+function cuOpt(){const o=$('cu-opp').value;$('cu-f1').style.display=o=='hh'?'none':'';$('cu-f2').style.display=o=='hs'?'':'none';$('cu-f3').style.display=o=='hh'?'':'none';cuDraw()}
+function cuSide(c){CU.pc=c;cuDraw()}
+function cuTool(t){CU.tool=t;cuDraw()}
+function cuTap(i){UI.click();cuMsg('');const t=CU.tool,c=CU.pc,cur=CU.b[i];
+ if(t=='x'){CU.b[i]=null;cuDraw();return}
+ if(cur&&cur.c==c&&cur.t==t){CU.b[i]=null;cuDraw();return}
+ if(t=='p'&&(i<8||i>=56)){cuMsg('Pion tidak boleh di baris paling atas/bawah.');return}
+ if(t=='k'){const o=CU.b.findIndex(x=>x&&x.t=='k'&&x.c==c);if(o>=0&&o!=i)CU.b[o]=null}
+ else if(!cur&&cuTotal()>=cuLim()){cuMsg('Maksimal '+cuLim()+' bidak untuk mode ini'+(cuLim()==32?' (lawan engine)':'')+'.');return}
+ if(cur&&cur.t=='k'&&t!='k'){cuMsg('Raja harus ada. Pindahkan raja dengan memilih Raja lalu tap kotak lain.');return}
+ CU.b[i]={c,t};cuDraw()}
+function cuRand(){const t=CU.tool,c=CU.pc;if(t=='x'||t=='k'){cuMsg('Pilih Pion/Kuda/Gajah/Benteng/Ratu dulu.');return}let n=+$('cu-n').value,ad=0;const em=[];CU.b.forEach((x,i)=>{if(!x&&!(t=='p'&&(i<8||i>=56)))em.push(i)});
+ while(n>0&&em.length&&cuTotal()<cuLim()){const k=Math.floor(Math.random()*em.length),i=em.splice(k,1)[0];CU.b[i]={c,t};n--;ad++}
+ cuMsg(ad?'':'Tidak ada kotak kosong / batas bidak tercapai.');if(ad<+$('cu-n').value&&ad)cuMsg('Hanya '+ad+' yang muat (papan penuh / batas '+cuLim()+').');cuDraw()}
+function cuClearType(){const t=CU.tool,c=CU.pc;if(t=='x'||t=='k'){cuMsg('Pilih jenis bidak selain Raja.');return}CU.b=CU.b.map(x=>x&&x.c==c&&x.t==t?null:x);cuMsg('');cuDraw()}
+function cuStd(){CU.b=cuStdBoard();cuMsg('');cuDraw()}
+function cuEmpty(){CU.b=Array(64).fill(null);CU.b[60]={c:'w',t:'k'};CU.b[4]={c:'b',t:'k'};cuMsg('');cuDraw()}
+function cuMirror(){const o=[];CU.b.forEach((x,i)=>{if(x&&x.c=='w')o.push({i,t:x.t})});if(o.length*2>cuLim()+2&&false)return;
+ const b=CU.b.map(x=>x&&x.c=='b'?null:x);const ok=o.every(({i,t})=>{const r=i>>3,c=i&7,j=(7-r)*8+c;return t=='p'?(j>=8&&j<56):true});
+ o.forEach(({i,t})=>{const r=i>>3,c=i&7,j=(7-r)*8+c;if(t=='p'&&(j<8||j>=56))return;if(!b[j]||b[j].c=='b')b[j]={c:'b',t}});
+ if(b.filter(Boolean).length>cuLim()){cuMsg('Terlalu banyak bidak untuk dicerminkan (maks '+cuLim()+').');return}
+ CU.b=b;cuMsg('');cuDraw()}
+function cuSwap(){const b=Array(64).fill(null);CU.b.forEach((x,i)=>{if(x){const j=(7-(i>>3))*8+(i&7);b[j]={c:x.c=='w'?'b':'w',t:x.t}}});CU.b=b;cuMsg('');cuDraw()}
+function cuFen(turn){let f='';for(let r=0;r<8;r++){let e=0;for(let c=0;c<8;c++){const x=CU.b[r*8+c];if(!x)e++;else{if(e){f+=e;e=0}f+=x.c=='w'?x.t.toUpperCase():x.t}}if(e)f+=e;if(r<7)f+='/'}
+ const at=(i,c,t)=>CU.b[i]&&CU.b[i].c==c&&CU.b[i].t==t;let ca='';if(at(60,'w','k')){if(at(63,'w','r'))ca+='K';if(at(56,'w','r'))ca+='Q'}if(at(4,'b','k')){if(at(7,'b','r'))ca+='k';if(at(0,'b','r'))ca+='q'}
+ return f+' '+turn+' '+(ca||'-')+' - 0 1'}
+function cuCheck(){const kw=CU.b.filter(x=>x&&x.t=='k'&&x.c=='w').length,kb=CU.b.filter(x=>x&&x.t=='k'&&x.c=='b').length;
+ if(kw!=1||kb!=1)return{err:'Harus ada tepat 1 Raja Putih dan 1 Raja Hitam.'};
+ if($('cu-opp').value!='hh'&&cuTotal()>32)return{err:'Lawan engine maksimal 32 bidak (sekarang '+cuTotal()+').'};
+ const turn=$('cu-turn').value,fen=cuFen(turn),T=new Chess();if(!T.load(fen))return{err:'Posisi tidak valid, periksa bidak.'};
+ const fl=new Chess();if(!fl.load(cuFen(turn=='w'?'b':'w')))return{err:'Posisi tidak valid.'};
+ if(fl.in_check())return{err:'Raja '+(turn=='w'?'Hitam':'Putih')+' sedang diskak padahal bukan gilirannya. Ganti "yang jalan pertama" atau ubah posisi.'};
+ if(T.game_over())return{err:T.in_checkmate()?'Posisi ini sudah skakmat. Ubah posisinya.':'Posisi ini langsung seri/pat. Ubah posisinya.'};
+ return{fen}}
+function cuDraw(){const w=Math.max(240,Math.min(innerWidth-28,492)),bd=$('cbd');bd.style.width=bd.style.height=w+'px';bd.style.setProperty('--fs',Math.floor(w/8*.82)+'px');
+ let o='';for(let i=0;i<64;i++){const r=i>>3,c=i&7,x=CU.b[i];o+=`<div class="s ${(r+c)%2?'d':'l'}" onclick="cuTap(${i})">${c==0?`<span class="cd cr">${8-r}</span>`:''}${r==7?`<span class="cd cf">${'abcdefgh'[c]}</span>`:''}${x?`<img class="pz" src="pieces/${x.c}${x.t.toUpperCase()}.svg" alt="">`:''}</div>`}
+ bd.innerHTML=o;
+ $('cu-tb').innerHTML=['p','n','b','r','q','k','x'].map(t=>`<button class="g${CU.tool==t?' on':''}" onclick="cuTool('${t}')">${t=='x'?'<span style="font-size:26px;line-height:30px">🗑</span>':`<img src="pieces/${CU.pc}${t.toUpperCase()}.svg" alt="">`}${CUN[t]}</button>`).join('');
+ document.querySelectorAll('#cu-sd button').forEach(b=>b.classList.toggle('on',b.dataset.c==CU.pc));
+ const cn=c=>['k','q','r','b','n','p'].map(t=>{const n=CU.b.filter(x=>x&&x.c==c&&x.t==t).length;return n?`${CUN[t]} ${n}`:''}).filter(Boolean).join(' • ')||'—';
+ $('cu-cnt').innerHTML=`<b>Putih:</b> ${cn('w')}<br><b>Hitam:</b> ${cn('b')}<br>Total bidak: <b>${cuTotal()}</b> / ${cuLim()}`}
+async function cuStart(){const v=cuCheck();if(v.err){cuMsg(v.err);window.scrollTo(0,0);return}cuMsg('');
+ if(!W){alert('Mesin belum siap');return}
+ const m=$('cu-opp').value,lv=+$('cu-lv').value;let c=$('cu-col').value;if(c=='r')c=Math.random()<.5?'w':'b';const o=c=='w'?'b':'w';
+ UI.start();await halt();F=null;$('game').classList.remove('fun');$('alImg').src='alien.png';
+ const H={t:'h',l:0};FLIP2=false;
+ if(m=='hh'){cfg={w:H,b:H};FLIP2=$('cu-fl').value=='1'}else if(m=='hs')cfg={[c]:H,[o]:{t:'s',l:lv}};else cfg={[c]:H,[o]:{t:'y',l:20}};
+ orient=m=='hh'?'w':c;CUF=v.fen;$('oan').style.display='none';show('game');newG()}
+addEventListener('resize',()=>{if($('cust').classList.contains('on'))cuDraw()});
 ['draw','fdraw'].forEach(n=>{const f=window[n];if(f)window[n]=function(){const r=f.apply(this,arguments);koApply();return r}});
-['newG','fnew','go','toMenu','undo','fgo'].forEach(n=>{const f=window[n];if(f)window[n]=function(){koReset();return f.apply(this,arguments)}});
+['newG','fnew','go','toMenu','undo','fgo'].forEach(n=>{const f=window[n];if(f)window[n]=function(){koReset();if(n=='go'||n=='toMenu'||n=='fgo')CUF=null;return f.apply(this,arguments)}});
 </script></body></html>
