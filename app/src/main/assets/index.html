@@ -336,7 +336,9 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  <div class="cnt" id="cu-cnt"></div>
  <div class="num"><span style="font-size:13px">Jumlah</span><input type="range" id="cu-n" min="1" max="30" value="5" oninput="$('cu-nv').textContent=this.value"><b id="cu-nv">5</b></div>
  <div class="mini"><button class="g" onclick="cuRand()">➕ Tambah acak sebanyak jumlah</button><button class="g" onclick="cuClearType()">🗑 Hapus semua jenis ini</button><button class="g" onclick="cuStd()">Posisi standar</button><button class="g" onclick="cuEmpty()">Kosongkan (sisakan raja)</button><button class="g" onclick="cuMirror()">Cermin Putih → Hitam</button><button class="g" onclick="cuSwap()">Tukar warna bidak</button></div>
- <div class="f"><label>Lawan</label><select id="cu-opp" onchange="cuOpt()"><option value="hh">2 Pemain (satu HP)</option><option value="hs" selected>Lawan Stockfish</option><option value="hy">Lawan Ayanokoji (Elo ±2500)</option></select></div>
+ <div class="f"><label>Lawan</label><select id="cu-opp" onchange="cuOpt()"><option value="hh">2 Pemain (satu HP)</option><option value="hs" selected>Lawan Stockfish</option><option value="hy">Lawan Ayanokoji (Elo ±2500)</option><option value="xe">Lawan engine lain (pilih)</option><option value="xx">Engine vs Engine (tonton)</option></select></div>
+ <div class="f" id="cu-f4"><label id="cu-ea-l">Engine</label><select id="cu-ea"></select></div>
+ <div class="f" id="cu-f5"><label>Engine B</label><select id="cu-eb"></select></div>
  <div class="f" id="cu-f1"><label>Warna kamu</label><select id="cu-col"><option value="w">Putih</option><option value="b">Hitam</option><option value="r">Acak</option></select></div>
  <div class="f" id="cu-f2"><label>Level Stockfish <b id="cu-lvv">10</b></label><input type="range" id="cu-lv" min="0" max="20" value="10" oninput="$('cu-lvv').textContent=this.value"></div>
  <div class="f"><label>Yang jalan pertama</label><select id="cu-turn"><option value="w">Putih</option><option value="b">Hitam</option></select></div>
@@ -505,7 +507,7 @@ function fPick(hist,t){const n=hist.length,c=fBook(t).filter(a=>a.length>n&&hist
 async function fischer(){
  const f=C.fen(),t=C.turn(),op=t=='w'?'b':'w',hv=C.history({verbose:true}),hist=hv.map(m=>m.from+m.to+(m.promotion||'')),legal=C.moves({verbose:true}).map(x=>x.from+x.to+(x.promotion||''));
  if(legal.length==1)return legal[0];
- if(hist.length<26&&Math.random()<.95){const b=fPick(hist,t);if(b&&legal.includes(b)){await sleep(500+Math.random()*700);return b}}
+ if(!CUF&&hist.length<26&&Math.random()<.95){const b=fPick(hist,t);if(b&&legal.includes(b)){await sleep(500+Math.random()*700);return b}}
  if(!FS.hash){W.postMessage('setoption name Hash value 64');FS.hash=true}
  // analisis: Stockfish tenaga penuh, 4 kandidat teratas
  const best=await ask(f,20,1100,4);let L=Object.values(lines).filter(x=>x.mv&&legal.includes(x.mv)).sort((a,b)=>b.sc-a.sc);
@@ -1440,7 +1442,8 @@ function cuOpen(){if(!CU.init){CU.b=cuStdBoard();CU.init=1;CU.tool='r'}cuOpt();s
 function cuLim(){return $('cu-opp').value=='hh'?64:32}
 function cuTotal(){return CU.b.filter(Boolean).length}
 function cuMsg(t){$('cu-msg').textContent=t||''}
-function cuOpt(){const o=$('cu-opp').value;$('cu-f1').style.display=o=='hh'?'none':'';$('cu-f2').style.display=o=='hs'?'':'none';$('cu-f3').style.display=o=='hh'?'':'none';cuDraw()}
+function cuEngFill(){for(const id of['cu-ea','cu-eb']){const e=$(id);if(e&&!e.options.length)e.innerHTML=XL.map(x=>`<option value="${x.id}">${x.n}</option>`).join('');}const b=$('cu-eb');if(b&&!b.dataset.i){b.value='z';b.dataset.i='1'}}
+function cuOpt(){cuEngFill();const o=$('cu-opp').value,eng=o=='xe'||o=='xx';$('cu-f1').style.display=o=='hh'?'none':'';$('cu-f1').firstElementChild.textContent=o=='xx'?'Warna Engine A':'Warna kamu';$('cu-f2').style.display=o=='hs'||eng?'':'none';$('cu-f3').style.display=o=='hh'?'':'none';$('cu-f4').style.display=eng?'':'none';$('cu-f5').style.display=o=='xx'?'':'none';$('cu-ea-l').textContent=o=='xx'?'Engine A':'Engine lawan';try{$('cu-f2').firstElementChild.firstChild.textContent=eng?'Level (Stockfish/Patricia/Dark/Alien) ':'Level Stockfish '}catch(e){}cuDraw()}
 function cuSide(c){CU.pc=c;cuDraw()}
 function cuTool(t){CU.tool=t;cuDraw()}
 function cuTap(i){UI.click();cuMsg('');const t=CU.tool,c=CU.pc,cur=CU.b[i];
@@ -1481,13 +1484,15 @@ function cuDraw(){const w=Math.max(240,Math.min(innerWidth-28,492)),bd=$('cbd');
  document.querySelectorAll('#cu-sd button').forEach(b=>b.classList.toggle('on',b.dataset.c==CU.pc));
  const cn=c=>['k','q','r','b','n','p'].map(t=>{const n=CU.b.filter(x=>x&&x.c==c&&x.t==t).length;return n?`${CUN[t]} ${n}`:''}).filter(Boolean).join(' • ')||'—';
  $('cu-cnt').innerHTML=`<b>Putih:</b> ${cn('w')}<br><b>Hitam:</b> ${cn('b')}<br>Total bidak: <b>${cuTotal()}</b> / ${cuLim()}`}
+function mkEng(t,lv){const l20=Math.min(lv,20);return t=='s'?{t:'s',l:l20}:t=='d'?{t:'d',l:l20,m:$('sty').value}:t=='a'?{t:'a',l:l20}:t=='p'?{t:'p',l:Math.max(1,lv),ms:+$('ptm').value||3000}:t=='y'?{t:'y',l:20}:t=='f'?{t:'f',l:20}:t=='j'?{t:'j',l:17}:t=='m'?{t:'m',l:20}:{t:'z',l:15}}
 async function cuStart(){const v=cuCheck();if(v.err){cuMsg(v.err);window.scrollTo(0,0);return}cuMsg('');
  if(!W){alert('Mesin belum siap');return}
  const m=$('cu-opp').value,lv=+$('cu-lv').value;let c=$('cu-col').value;if(c=='r')c=Math.random()<.5?'w':'b';const o=c=='w'?'b':'w';
  UI.start();await halt();F=null;$('game').classList.remove('fun');$('alImg').src='alien.png';
  const H={t:'h',l:0};FLIP2=false;
- if(m=='hh'){cfg={w:H,b:H};FLIP2=$('cu-fl').value=='1'}else if(m=='hs')cfg={[c]:H,[o]:{t:'s',l:lv}};else cfg={[c]:H,[o]:{t:'y',l:20}};
- orient=m=='hh'?'w':c;CUF=v.fen;$('oan').style.display='none';show('game');newG()}
+ if(m=='hh'){cfg={w:H,b:H};FLIP2=$('cu-fl').value=='1'}else if(m=='hs')cfg={[c]:H,[o]:{t:'s',l:lv}};else if(m=='xe')cfg={[c]:H,[o]:mkEng($('cu-ea').value,lv)};else if(m=='xx')cfg={[c]:mkEng($('cu-ea').value,lv),[o]:mkEng($('cu-eb').value,lv)};else cfg={[c]:H,[o]:{t:'y',l:20}};
+ if(m=='xe'||m=='xx'){const ids=[$('cu-ea').value,$('cu-eb').value];if(ids.includes('p')&&typeof patWarm=='function')try{patWarm()}catch(e){}}
+ orient=m=='hh'||m=='xx'?'w':c;CUF=v.fen;$('oan').style.display='none';show('game');newG()}
 addEventListener('resize',()=>{if($('cust').classList.contains('on'))cuDraw()});
 ['draw','fdraw'].forEach(n=>{const f=window[n];if(f)window[n]=function(){const r=f.apply(this,arguments);koApply();return r}});
 ['newG','fnew','go','toMenu','undo','fgo'].forEach(n=>{const f=window[n];if(f)window[n]=function(){koReset();if(n=='go'||n=='toMenu'||n=='fgo')CUF=null;return f.apply(this,arguments)}});
