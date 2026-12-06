@@ -458,32 +458,77 @@ async function ayano(){const f=C.fen(),k=key(f),legal=C.moves({verbose:true}).ma
 const key=f=>f.split(' ').slice(0,4).join(' '),mv=u=>({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
 
 // ===== BRILLIANT MAN (Elo 4150): Stockfish penuh 1 detik + pemburu langkah brilian, tanpa blunder =====
-var BRS={n:0,hash:false,k:1};
+var BRS={n:0,hash:false,k:1,mine:[],prev:null,opp:null,oid:'',note:'',said:false};
+
+// ===== BRILLIANT MAN v2: belajar dari tiap game, menyesuaikan diri ke lawan, Stockfish + Patricia sebagai dua pendapat =====
+const BML={k:'bm2',d:null,
+ load(){if(this.d)return this.d;try{this.d=JSON.parse(localStorage.getItem(this.k)||'null')}catch(e){this.d=null}
+  if(!this.d||typeof this.d!='object')this.d={x:{},o:{},g:0};if(!this.d.x)this.d.x={};if(!this.d.o)this.d.o={};if(!this.d.g)this.d.g=0;return this.d},
+ save(){try{const x=this.d.x,ks=Object.keys(x);if(ks.length>6000)ks.slice(0,1500).forEach(q=>delete x[q]);localStorage.setItem(this.k,JSON.stringify(this.d))}catch(e){}},
+ exp(k,u){const e=this.load().x[k];return e&&e[u]||null},
+ rec(list,r){const x=this.load().x,i=r=='w'?0:r=='d'?1:2;for(const o of list){const e=x[o.k]=x[o.k]||{},a=e[o.u]=e[o.u]||[0,0,0];a[i]++}this.d.g++;this.save()}};
+const bmOid=t=>{try{const p=cfg[t=='w'?'b':'w'];return p?p.t+(p.l!=null?p.l:'')+(p.m||''):'?'}catch(e){return'?'}};
+function bmOpp(id){const o=BML.load().o;return o[id]=o[id]||{n:0,loss:2.2,bl:0}}
+function bmExpAdj(k,u){const e=BML.exp(k,u);if(!e)return 0;const n=e[0]+e[1]+e[2];return Math.max(-2.5,Math.min(2.5,6*(e[0]-e[2])/(n+2)))}
+async function bmGap(f,u){try{const X=new Chess(f);if(!X.move(mv(u))||X.game_over())return 0;await ask(X.fen(),20,110,2);const L=Object.values(lines).filter(x=>x.mv).sort((a,b)=>b.sc-a.sc);return L.length<2?0:Math.min(40,wp(L[0].sc)-wp(L[1].sc))}catch(e){return 0}}
 function askSM(fen,moves,ms,pv){return new Promise(r=>{lines={};D={};pvN=pv;res=r;W.postMessage('setoption name UCI_LimitStrength value false');W.postMessage('setoption name Skill Level value 20');W.postMessage('setoption name MultiPV value '+pv);W.postMessage('position fen '+fen);W.postMessage('go movetime '+ms+' searchmoves '+moves.join(' '))})}
-async function brillMan(){const f=C.fen(),t=C.turn(),legal=C.moves({verbose:true}).map(x=>x.from+x.to+(x.promotion||'')),K=BRS.k;
+async function bmCore(){
+ const f=C.fen(),t=C.turn(),hv=C.history({verbose:true}),hist=hv.map(m=>m.from+m.to+(m.promotion||'')),legal=C.moves({verbose:true}).map(x=>x.from+x.to+(x.promotion||'')),K0=BRS.k,k0=key(f),live=!F&&!!cfg;
  if(legal.length==1)return legal[0];
  if(!BRS.hash){W.postMessage('setoption name Hash value 64');BRS.hash=true}
- // tahap A: langkah terbaik (1 garis, kedalaman penuh) = patokan anti-blunder
- const bestA=await ask(f,20,Math.round(340*K),1),LA=Object.values(lines).sort((a,b)=>b.sc-a.sc);if(!bestA)return legal[0];
- const refSc=LA.length?LA[0].sc:0;if(Math.abs(refSc)>=9000)return bestA;
+ // model lawan (disimpan per jenis lawan, dipakai lagi di game berikutnya)
+ const oid=live?bmOid(t):'?';if(BRS.oid!==oid||!BRS.opp){BRS.oid=oid;BRS.opp=bmOpp(oid);BRS.prev=null}const O=BRS.opp;
+ // pendapat kedua dari Patricia berjalan paralel di worker sendiri
+ const patP=Promise.race([patMove(f,21,Math.round(320*K0)),sleep(1500).then(()=>null)]).catch(()=>null);
+ // tahap A: langkah terbaik Stockfish = patokan anti-blunder
+ const bestA=await ask(f,20,Math.round(340*K0),1),LA=Object.values(lines).sort((a,b)=>b.sc-a.sc);if(!bestA)return legal[0];
+ const refSc=LA.length?LA[0].sc:0,ref=wp(refSc);
+ // perbarui model lawan: seberapa jauh langkah lawan turun dari yang kuperkirakan
+ if(live&&BRS.prev&&BRS.prev.ply+2==hist.length){const l=Math.max(0,Math.min(40,BRS.prev.wp-ref));O.n++;O.loss=O.n<2?O.loss*.5+l*.5:O.loss*.9+l*.1;if(l>=12)O.bl++}
+ BRS.prev=null;
+ if(Math.abs(refSc)>=9000)return bestA;
+ const mode=O.loss<1.2?0:O.loss<3?1:2,tol=[.9,1.7,3][mode];
+ // waktu dinamis: posisi seimbang dipikir lebih lama, posisi sudah menang besar lebih cepat
+ const K=K0*(Math.abs(refSc)>700?.7:Math.abs(refSc)<200&&hist.length>=10?1.25:1);
  // tahap B: banyak kandidat teratas
  await ask(f,20,Math.round(330*K),6);let LB=Object.values(lines).filter(x=>x.mv&&legal.includes(x.mv));
- // tahap C: semua langkah korban materi yang belum masuk kandidat (dinilai khusus lewat searchmoves)
+ // tahap C: langkah korban materi yang belum masuk kandidat
  const have=new Set(LB.map(x=>x.mv)),sacs=[];
  for(const u of legal){if(have.has(u))continue;const X=new Chess(f),o=X.move(mv(u));if(!o)continue;let sc=false;try{sc=sacNet(o,X)<=-2||hangs(X,t)}catch(e){}if(sc)sacs.push(u)}
  if(sacs.length){const cap=sacs.slice(0,8);await askSM(f,cap,Math.round(330*K),Math.min(4,cap.length));LB=LB.concat(Object.values(lines).filter(x=>x.mv&&cap.includes(x.mv)))}
- LB.sort((a,b)=>b.sc-a.sc);
- const pm=C.history({verbose:true}).slice(-1)[0],hist=C.history({verbose:true}).map(m=>m.from+m.to+(m.promotion||''));let pick=null;
+ // tahap D: langkah pilihan Patricia dinilai ulang oleh Stockfish agar sebanding
+ const pu=await patP;
+ if(pu&&legal.includes(pu)&&!LB.some(x=>x.mv==pu)){await askSM(f,[pu],Math.round(260*K),1);LB=LB.concat(Object.values(lines).filter(x=>x.mv==pu))}
+ const seen=new Set();LB=LB.filter(x=>x.mv&&!seen.has(x.mv)&&seen.add(x.mv)).sort((a,b)=>b.sc-a.sc);
+ const pm=hv.slice(-1)[0];let pick=null;
+ // langkah brilian (korban materi, evaluasi tetap terjaga), tidak diulang bila pengalaman menunjukkan kalah
  for(const x of LB){
-  if(wp(refSc)-wp(x.sc)>=1.7||wp(x.sc)<55||Math.abs(x.sc)>=9000)continue;       // wajib sebaik langkah terbaik
+  if(ref-wp(x.sc)>Math.min(tol,1.7)||wp(x.sc)<55||Math.abs(x.sc)>=9000)continue;
+  const e=BML.exp(k0,x.mv);if(e&&e[2]>e[0])continue;
   const X=new Chess(f),o=X.move(mv(x.mv));if(!o)continue;
-  if(o.captured&&pm&&pm.to==o.to)continue;                                         // bukan rekapture
+  if(o.captured&&pm&&pm.to==o.to)continue;
   if(inBook(hist.concat(x.mv)))continue;
   let sac=false;try{sac=isSacrifice(f,o,{l1:{pv:(x.pv||[]).slice(1)}},X)}catch(e){}
-  if(sac){pick={u:x.mv,o};break}}
- if(pick){BRS.n++;try{say(`!! Brilian ke-${BRS.n}: ${pick.o.san}. Materi dikorbankan, evaluasi tetap terjaga.`)}catch(e){}return pick.u}
- try{if(!BRS.n)say('Aku memburu langkah brilian di setiap posisi.')}catch(e){}
- return bestA}
+  if(sac){pick={u:x.mv,o,sc:x.sc};break}}
+ if(pick){BRS.n++;BRS.prev={ply:hist.length,wp:wp(pick.sc)};try{say(`!! Brilian ke-${BRS.n}: ${pick.o.san}. Materi dikorbankan, evaluasi tetap terjaga.`)}catch(e){}return pick.u}
+ // pemilihan adaptif: kandidat yang nilainya hampir sama, dipilih berdasar pengalaman, konsensus dua engine, dan kesulitan balasan lawan
+ let el=LB.filter(x=>ref-wp(x.sc)<=tol&&Math.abs(x.sc)<9000).slice(0,4);
+ if(!el.length)return bestA;
+ let best=null,bs=-1e9;
+ for(const x of el){let s=wp(x.sc)+bmExpAdj(k0,x.mv)+(x.mv==pu?.4:0);
+  if(mode>0&&ref<92&&el.length>1)s+=(mode==1?.1:.2)*await bmGap(f,x.mv);
+  if(s>bs){bs=s;best=x}}
+ BRS.prev={ply:hist.length,wp:wp(best.sc)};
+ if(live&&best.mv!=bestA&&!BRS.said){BRS.said=true;try{say(mode==2?'Lawan sering salah, aku pilih garis yang sulit dibalas.':mode==1?'Aku menyesuaikan gaya dengan caramu bermain.':'')}catch(e){}}
+ try{if(!BRS.n&&!BRS.said)say('Aku memburu langkah brilian di setiap posisi.')}catch(e){}
+ return best.mv}
+async function brillMan(){const k=key(C.fen());let u=null;try{u=await bmCore()}catch(e){u=null}
+ try{if(u&&!F&&cfg&&BRS.mine){BRS.mine.push({k,u});if(BRS.mine.length>150)BRS.mine.shift()}}catch(e){}return u}
+function bmFin(mate,w){if(F||training||!cfg||!BRS.mine||!BRS.mine.length)return;
+ const cs=['w','b'].filter(c=>cfg[c].t=='m');if(cs.length!=1){BRS.mine=[];return}
+ const c=cs[0],r=mate?(w==c?'w':'l'):'d';BML.rec(BRS.mine,r);const d=BML.load(),O=BRS.opp;
+ BRS.note=`<br><b>Analisis Brilliant Man:</b> ${r=='w'?'menang':r=='l'?'kalah':'seri'} • ${BRS.mine.length} langkah masuk memori (total ${d.g} game, ${Object.keys(d.x).length} posisi)`+(O?` • model lawan: rata-rata turun ${O.loss.toFixed(1)}/langkah → ${O.loss<1.2?'main aman':O.loss<3?'pasang jebakan halus':'main kompleks'}.`:'.');
+ BRS.mine=[];BRS.said=false}
 async function dark(m,l){
  const f=C.fen(),k=key(f),legal=C.moves({verbose:true}).map(x=>x.from+x.to+(x.promotion||''));
  const bk=JSON.parse(A('bookGet',k)||'[]').filter(x=>legal.includes(x.move));
@@ -500,14 +545,14 @@ function play(u){const k=key(C.fen()),t=C.turn(),dbl=typeof u=='object',o=dbl?C.
 async function loop(){const id=++run;while(id==run){await settle(id);if(id!=run)return;if(over())break;const t=C.turn(),p=cfg[t];draw();if(p.t=='h')return;await frame();if(id!=run)return;
  let u=p.t=='m'?await brillMan():p.t=='d'?await dark(p.m,p.l):p.t=='a'?await alien(p.l):p.t=='p'?await patMove(C.fen(),p.l,p.ms):p.t=='y'?await ayano():p.t=='z'?await anies():await ask(C.fen(),p.l,training?120:300,1);if(id!=run)return;if(!u){const am=C.moves({verbose:true});if(!am.length)break;u=am[0].from+am[0].to+(am[0].promotion||'')}play(u);hintMv=null;await sleep(training?20:250)}
  if(id==run){draw();fin()}}
-async function fin(){const mate=C.in_checkmate(),w=mate?(C.turn()=='w'?'b':'w'):null;let n=0;
+async function fin(){const mate=C.in_checkmate(),w=mate?(C.turn()=='w'?'b':'w'):null;let n=0;try{bmFin(mate,w)}catch(e){}
  if(w&&cfg[w].t=='d')for(const e of log)if(e.t==w){A('bookAdd',e.k,e.u,1);n++}
  if(training)return;
  const hu=['w','b'].find(c=>cfg[c].t=='h');if(mate&&hu)setTimeout(()=>(cfg.w.t=='h'&&cfg.b.t=='h')||w==hu?SND.win():SND.lose(),700);
  const lc=w=='w'?'b':'w';$('ot').textContent=mate?'🏆 '+nm(w)+(cfg[w].t=='h'&&cfg[lc].t!='h'?' ('+(w=='w'?'Putih':'Hitam')+')':'')+' menang!':'Seri';let tx=(mate?'Skakmat! Raja '+(lc=='w'?'Putih':'Hitam')+' jatuh dan kalah. ':'')+(n?`Dark menyimpan ${n} langkah ke memori.`:'');
  const ac=['w','b'].find(c=>cfg[c].t=='a');if(ac){const mv=Math.ceil(C.history().length/2);if(AS.gam)WAM.rec(WAM.followed(C.history({verbose:true}).map(m=>m.from+m.to+(m.promotion||'')),ac),mate?(w==ac?'w':'l'):'d');tx+=`<br><b>Analisis Witty Alien:</b> ${AS.gam?'gambit '+AS.names.join(', '):'tanpa gambit'} • ${AS.set} jebakan dipasang. `+(mate&&w==ac?`Jebakan berhasil — skakmat di langkah ${mv}!`:mate?'Jebakanku gagal kali ini… memori Witty Alien diperbarui.':'Lawan lolos dari semua jebakan.')}
- $('os').innerHTML=tx;$('oan').style.display=C.history().length>=2&&!CUF?'':'none';if(mate){const ks=c=>{const b=C.board();for(let r=0;r<8;r++)for(let q=0;q<8;q++){const x=b[r][q];if(x&&x.type=='k'&&x.color==c)return 'abcdefgh'[q]+(8-r)}return ''};KO={sq:ks(lc),ws:ks(w),done:false};setTimeout(()=>{if(KO)KO.done=true},1500);koShow()}else $('over').classList.add('on');draw()}
-async function newG(){if(F){fnew();return}if(!cfg)return;await halt();training=false;if(CUF)C.load(CUF);else C.reset();log=[];sel=null;hintMv=null;an=[];animPly=0;bgReset(C.fen());AS={set:0,gam:0,names:[]};ZS.used=0;const ha=Object.values(cfg).some(p=>p.t=='a'),hm=!ha&&Object.values(cfg).some(p=>p.t=='m');BRS.n=0;$('al').style.display=(ha||hm)?'flex':'none';$('alImg').src=hm?'brilliant.jpg':'alien.png';say(ha?'Aku punya kejutan untukmu…':hm?'Aku memburu langkah brilian di setiap posisi.':'');$('over').classList.remove('on');draw();loop()}
+ tx+=BRS.note||'';BRS.note='';$('os').innerHTML=tx;$('oan').style.display=C.history().length>=2&&!CUF?'':'none';if(mate){const ks=c=>{const b=C.board();for(let r=0;r<8;r++)for(let q=0;q<8;q++){const x=b[r][q];if(x&&x.type=='k'&&x.color==c)return 'abcdefgh'[q]+(8-r)}return ''};KO={sq:ks(lc),ws:ks(w),done:false};setTimeout(()=>{if(KO)KO.done=true},1500);koShow()}else $('over').classList.add('on');draw()}
+async function newG(){if(F){fnew();return}if(!cfg)return;await halt();training=false;if(CUF)C.load(CUF);else C.reset();log=[];sel=null;hintMv=null;an=[];animPly=0;bgReset(C.fen());AS={set:0,gam:0,names:[]};ZS.used=0;const ha=Object.values(cfg).some(p=>p.t=='a'),hm=!ha&&Object.values(cfg).some(p=>p.t=='m');BRS.n=0;BRS.mine=[];BRS.prev=null;BRS.said=false;$('al').style.display=(ha||hm)?'flex':'none';$('alImg').src=hm?'brilliant.jpg':'alien.png';say(ha?'Aku punya kejutan untukmu…':hm?'Aku memburu langkah brilian di setiap posisi.':'');$('over').classList.remove('on');draw();loop()}
 async function toMenu(){stopAuto();await halt();patKill();F=null;$('game').classList.remove('fun');training=false;bgStop();$('over').classList.remove('on');mem();show('menu')}
 async function undo(){if(training||!cfg||!Object.values(cfg).some(p=>p.t=='h'))return;await halt();if(C.history().length){C.undo();if(C.history().length&&cfg[C.turn()].t!='h')C.undo()}bgTrunc(C.history().length);sel=null;hintMv=null;$('over').classList.remove('on');draw();loop()}
 async function hint(){if(!cfg||over()||cfg[C.turn()].t!='h'||res)return;UI.hint();const u=await ask(C.fen(),20,600,1);hintMv=mv(u);draw()}
@@ -530,7 +575,7 @@ async function go(){if(!W){alert('Mesin belum siap');return}$('oan').style.displ
 // ===== PILIH ENGINE (semua engine dalam satu daftar) =====
 var XE={a:'s',b:'s',m:'xe',pk:[]};
 const XL=[
- {id:'m',n:'Brilliant Man',d:'Elo 4150 • pemburu langkah brilian (!!), tanpa blunder, jalan dalam 1 detik',img:'brilliant.jpg',c:'br'},
+ {id:'m',n:'Brilliant Man',d:'Elo 4150 • belajar dari tiap game, beradaptasi ke lawan, Stockfish + Patricia, pemburu langkah brilian (!!)',img:'brilliant.jpg',c:'br'},
  {id:'s',n:'Stockfish 19',d:'Engine terkuat, level 0–20',img:'pieces/wN.svg',c:'st',pn:1},
  {id:'d',n:'Dark Bobby Fischer',d:'Defensif atau menyerang, punya memori langkah',img:'dark.png',c:'dk'},
  {id:'a',n:'Witty Alien',d:'Gambit & jebakan, skakmat tercepat',img:'alien.png',c:'al'},
