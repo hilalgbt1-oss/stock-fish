@@ -43,6 +43,11 @@ button svg{width:18px;height:18px;flex:none}
 .s.t::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:#00000030;z-index:3}
 .s.tc::after{content:"";position:absolute;inset:3%;border-radius:50%;border:5px solid #00000030;z-index:3}
 .pz{width:96%;height:96%;pointer-events:none;position:relative;z-index:1;filter:drop-shadow(0 2px 1.5px #0006)}
+.pz.kofall{transform-origin:50% 92%;animation:kofall 1.4s cubic-bezier(.45,0,.85,.55) forwards;z-index:7}
+.pz.kodown{transform-origin:50% 92%;transform:rotate(88deg) translate(4%,10%);filter:grayscale(.85) brightness(.65) drop-shadow(0 0 6px #ff2d2d);z-index:7}
+@keyframes kofall{0%{transform:none}18%{transform:rotate(-9deg) translateY(-7%)}35%{transform:rotate(-4deg)}100%{transform:rotate(88deg) translate(4%,10%);filter:grayscale(.85) brightness(.65) drop-shadow(0 0 6px #ff2d2d)}}
+.pz.kowin{animation:kowin .9s .5s ease-in-out infinite alternate;filter:drop-shadow(0 0 9px #ffd54a);z-index:7}
+@keyframes kowin{to{transform:translateY(-9%) scale(1.08)}}
 .pz.pop{animation:pz .24s cubic-bezier(.2,1.7,.4,1)}@keyframes pz{from{transform:scale(1.3)}to{transform:scale(1)}}
 .cp{width:17px;height:17px;margin-right:-5px;vertical-align:middle}
 .cd{position:absolute;font-size:9px;font-weight:800;z-index:0}.cf{right:3px;bottom:1px}.cr{left:3px;top:1px}
@@ -350,9 +355,9 @@ async function fin(){const mate=C.in_checkmate(),w=mate?(C.turn()=='w'?'b':'w'):
  if(w&&cfg[w].t=='d')for(const e of log)if(e.t==w){A('bookAdd',e.k,e.u,1);n++}
  if(training)return;
  const hu=['w','b'].find(c=>cfg[c].t=='h');if(mate&&hu)setTimeout(()=>(cfg.w.t=='h'&&cfg.b.t=='h')||w==hu?SND.win():SND.lose(),700);
- $('ot').textContent=mate?'Skakmat!':'Seri';let tx=(mate?(w=='w'?'Putih':'Hitam')+' menang. ':'')+(n?`Dark menyimpan ${n} langkah ke memori.`:'');
+ const lc=w=='w'?'b':'w';$('ot').textContent=mate?'🏆 '+nm(w)+(cfg[w].t=='h'&&cfg[lc].t!='h'?' ('+(w=='w'?'Putih':'Hitam')+')':'')+' menang!':'Seri';let tx=(mate?'Skakmat! Raja '+(lc=='w'?'Putih':'Hitam')+' jatuh dan kalah. ':'')+(n?`Dark menyimpan ${n} langkah ke memori.`:'');
  const ac=['w','b'].find(c=>cfg[c].t=='a');if(ac){const mv=Math.ceil(C.history().length/2);if(AS.gam)WAM.rec(WAM.followed(C.history({verbose:true}).map(m=>m.from+m.to+(m.promotion||'')),ac),mate?(w==ac?'w':'l'):'d');tx+=`<br><b>Analisis Witty Alien:</b> ${AS.gam?'gambit '+AS.names.join(', '):'tanpa gambit'} • ${AS.set} jebakan dipasang. `+(mate&&w==ac?`Jebakan berhasil — skakmat di langkah ${mv}!`:mate?'Jebakanku gagal kali ini… memori Witty Alien diperbarui.':'Lawan lolos dari semua jebakan.')}
- $('os').innerHTML=tx;$('oan').style.display=C.history().length>=2?'':'none';$('over').classList.add('on');draw()}
+ $('os').innerHTML=tx;$('oan').style.display=C.history().length>=2?'':'none';if(mate){const ks=c=>{const b=C.board();for(let r=0;r<8;r++)for(let q=0;q<8;q++){const x=b[r][q];if(x&&x.type=='k'&&x.color==c)return 'abcdefgh'[q]+(8-r)}return ''};KO={sq:ks(lc),ws:ks(w),done:false};setTimeout(()=>{if(KO)KO.done=true},1500);koShow()}else $('over').classList.add('on');draw()}
 async function newG(){if(F){fnew();return}if(!cfg)return;await halt();training=false;C.reset();log=[];sel=null;hintMv=null;an=[];animPly=0;bgReset(C.fen());AS={set:0,gam:0,names:[]};const ha=Object.values(cfg).some(p=>p.t=='a');$('al').style.display=ha?'flex':'none';say(ha?'Aku punya kejutan untukmu…':'');$('over').classList.remove('on');draw();loop()}
 async function toMenu(){stopAuto();await halt();patKill();F=null;$('game').classList.remove('fun');training=false;bgStop();$('over').classList.remove('on');mem();show('menu')}
 async function undo(){if(training||!cfg||!Object.values(cfg).some(p=>p.t=='h'))return;await halt();if(C.history().length){C.undo();if(C.history().length&&cfg[C.turn()].t!='h')C.undo()}bgTrunc(C.history().length);sel=null;hintMv=null;$('over').classList.remove('on');draw();loop()}
@@ -723,7 +728,7 @@ async function fresolve(id){const bc=botC();for(let k=0;k<4;k++){if(id!=F.run||F
    if(F.flags.ninja[c]<=0||F.flags.back[c]<=0){F.flags.ninja[c]=6;F.flags.back[c]=6;fsfx('zap');fdraw();await sleep(900);continue}}
   fend(chk?'mate':'draw',c);return}
  if(!F.over&&!legal(F.b,F.turn).length)fend(isCheck(F.b,F.turn)?'mate':'draw',F.turn)}
-function fend(kind,c){F.over=true;fdraw();$('ot').textContent=kind=='mate'?'Skakmat beneran!':'Seri (kayaknya)';$('os').textContent=kind=='mate'?`${F.eng?fname(opp(c)):CN[opp(c)]} menang. Kali ini wasitnya lagi tidur.`:(F.ply>=300?'Sudah 300 langkah, wasit menyerah. Seri.':'Tidak ada langkah. Wasit angkat bahu.');SND[kind=='mate'?'win':'draw']();$('over').classList.add('on')}
+function fend(kind,c){F.over=true;fdraw();$('ot').textContent=kind=='mate'?'🏆 '+fname(opp(c))+' menang!':'Seri (kayaknya)';$('os').textContent=kind=='mate'?`Skakmat beneran! Raja ${CN[c]} jatuh dan kalah. Kali ini wasitnya lagi tidur.`:(F.ply>=300?'Sudah 300 langkah, wasit menyerah. Seri.':'Tidak ada langkah. Wasit angkat bahu.');SND[kind=='mate'?'win':'draw']();if(kind=='mate'){const k1=kingSq(F.b,c),k2=kingSq(F.b,opp(c));KO={sq:k1>=0?sqn(k1):'',ws:k2>=0?sqn(k2):'',done:false};setTimeout(()=>{if(KO)KO.done=true},1500);fdraw();koShow()}else $('over').classList.add('on')}
 // ---- tampilan
 let _bt;function fbanner(t,snd){const e=$('ev');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(_bt);_bt=setTimeout(()=>e.classList.remove('on'),3400);if(snd&&SND[snd])SND[snd]();}
 function pzHtml(p,pop,sty){const base=p.t=='x'?['q','r','b','n','k','p'].find(t=>p.m.includes(t)):p.t;return`<img${sty||''} class="pz${pop?' pop':''}${sty?' sl':''}${p.t=='x'?' fu':''}${p.t=='k'&&!p.main?' sp':''}" src="pieces/${p.c}${base.toUpperCase()}.svg" alt="">`}
@@ -1063,4 +1068,12 @@ function openWAM(){const seen={},rows=[];GB.forEach(g=>{const k=g.s+g.n;if(seen[
 function wamReset(el){if(el.dataset.c){WAM.d={};WAM.save();openWAM();return}el.dataset.c=1;el.textContent='Yakin? Tap lagi untuk menghapus statistik';setTimeout(()=>{el.dataset.c='';el.textContent='Reset memori'},3000)}
 
 init();sndIcon();
+
+// ---- animasi raja jatuh saat skakmat
+var KO=null,KT=0;
+function koApply(){if(!KO)return;const g=q=>q?document.querySelector(`#bd .s[onclick="tap('${q}')"]`):null,e=g(KO.sq);if(e){e.classList.add('ck');const i=e.querySelector('.pz');if(i)i.classList.add(KO.done?'kodown':'kofall')}const w=g(KO.ws);if(w){const i=w.querySelector('.pz');if(i)i.classList.add('kowin')}}
+function koShow(){clearTimeout(KT);KT=setTimeout(()=>$('over').classList.add('on'),2000)}
+function koReset(){KO=null;clearTimeout(KT)}
+['draw','fdraw'].forEach(n=>{const f=window[n];if(f)window[n]=function(){const r=f.apply(this,arguments);koApply();return r}});
+['newG','fnew','go','toMenu','undo','fgo'].forEach(n=>{const f=window[n];if(f)window[n]=function(){koReset();return f.apply(this,arguments)}});
 </script></body></html>
