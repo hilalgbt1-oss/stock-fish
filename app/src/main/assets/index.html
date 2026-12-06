@@ -215,7 +215,49 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #game #st{font-size:15px;padding:8px 20px;background:linear-gradient(135deg,#2b2150,#1c1c2e);border:1px solid #8b5cf655;box-shadow:0 4px 14px #0006}
 #game #mv{border-radius:14px;background:#12121d;border:1px solid #ffffff10}
 #game .row button{padding:13px 10px;font-size:15px}
+
+/* ===== LOADING SCREEN ===== */
+#ld{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#06060c;overflow:hidden;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);transition:opacity .65s ease,transform .65s ease,visibility .65s}
+#ld.out{opacity:0;transform:scale(1.05);visibility:hidden;pointer-events:none}
+.ld-bg{position:absolute;inset:-25%;background:radial-gradient(520px 420px at 22% 18%,#6d44d866,transparent 70%),radial-gradient(520px 420px at 82% 82%,#0e749077,transparent 70%),radial-gradient(420px 360px at 50% 55%,#7c3aed33,transparent 70%);animation:ldbg 9s ease-in-out infinite alternate}
+@keyframes ldbg{to{transform:translate(3%,-3%) scale(1.08)}}
+.ld-ck{position:absolute;inset:0;background:conic-gradient(#ffffff0d 25%,#0000 0 50%,#ffffff0d 0 75%,#0000 0) 0 0/84px 84px;-webkit-mask-image:radial-gradient(circle at 50% 46%,#000 0,transparent 68%);mask-image:radial-gradient(circle at 50% 46%,#000 0,transparent 68%);animation:ldck 24s linear infinite}
+@keyframes ldck{to{background-position:168px 84px}}
+.ld-pcs img{position:absolute;width:46px;height:46px;opacity:.13;filter:drop-shadow(0 0 8px #8b5cf6);animation:ldf 6.5s ease-in-out infinite}
+.ld-pcs img:nth-child(1){left:8%;top:12%}.ld-pcs img:nth-child(2){right:10%;top:16%;animation-delay:-1.2s}.ld-pcs img:nth-child(3){left:14%;bottom:20%;animation-delay:-2.4s}.ld-pcs img:nth-child(4){right:12%;bottom:16%;animation-delay:-3.6s}.ld-pcs img:nth-child(5){left:42%;top:6%;animation-delay:-4.8s;width:36px;height:36px}.ld-pcs img:nth-child(6){left:46%;bottom:7%;animation-delay:-.6s;width:36px;height:36px}
+@keyframes ldf{50%{transform:translateY(-16px) rotate(8deg)}}
+.ld-c{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;width:100%}
+.ld-lg{position:relative;width:128px;height:128px}
+.ld-lg img{position:relative;width:100%;height:100%;border-radius:34px;box-shadow:0 0 0 2px #ffffff18,0 18px 50px #8b5cf6aa;animation:ldpop .9s cubic-bezier(.2,1.5,.4,1) both,fl 3.2s ease-in-out .9s infinite}
+@keyframes ldpop{from{transform:scale(.3) rotate(-14deg);opacity:0}}
+.ld-lg i{position:absolute;inset:-12px;border-radius:44px;border:2px solid #8b5cf6;opacity:0;animation:ldring 2s ease-out infinite}.ld-lg i+i{animation-delay:1s;border-color:#22d3ee}
+@keyframes ldring{0%{transform:scale(.88);opacity:.85}100%{transform:scale(1.28);opacity:0}}
+.ld-wm{font-size:44px;font-weight:800;letter-spacing:-1.5px;margin-top:18px;background:linear-gradient(90deg,#fff,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent;animation:ldup .7s .25s both}
+.ld-wm span{background:linear-gradient(90deg,#22d3ee,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes ldup{from{opacity:0;transform:translateY(14px)}}
+.ld-bw{position:relative;width:min(80vw,330px);margin-top:34px;animation:ldup .7s .45s both}
+.ld-bar{height:11px;border-radius:99px;background:#ffffff14;overflow:hidden;box-shadow:inset 0 1px 3px #0008}
+.ld-bar b{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#8b5cf6,#22d3ee);background-size:200% 100%;animation:ldsh 1.3s linear infinite;transition:width .45s cubic-bezier(.3,.9,.3,1);box-shadow:0 0 16px #8b5cf6aa}
+@keyframes ldsh{to{background-position:-200% 0}}
+.ld-kn{position:absolute;top:-30px;left:0;width:30px;height:30px;transform:translateX(-50%);transition:left .45s cubic-bezier(.3,.9,.3,1);filter:drop-shadow(0 3px 4px #000a)}
+.ld-kn img{width:100%;height:100%;animation:ldhop .6s ease-in-out infinite}
+@keyframes ldhop{50%{transform:translateY(-8px) rotate(-8deg)}}
+.ld-row{display:flex;justify-content:space-between;margin-top:11px;font-size:13.5px;color:#b8b8cc}.ld-row b{color:#fff;font-weight:700}
+.ld-tip{margin-top:26px;min-height:40px;max-width:300px;text-align:center;font-size:13px;line-height:1.4;color:#8f8fae;transition:opacity .35s}
+.ld-ver{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#6b6b8a}
 </style></head><body>
+<div id="ld"><div class="ld-bg"></div><div class="ld-ck"></div>
+ <div class="ld-pcs"><img src="pieces/wN.svg" alt=""><img src="pieces/bQ.svg" alt=""><img src="pieces/wR.svg" alt=""><img src="pieces/bB.svg" alt=""><img src="pieces/wK.svg" alt=""><img src="pieces/bP.svg" alt=""></div>
+ <div class="ld-c">
+  <div class="ld-lg"><i></i><i></i><img src="logo.png" alt=""></div>
+  <div class="ld-wm">chess<span>.ai</span></div>
+  <div class="ld-bw"><div class="ld-kn" id="ldk"><img src="pieces/wN.svg" alt=""></div><div class="ld-bar"><b id="ldb"></b></div>
+   <div class="ld-row"><span id="ldt">Memuat tampilan…</span><b id="ldp">0%</b></div></div>
+  <div class="ld-tip" id="ldtip"></div>
+ </div>
+ <div class="ld-ver">Stockfish 19 • Patricia 5.1 • Dark Bobby Fischer</div>
+</div>
+
 
 <section id="menu" class="scr on">
  <div class="hero">
@@ -1185,6 +1227,27 @@ function openWAM(){const seen={},rows=[];GB.forEach(g=>{const k=g.s+g.n;if(seen[
 function wamReset(el){if(el.dataset.c){WAM.d={};WAM.save();openWAM();return}el.dataset.c=1;el.textContent='Yakin? Tap lagi untuk menghapus statistik';setTimeout(()=>{el.dataset.c='';el.textContent='Reset memori'},3000)}
 
 init();sndIcon();
+// ===== LOADING SCREEN =====
+async function bootLoad(){const L=$('ld');if(!L)return;const t0=Date.now();let pct=0;
+ const TIPS=['Dark Bobby Fischer bisa belajar dari langkah yang kamu berikan.','Patricia 5.1 adalah engine agresif dengan jaringan saraf NNUE.','Witty Alien suka memasang gambit dan jebakan sejak langkah pertama.','Di Lawan Engine kamu bisa memilih engine mana pun dari satu daftar.','ChatGPT.9999elo cuma nama. Kekuatan aslinya sekitar Elo 800, tapi dia main serius.','Ketuk dua engine di Engine vs Engine, lalu tonton mereka bertanding.'];
+ let ti=Math.floor(Math.random()*TIPS.length);const tp=$('ldtip');tp.textContent=TIPS[ti];
+ const tk=setInterval(()=>{tp.style.opacity=0;setTimeout(()=>{ti=(ti+1)%TIPS.length;tp.textContent=TIPS[ti];tp.style.opacity=1},350)},2600);
+ const set=(p,t)=>{pct=Math.max(pct,Math.min(100,p));$('ldb').style.width=pct+'%';$('ldk').style.left=pct+'%';$('ldp').textContent=Math.round(pct)+'%';if(t)$('ldt').textContent=t};
+ const done=async()=>{clearInterval(tk);set(100,'Siap main!');await sleep(Math.max(500,2100-(Date.now()-t0)));L.classList.add('out');setTimeout(()=>L.remove(),800)};
+ const hard=setTimeout(()=>{L.classList.add('out');setTimeout(()=>L.remove(),800)},15000);
+ try{
+  set(4,'Memuat tampilan…');
+  const im=['logo.png','alien.png','anies.jpg','ayanokoji.jpg','dark.png','gpt.png','patricia.jpg','sf.svg','dark.svg','me.svg'];for(const c of 'wb')for(const k of 'KQRBNP')im.push('pieces/'+c+k+'.svg');
+  let n=0;await Promise.all(im.map(u=>new Promise(r=>{const g=new Image();g.onload=g.onerror=()=>{n++;set(4+n/im.length*44);r()};g.src=u})));
+  set(50,'Menyalakan Stockfish 19…');
+  for(let i=0;i<40&&!W;i++)await sleep(100);
+  await Promise.race([new Promise(r=>{if(!W)return r();const h=e=>{if(String(e.data).includes('uciok')){W.removeEventListener('message',h);r()}};W.addEventListener('message',h);W.postMessage('uci')}),sleep(6000)]);
+  set(76,'Memuat buku pembukaan…');
+  try{await Promise.race([fetch('ayanokoji_book.json').then(r=>r.text()),sleep(3000)])}catch(e){}
+  set(92,'Menyiapkan memori Dark Bobby Fischer…');mem();await sleep(250);
+ }catch(e){}
+ clearTimeout(hard);await done()}
+bootLoad();
 
 // ---- animasi raja jatuh saat skakmat
 var KO=null,KT=0;
