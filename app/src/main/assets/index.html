@@ -1028,8 +1028,23 @@ async function frescueOnce(c,id){const all=checkers(F.b,c);if(!all.length)return
  const ci=pick(cs),ch=F.b[ci];
  if(kind=='jump')await fJumpKing(c,k,ci,ch,id);else await fFlyBishop(c,ci,ch,id);return true}
 async function frescue(c,id){let n=0;while(!fgone(id)&&isCheck(F.b,c)&&n<4){const ok=await frescueOnce(c,id);if(!ok)break;if(ok==='turn')return;n++;await sleep(450)}}
+// raja ChatGPT yang pasukannya habis (tanpa bidak, atau hanya 1-2 pion) teleport ke samping Raja pemain lalu memakannya
+const fLone=()=>{if(!F||F.mode!='bot'||F.over)return false;const c=F.bot;if(!F.b.some(p=>isMainK(p)&&p.c==c))return false;const ps=F.b.filter(p=>p&&p.c==c&&!isMainK(p));return ps.length<=2&&ps.every(p=>p.t=='p')};
+async function fTele(id){if(!fLone())return false;const c=F.bot,pc=opp(c),k=kingSq(F.b,c),pk=kingSq(F.b,pc);if(k<0||pk<0)return false;
+ const near=Math.abs((pk>>3)-(k>>3))<=1&&Math.abs(pk%8-k%8)<=1;let to=k;
+ if(!near){const adj=[];for(const[dr,dc]of KGd){const rr=(pk>>3)+dr,cc=pk%8+dc;if(rr<0||rr>7||cc<0||cc>7)continue;const j=rr*8+cc;if(j!=k)adj.push({j,q:F.b[j]})}
+  let sp=adj.filter(a=>!a.q);if(!sp.length)sp=adj.filter(a=>a.q&&a.q.c==pc);if(!sp.length)sp=adj;if(!sp.length)return false;
+  to=pick(sp).j;fbanner('Pasukan ChatGPT.9999elo habis… Rajanya teleport ke samping Rajamu!','');fsfx('magic');$('alt').textContent='Pasukanku habis, tapi Rajaku masih punya satu trik: teleportasi.';
+  const king=F.b[k],ra=fSq(k),rb=fSq(to);F.b[k]=null;fdraw();
+  if(ra&&rb&&ra.width){const g=fGhost(c,'k',ra),dx=rb.left-ra.left,dy=rb.top-ra.top;
+   try{await g.animate([{transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1},{transform:'translate(0,0) scale(.1) rotate(540deg)',opacity:0,offset:.4},{transform:`translate(${dx}px,${dy}px) scale(.1) rotate(540deg)`,opacity:0,offset:.6},{transform:`translate(${dx}px,${dy}px) scale(1) rotate(720deg)`,opacity:1}],{duration:1300,easing:'ease-in-out',fill:'forwards'}).finished}catch(e){await sleep(1300)}
+   g.remove();if(fgone(id))return true}
+  const old=F.b[to];if(old)F.caps[c].push(old);fcr(k);fcr(to);F.b[to]=king;F.lm={f:k,t:to};F.lm2=null;F.ply++;F.animPly=F.ply;F.pop.push(to);F.log.push(`${F.ply}.${c=='w'?'P':'H'} K⚡${sqn(to)}`);fdraw();fsfx('zap');await sleep(900);if(fgone(id))return true}
+ const king2=F.b[to];F.b[to]=null;fdraw();await fAnimOne(c,'k',to,pk,id);if(fgone(id))return true;
+ const pking=F.b[pk];F.b[pk]=king2;F.caps[c].push(pking);fcr(to);fcr(pk);F.lm={f:to,t:pk};F.lm2=null;F.ply++;F.animPly=F.ply;F.pop.push(pk);F.log.push(`${F.ply}.${c=='w'?'P':'H'} Kx${sqn(pk)}`);fsfx('cap');fHit();fdraw();await sleep(700);if(fgone(id))return true;
+ fend('mate',pc);$('os').textContent='Raja ChatGPT.9999elo teleportasi ke sampingmu dan memakan Rajamu. Pasukan habis bukan berarti kalah.';return true}
 async function fresolve(id){const bc=botC();for(let k=0;k<4;k++){if(id!=F.run||F.over)return;const c=F.turn;if(legal(F.b,c).length)return;const chk=isCheck(F.b,c);
-  if(c==bc){if(chk){await frescue(c,id);continue}
+  if(c==bc){if(fLone()&&await fTele(id))return;if(chk){await frescue(c,id);continue}
    if(F.flags.ninja[c]<=0||F.flags.back[c]<=0){F.flags.ninja[c]=6;F.flags.back[c]=6;fsfx('zap');fdraw();await sleep(900);continue}}
   fend(chk?'mate':'draw',c);return}
  if(!F.over&&!legal(F.b,F.turn).length)fend(isCheck(F.b,F.turn)?'mate':'draw',F.turn)}
@@ -1113,7 +1128,7 @@ function fSmart(lg){if(!lg.length)return null;const me=F.turn,ot=opp(me),vl=q=>q
   if(F.ply<10){if(pc.t=='p'&&[3,4].includes(m.t%8)&&[3,4].includes(m.t>>3))s+=8;if((pc.t=='n'||pc.t=='b')&&(m.f>>3)==(me=='w'?7:0))s+=5}
   return{m,s}}).sort((a,b)=>b.s-a.s);
  return Math.random()<.18?pick(sc.slice(0,3)).m:sc[0].m}
-async function fbotLoop(){const id=F.run;while(F&&id==F.run&&!F.over&&F.mode=='bot'&&(F.eng||F.turn==F.bot)){if(F.ply>=300){fend('draw',F.turn);break}F.busy=true;fdraw();await sleep(F.eng?700:900);if(!F||id!=F.run)return;const lg=legal(F.b,F.turn);if(!lg.length){await fresolve(id);continue}
+async function fbotLoop(){const id=F.run;while(F&&id==F.run&&!F.over&&F.mode=='bot'&&(F.eng||F.turn==F.bot)){if(F.ply>=300){fend('draw',F.turn);break}if(F.turn==F.bot&&fLone()){F.busy=true;const tr=await fTele(id);if(!F||id!=F.run)return;if(tr){F.busy=false;return}}F.busy=true;fdraw();await sleep(F.eng?700:900);if(!F||id!=F.run)return;const lg=legal(F.b,F.turn);if(!lg.length){await fresolve(id);continue}
   if(F.eng&&F.turn==F.eng.col){const em=await fEngMove(lg,id);if(!F||id!=F.run)return;if(em)await fplay(em);continue}
   {const rc=fRookChk(F.bot);if(rc>=0&&Math.random()<.6){await fRookCastle(F.bot,kingSq(F.b,F.bot),rc,id);if(fgone(id))return;continue}}
   const cm=lg.filter(m=>m.castle);if(cm.length&&Math.random()<.5){await fplay(pick(cm));continue}
