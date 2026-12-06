@@ -194,7 +194,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #xl{display:flex;flex-direction:column;gap:10px;margin-bottom:84px}
 .xc{position:relative;display:flex;align-items:center;gap:14px;padding:13px;border-radius:20px;cursor:pointer;background:linear-gradient(160deg,var(--t1,#26262c),var(--t2,#17171a));border:1px solid var(--tb,#ffffff22);transition:transform .2s}
 .xc:active{transform:scale(.97)}.xc.sel{border-color:var(--ac2);box-shadow:0 0 0 2px var(--ac2)}
-.xc.st{--t1:#1b2f4d;--t2:#15151a;--tb:#2f6db577}.xc.dk{--t1:#2f1e63;--t2:#15151a;--tb:#6d44d877}.xc.pt{--t1:#4a1015;--t2:#15151a;--tb:#d6403377}.xc.al{--t1:#14451f;--t2:#15151a;--tb:#4ea72e77}.xc.ay{--t1:#3d3210;--t2:#15151a;--tb:#d4a72c77}.xc.zn{--t1:#4a2a10;--t2:#15151a;--tb:#d4752c77}
+.xc.st{--t1:#1b2f4d;--t2:#15151a;--tb:#2f6db577}.xc.dk{--t1:#2f1e63;--t2:#15151a;--tb:#6d44d877}.xc.pt{--t1:#4a1015;--t2:#15151a;--tb:#d6403377}.xc.al{--t1:#14451f;--t2:#15151a;--tb:#4ea72e77}.xc.fi{--t1:#2c3038;--t2:#15151a;--tb:#9aa3b077}#menu .tile.fi{--t1:#2c3038;--t2:#15151a;--tb:#9aa3b077;--tg:#c8cdd655}.xc.ay{--t1:#3d3210;--t2:#15151a;--tb:#d4a72c77}.xc.zn{--t1:#4a2a10;--t2:#15151a;--tb:#d4752c77}
 .xi{width:54px;height:54px;flex:none;border-radius:16px;background:#ffffff14;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .xi img{width:100%;height:100%;object-fit:cover;display:block}.xi img.pn{width:34px;height:34px;object-fit:contain}
 .xt{flex:1;min-width:0}.xt b{display:block;font-size:16px}.xt small{display:block;color:#b8b8cc;font-size:12.5px;margin-top:2px}
@@ -272,6 +272,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  </div>
  <div class="tabs"><button class="on" data-t="main" onclick="mtab('main')">Main</button><button data-t="latih" onclick="mtab('latih')">Latih &amp; Memori</button></div>
  <div class="grid on" id="mt-main">
+  <div class="tile fi wide" onclick="XE.a='f';setup('xe')"><div class="ic"><img src="fischer.jpg" alt=""></div><div class="tx"><b>Lawan Bobby Fischer</b><small>Elo 2800+ • analisis Stockfish penuh, gaya Fischer: e4, Ruy Lopez, Najdorf &amp; Raja India</small></div><span class="go">›</span></div>
   <div class="tile dk wide" onclick="xOpen('xe')"><div class="ic"><img class="pn" src="pieces/wN.svg" alt=""></div><div class="tx"><b>Lawan Engine</b><small>Satu daftar: Stockfish, Dark Bobby Fischer, Witty Alien, Patricia, Ayanokoji, Anies. Pilih yang mau dilawan</small></div><span class="go">›</span></div>
   <div class="tile pt wide" onclick="xOpen('xx')"><div class="ic"><img class="pn" src="pieces/wN.svg" alt=""><img class="pn" src="pieces/bN.svg" alt=""></div><div class="tx"><b>Engine vs Engine</b><small>Pilih 2 engine bebas, lalu tonton mereka bertanding</small></div><span class="go">›</span></div>
   <div class="tile st" onclick="cuOpen()"><div class="ic"><img class="pn" src="pieces/wR.svg" alt=""><img class="pn" src="pieces/bQ.svg" alt=""></div><div class="tx"><b>Mode Custom</b><small>Atur sendiri jumlah &amp; jenis bidak, lawan engine atau 2 pemain</small></div><span class="go">›</span></div>
@@ -458,6 +459,62 @@ async function ayano(){const f=C.fen(),k=key(f),legal=C.moves({verbose:true}).ma
  return await askY(f)}
 const key=f=>f.split(' ').slice(0,4).join(' '),mv=u=>({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
 
+// ===== BOBBY FISCHER (normal): Stockfish penuh sebagai analis + repertoar & selera gaya Fischer =====
+const FBW=['e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5 Bc2 c5 d4 Qc7',
+ 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 d4 b5 Bb3 d5 dxe5 Be6 c3 Bc5 Nbd2 O-O Bc2 Bf5',
+ 'e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5 Qxd8+ Kxd8 Nc3 Ke8 h3 h6',
+ 'e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Be7 O-O Nc6 Re1 Bg4 c4 Nf6 Nc3 O-O',
+ 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bc4 e6 Bb3 Nbd7 f4 Be7 Qf3 Qc7 O-O O-O',
+ 'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nc3 Bg7 Be3 Nf6 Bc4 O-O Bb3 d6 f3 Bd7 Qd2 Rc8 O-O-O Nxd4 Bxd4 b5',
+ 'e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3+ bxc3 Ne7 Qg4 Qc7 Qxg7 Rg8 Qxh7 cxd4 Ne2 Nbc6 f4 Bd7 Qd3 dxc3',
+ 'e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 a3 c4 Nbd2 Na5 Be2 Bd7 O-O Ne7',
+ 'e4 c6 Nc3 d5 Nf3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Ne5 Bh7 Bc4 e6 O-O Nf6 d4 Nbd7',
+ 'e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3 O-O Bd3 Na6 O-O c5 d5 Bg4',
+ 'e4 Nf6 e5 Nd5 d4 d6 Nf3 Bg4 Be2 e6 O-O Be7 c4 Nb6 Nc3 O-O Be3 d5'];
+const FBB=['e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7 g4 b5 g5 b4 Ne2 Ne8 f4 a5',
+ 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e5 Nb3 Be7 O-O O-O Be3 Be6 f4 exf4 Rxf4 Nc6',
+ 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5 e6 f4 Be7 Qf3 Qc7 O-O-O Nbd7 g4 b5 Bxf6 Nxf6 g5 Nd7',
+ 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bc4 e6 Bb3 b5 O-O Bb7 Re1 Nbd7 Bg5 Be7',
+ 'e4 c5 Nf3 d6 Bb5+ Bd7 Bxd7+ Qxd7 c4 Nc6 Nc3 Nf6 O-O g6 d4 cxd4 Nxd4 Bg7',
+ 'e4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7 d3 d6 f4 e6 Nf3 Nge7 O-O O-O',
+ 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Be3 f5 f3 f4 Bf2 g5',
+ 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 O-O Be3 Nc6 Nge2 a6 Qd2 Rb8 h4 h5 Nc1 e5 d5 Nd4',
+ 'd4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Nf3 c5 Rb1 O-O Be2 cxd4 cxd4 Qa5+ Bd2 Qxa2 O-O Bg4 Bg5 h6 Bh4 Nc6',
+ 'd4 Nf6 Nf3 g6 g3 Bg7 Bg2 O-O O-O d6 c4 Nbd7 Nc3 e5 e4 c6',
+ 'd4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 h3 Nbd7 O-O c5',
+ 'Nf3 Nf6 c4 g6 Nc3 Bg7 e4 d6 d4 O-O Be2 e5 O-O Nc6 d5 Ne7',
+ 'c4 Nf6 Nc3 g6 e4 d6 d4 Bg7 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7'];
+var FBU=null,FS={hash:false};
+function fBook(t){if(!FBU){FBU={w:[],b:[]};for(const [c,A] of [['w',FBW],['b',FBB]])for(const ln of A){const g=new Chess(),a=[];for(const san of ln.split(' ')){let o=null;try{o=g.move(san)}catch(e){}if(!o)break;a.push(o.from+o.to+(o.promotion||''))}if(a.length)FBU[c].push(a)}}return FBU[t]}
+function fPick(hist,t){const n=hist.length,c=fBook(t).filter(a=>a.length>n&&hist.every((u,i)=>a[i]==u));return c.length?c[Math.floor(Math.random()*c.length)][n]:null}
+async function fischer(){
+ const f=C.fen(),t=C.turn(),op=t=='w'?'b':'w',hv=C.history({verbose:true}),hist=hv.map(m=>m.from+m.to+(m.promotion||'')),legal=C.moves({verbose:true}).map(x=>x.from+x.to+(x.promotion||''));
+ if(legal.length==1)return legal[0];
+ if(hist.length<26&&Math.random()<.95){const b=fPick(hist,t);if(b&&legal.includes(b)){await sleep(500+Math.random()*700);return b}}
+ if(!FS.hash){W.postMessage('setoption name Hash value 64');FS.hash=true}
+ // analisis: Stockfish tenaga penuh, 4 kandidat teratas
+ const best=await ask(f,20,1100,4);let L=Object.values(lines).filter(x=>x.mv&&legal.includes(x.mv)).sort((a,b)=>b.sc-a.sc);
+ if(!L.length)return best||legal[0];
+ const top=L[0],ref=wp(top.sc),pcs=f.split(' ')[0].replace(/[^rnbqRNBQ]/g,'').length;
+ // posisi menentukan, taktik kritis, atau endgame: langkah terbaik tanpa kompromi (teknik Fischer)
+ if(L.length==1||Math.abs(top.sc)>=320||pcs<=6)return top.mv;
+ const reps=new Set();try{const R=new Chess();for(const m of hv){R.move({from:m.from,to:m.to,promotion:m.promotion});reps.add(key(R.fen()))}}catch(e){}
+ const V={p:1,n:3,b:3,r:5,q:9},bp=(fen,c)=>(fen.split(' ')[0].match(c=='w'?/B/g:/b/g)||[]).length;
+ let pick=top,bs=-1e9;
+ for(const x of L.slice(0,4)){
+  if(ref-wp(x.sc)>1.0)continue;
+  const X=new Chess(f),o=X.move(mv(x.mv));if(!o)continue;let a=0;
+  if((o.flags.includes('k')||o.flags.includes('q'))&&hist.length<30)a+=.5;                           // rokade cepat
+  if(hist.length<16&&o.piece=='p'&&['e4','d4','e5','d5'].includes(o.to))a+=.3;                       // kuasai pusat
+  if(o.captured=='b'&&bp(X.fen(),t)>=2)a+=.35;                                                       // simpan pasangan gajah
+  if(o.piece=='b'&&o.captured=='n'&&bp(f,t)>=2)a-=.3;                                                 // jangan lepas pasangan gajah
+  if(o.captured&&o.captured!='p'&&ref>=62&&V[o.captured]>=V[o.piece])a+=.4;                          // unggul: sederhanakan
+  if(o.captured=='q'&&o.piece=='q'&&ref<56)a-=.5;                                                    // tidak unggul: jangan tukar menteri
+  if(o.san.includes('+'))a+=.15;                                                                     // inisiatif
+  if(ref>=40&&reps.has(key(X.fen())))a-=2;                                                           // main untuk menang, bukan seri
+  a=Math.max(-2,Math.min(1.2,a));const sc=wp(x.sc)+a;if(sc>bs){bs=sc;pick=x}}
+ return pick.mv}
+
 // ===== BRILLIANT MAN (Elo 4150): Stockfish penuh 1 detik + pemburu langkah brilian, tanpa blunder =====
 var BRS={n:0,hash:false,k:1,mine:[],prev:null,opp:null,oid:'',note:'',said:false,tr:false,cap:160};
 
@@ -545,7 +602,7 @@ async function dark(m,l){
 const over=()=>C.game_over()||C.history().length>=(training&&BRS.tr?BRS.cap:400);
 function play(u){const k=key(C.fen()),t=C.turn(),dbl=typeof u=='object',o=dbl?C.move_double(mv(u[0]),mv(u[1])):C.move(mv(u));if(o){if(!dbl)log.push({k,u,t});if(!training)bgPush(o);sfx()}}
 async function loop(){const id=++run;while(id==run){await settle(id);if(id!=run)return;if(over())break;const t=C.turn(),p=cfg[t];draw();if(p.t=='h')return;await frame();if(id!=run)return;
- let u=p.t=='m'?await brillMan():p.t=='d'?await dark(p.m,p.l):p.t=='a'?await alien(p.l):p.t=='p'?await patMove(C.fen(),p.l,p.ms):p.t=='y'?await ayano():p.t=='z'?await anies():await ask(C.fen(),p.l,training?120:300,1);if(id!=run)return;if(!u){const am=C.moves({verbose:true});if(!am.length)break;u=am[0].from+am[0].to+(am[0].promotion||'')}play(u);hintMv=null;await sleep(training?20:250)}
+ let u=p.t=='m'?await brillMan():p.t=='d'?await dark(p.m,p.l):p.t=='a'?await alien(p.l):p.t=='p'?await patMove(C.fen(),p.l,p.ms):p.t=='y'?await ayano():p.t=='f'?await fischer():p.t=='z'?await anies():await ask(C.fen(),p.l,training?120:300,1);if(id!=run)return;if(!u){const am=C.moves({verbose:true});if(!am.length)break;u=am[0].from+am[0].to+(am[0].promotion||'')}play(u);hintMv=null;await sleep(training?20:250)}
  if(id==run){draw();fin()}}
 async function fin(){const mate=C.in_checkmate(),w=mate?(C.turn()=='w'?'b':'w'):null;let n=0;try{bmFin(mate,w)}catch(e){}
  if(w&&cfg[w].t=='d')for(const e of log)if(e.t==w){A('bookAdd',e.k,e.u,1);n++}
@@ -571,7 +628,7 @@ async function go(){if(!W){alert('Mesin belum siap');return}$('oan').style.displ
  if(m=='hs')cfg={[c]:H,[o]:S(lv)};if(m=='hd')cfg={[c]:H,[o]:D(lv)};
  if(m=='ha')cfg={[c]:H,[o]:{t:'a',l:lv}};if(m=='hy')cfg={[c]:H,[o]:{t:'y',l:20}};if(m=='hz')cfg={[c]:H,[o]:{t:'z',l:15}};if(m=='zy')cfg={[c]:{t:'z',l:15},[o]:{t:'y',l:20}};if(m=='zs')cfg={[c]:{t:'z',l:15},[o]:S(lv)};if(m=='ys')cfg={[c]:{t:'y',l:20},[o]:S(lv)};if(m=='as')cfg={[c]:{t:'a',l:20},[o]:S(lv)};
  if(m=='ad')cfg={[c]:{t:'a',l:20},[o]:D(lv)};if(m=='hp')cfg={[c]:H,[o]:P(lv)};if(m=='ps')cfg={[c]:P(lv),[o]:S(+$('lsf').value)};if(m=='pd')cfg={[c]:P(lv),[o]:D(20)};if(m=='ss')cfg={w:S(+$('lw').value),b:S(+$('lb').value)};if(m=='ds')cfg={[c]:D(20),[o]:S(lv)};
- const mk=t=>t=='s'?S(Math.min(lv,20)):t=='d'?D(Math.min(lv,20)):t=='a'?{t:'a',l:Math.min(lv,20)}:t=='p'?P(lv):t=='y'?{t:'y',l:20}:t=='m'?{t:'m',l:20}:{t:'z',l:15};if(m=='xe')cfg={[c]:H,[o]:mk(XE.a)};if(m=='xx')cfg={[c]:mk(XE.a),[o]:mk(XE.b)};
+ const mk=t=>t=='s'?S(Math.min(lv,20)):t=='d'?D(Math.min(lv,20)):t=='a'?{t:'a',l:Math.min(lv,20)}:t=='p'?P(lv):t=='y'?{t:'y',l:20}:t=='f'?{t:'f',l:20}:t=='m'?{t:'m',l:20}:{t:'z',l:15};if(m=='xe')cfg={[c]:H,[o]:mk(XE.a)};if(m=='xx')cfg={[c]:mk(XE.a),[o]:mk(XE.b)};
  orient=(m=='xe'||m=='hs'||m=='hd'||m=='ha'||m=='hp'||m=='hy'||m=='hz')?c:'w';show('game');newG()}
 
 // ===== PILIH ENGINE (semua engine dalam satu daftar) =====
@@ -579,6 +636,7 @@ var XE={a:'s',b:'s',m:'xe',pk:[]};
 const XL=[
  {id:'m',n:'Brilliant Man',d:'Elo 4150 • belajar dari tiap game, beradaptasi ke lawan, Stockfish + Patricia, pemburu langkah brilian (!!)',img:'brilliant.jpg',c:'br'},
  {id:'s',n:'Stockfish 19',d:'Engine terkuat, level 0–20',img:'pieces/wN.svg',c:'st',pn:1},
+ {id:'f',n:'Bobby Fischer',d:'Elo 2800+ • gaya Fischer: e4, Ruy Lopez, Najdorf & Raja India, main untuk menang, endgame presisi',img:'fischer.jpg',c:'fi'},
  {id:'d',n:'Dark Bobby Fischer',d:'Defensif atau menyerang, punya memori langkah',img:'dark.png',c:'dk'},
  {id:'a',n:'Witty Alien',d:'Gambit & jebakan, skakmat tercepat',img:'alien.png',c:'al'},
  {id:'p',n:'Patricia 5.1',d:'Engine agresif asli (NNUE), level 1–21',img:'patricia.jpg',c:'pt'},
@@ -624,8 +682,8 @@ function pickPromo(f,t,p){$('pro').classList.remove('on');UI.sel();doMove(f,t,p)
 function tap(q){ctx();if(F)return ftap(q);if(res)return;if(!cfg||over()||cfg[C.turn()].t!='h')return;const pc=C.get(q);
  if(sel){const ms=C.moves({square:sel,verbose:true}).filter(m=>m.to==q);if(ms.length){if(ms[0].promotion){askPromo(sel,q,ms[0].color);return}doMove(sel,q,'q');return}}
  const was=sel;sel=pc&&pc.color==C.turn()?q:null;if(sel&&sel!=was)UI.pick();else if(was&&!sel)UI.drop();draw()}
-const nm=t=>{const p=cfg[t];return p.t=='m'?'Brilliant Man • Elo 4150':p.t=='h'?(cfg.w.t=='h'&&cfg.b.t=='h'?(t=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam'):'Kamu'):p.t=='s'?`Stockfish Lv ${p.l}`:p.t=='a'?'Witty Alien • Gambit & Jebakan':p.t=='p'?`Patricia 5.1 • Lv ${p.l}`:p.t=='y'?'Ayanokoji • Elo ±2500':p.t=='z'?'Anies Baswedan • Elo 1500':`Dark Bobby Fischer • ${p.m=='d'?'Defensif':'Menyerang'}`};
-const ic=t=>`<img src="${({h:'me',s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',z:'anies',m:'brilliant'})[cfg[t].t]}.${({d:'png',a:'png',p:'jpg',y:'jpg',z:'jpg',m:'jpg'})[cfg[t].t]||'svg'}" alt="">`;
+const nm=t=>{const p=cfg[t];return p.t=='m'?'Brilliant Man • Elo 4150':p.t=='h'?(cfg.w.t=='h'&&cfg.b.t=='h'?(t=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam'):'Kamu'):p.t=='s'?`Stockfish Lv ${p.l}`:p.t=='a'?'Witty Alien • Gambit & Jebakan':p.t=='p'?`Patricia 5.1 • Lv ${p.l}`:p.t=='y'?'Ayanokoji • Elo ±2500':p.t=='f'?'Bobby Fischer • Elo 2800+':p.t=='z'?'Anies Baswedan • Elo 1500':`Dark Bobby Fischer • ${p.m=='d'?'Defensif':'Menyerang'}`};
+const ic=t=>`<img src="${({h:'me',s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',z:'anies',m:'brilliant',f:'fischer'})[cfg[t].t]}.${({d:'png',a:'png',p:'jpg',y:'jpg',z:'jpg',m:'jpg',f:'jpg'})[cfg[t].t]||'svg'}" alt="">`;
 function setBoard(bd,html){const t=document.createElement('template');t.innerHTML=html;const n=t.content.children;if(bd.children.length!=n.length){bd.innerHTML=html;return}for(let i=0;i<n.length;i++){const a=bd.children[i];if(a.outerHTML!==n[i].outerHTML)a.replaceWith(n[i].cloneNode(true))}}
 const yl=()=>new Promise(r=>setTimeout(r,0)),frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
 function fit(){const s=Math.max(240,Math.min(innerWidth-10,760,innerHeight-210));const b=$('bd');b.style.width=b.style.height=s+'px';b.style.setProperty('--fs',Math.floor(s/8*.82)+'px')}
@@ -965,7 +1023,7 @@ let _bt;function fbanner(t,snd){const e=$('ev');e.textContent=t;e.classList.remo
 function pzHtml(p,pop,sty){const base=p.t=='x'?['q','r','b','n','k','p'].find(t=>p.m.includes(t)):p.t;return`<img${sty||''} class="pz${pop?' pop':''}${sty?' sl':''}${p.t=='x'?' fu':''}${p.t=='k'&&!p.main?' sp':''}" src="pieces/${p.c}${base.toUpperCase()}.svg" alt="">`}
 const ENM=E=>E.t=='m'?'Brilliant Man • Elo 4150':E.t=='z'?'Anies Baswedan • Elo 1500':E.t=='y'?'Ayanokoji • Elo ±2500':E.t=='p'?`Patricia 5.1 • Lv ${E.l}`:E.t=='s'?`Stockfish Lv ${E.l}`:E.t=='a'?'Witty Alien':`Dark Bobby Fischer • ${E.m=='a'?'Menyerang':'Defensif'}`;
 function fname(c){if(F.eng&&c==F.eng.col)return ENM(F.eng);return F.mode=='bot'?(c==F.bot?'ChatGPT.9999elo':'Kamu'):(c=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam')}
-function fav(c){if(F.eng&&c==F.eng.col){const t=F.eng.t;return`<img src="${({s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',m:'brilliant'})[t]}.${({s:'svg',p:'jpg',y:'jpg',m:'jpg'})[t]||'png'}" alt="">`}return`<img src="${F.mode=='bot'&&c==F.bot?'gpt.png':'me.svg'}" alt="">`}
+function fav(c){if(F.eng&&c==F.eng.col){const t=F.eng.t;return`<img src="${({s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',m:'brilliant',f:'fischer'})[t]}.${({s:'svg',p:'jpg',y:'jpg',m:'jpg',f:'jpg'})[t]||'png'}" alt="">`}return`<img src="${F.mode=='bot'&&c==F.bot?'gpt.png':'me.svg'}" alt="">`}
 function fdraw(){if(!F)return;fit();const b=F.b;if(F.mode=='duo'&&F.flip&&!F.over)orient=F.turn;
  const anim=!!F.lm&&F.ply!=F.animPly;F.animPly=F.ply;const sc=i=>[orient=='w'?i%8:7-i%8,orient=='w'?i>>3:7-(i>>3)],sl=anim?` style="--dx:${sc(F.lm.f)[0]-sc(F.lm.t)[0]};--dy:${sc(F.lm.f)[1]-sc(F.lm.t)[1]}"`:'',sl2=anim&&F.lm2?` style="--dx:${sc(F.lm2.f)[0]-sc(F.lm2.t)[0]};--dy:${sc(F.lm2.f)[1]-sc(F.lm2.t)[1]}"`:'',ks=!F.over&&isCheck(b,F.turn)?kingSq(b,F.turn):-1,hk=!F.over&&F.mode=='bot'&&F.turn!=F.bot&&isCheck(b,F.bot)?kingSq(b,F.bot):-1,ts=F.sel!=null?legal(b,F.turn).filter(m=>m.f==F.sel).map(m=>m.t):[];let o='';
  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const R=orient=='w'?r:7-r,K=orient=='w'?c:7-c,i=R*8+K,p=b[i];
@@ -1019,7 +1077,7 @@ async function fEngMove(lg,id){const E=F.eng;F.engPromo='q';
  const kc=lg.filter(m=>F.b[m.t]&&F.b[m.t].t=='k'&&F.b[m.t].main);if(kc.length)return pick(kc);
  let u=null;
  try{if(kingSq(F.b,'w')>=0&&kingSq(F.b,'b')>=0){const fen=fFen();if(C.load(fen)){await engIdle();if(fgone(id))return null;
-   const job=E.t=='m'?brillMan():E.t=='p'?patMove(fen,E.l,E.ms||3000):E.t=='s'?ask(fen,E.l,300,1):E.t=='d'?dark(E.m,E.l):E.t=='y'?ayano():alien(E.l);u=await Promise.race([job,sleep(E.t=='p'?(E.ms||3000)+12000:E.t=='m'?6000:9000).then(()=>null)])}}}catch(e){u=null}
+   const job=E.t=='m'?brillMan():E.t=='p'?patMove(fen,E.l,E.ms||3000):E.t=='s'?ask(fen,E.l,300,1):E.t=='d'?dark(E.m,E.l):E.t=='y'?ayano():E.t=='f'?fischer():alien(E.l);u=await Promise.race([job,sleep(E.t=='p'?(E.ms||3000)+12000:E.t=='m'?6000:9000).then(()=>null)])}}}catch(e){u=null}
  if(fgone(id))return null;
  if(u&&u!='(none)'){const m=lg.find(x=>x.f==sqIx(u.slice(0,2))&&x.t==sqIx(u.slice(2,4)));if(m){F.engPromo=u[4]||'q';return m}}
  const V2={p:1,n:3,b:3,r:5,q:9,x:9};let best=null,bv=-1;for(const m of lg){const v=F.b[m.t]?V2[F.b[m.t].t]||1:0;if(v>bv||v==bv&&Math.random()<.3){bv=v;best=m}}return best}
@@ -1325,7 +1383,7 @@ async function bootLoad(){const L=$('ld');if(!L)return;const t0=Date.now();let p
  const hard=setTimeout(()=>{L.classList.add('out');setTimeout(()=>L.remove(),800)},15000);
  try{
   set(4,'Memuat tampilan…');
-  const im=['logo.png','brilliant.jpg','alien.png','anies.jpg','ayanokoji.jpg','dark.png','gpt.png','patricia.jpg','sf.svg','dark.svg','me.svg'];for(const c of 'wb')for(const k of 'KQRBNP')im.push('pieces/'+c+k+'.svg');
+  const im=['logo.png','brilliant.jpg','alien.png','anies.jpg','ayanokoji.jpg','fischer.jpg','dark.png','gpt.png','patricia.jpg','sf.svg','dark.svg','me.svg'];for(const c of 'wb')for(const k of 'KQRBNP')im.push('pieces/'+c+k+'.svg');
   let n=0;await Promise.all(im.map(u=>new Promise(r=>{const g=new Image();g.onload=g.onerror=()=>{n++;set(4+n/im.length*44);r()};g.src=u})));
   set(50,'Menyalakan Stockfish 19…');
   for(let i=0;i<40&&!W;i++)await sleep(100);
