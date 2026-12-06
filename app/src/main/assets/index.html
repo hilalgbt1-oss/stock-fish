@@ -172,6 +172,8 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.97)}}
 #menu .stat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}
 #menu .stat .sub{margin:0;padding:6px 12px;border-radius:99px;background:#1c1c1e;border:.5px solid #ffffff1a;font-size:12px}
+.pz.sl.kc{animation:slide .6s cubic-bezier(.45,.05,.3,1)}.pz.sl.rk{animation:slideh .6s ease-in-out;z-index:7}
+@keyframes slideh{0%{transform:translate(calc(var(--dx)*104%),calc(var(--dy)*104%)) scale(1) rotate(0)}50%{transform:translate(calc(var(--dx)*52%),calc(var(--dy)*52% - 45%)) scale(1.3) rotate(180deg)}100%{transform:none}}
 </style></head><body>
 
 <section id="menu" class="scr on">
@@ -576,11 +578,12 @@ async function alien(l){const f=C.fen(),t=C.turn(),h=C.history({verbose:true}).m
  if(ti.mate)say('Skakmat! Sesuai rencana.');else if(ti.n){AS.set++;say(`Jebakan di ${ti.san}${ti.sac?' (korban bidak)':''}: ${ti.ex}.`)}else if(ti.thr)say(`${ti.san} mengancam skakmat — lawan harus bertahan!`);else if(ti.chk)say(`Skak cepat lewat ${ti.san} — jangan lengah.`);else say(QP[Math.floor(Math.random()*QP.length)]);
  return top}
 
-function draw(){if(!cfg)return;fit();if(FLIP2&&cfg.w.t=='h'&&cfg.b.t=='h'&&!over())orient=C.turn();const b=C.board(),h=C.history({verbose:true}),lm=h[h.length-1],mk=null,anim=!!lm&&h.length>animPly;animPly=h.length;const scp=sq=>[orient=='w'?sq.charCodeAt(0)-97:104-sq.charCodeAt(0),orient=='w'?8-+sq[1]:+sq[1]-1],ts=sel?C.moves({square:sel,verbose:true}).map(m=>m.to):[];
+function draw(){if(!cfg)return;fit();if(FLIP2&&cfg.w.t=='h'&&cfg.b.t=='h'&&!over())orient=C.turn();const b=C.board(),h=C.history({verbose:true}),lm=h[h.length-1],mk=null,anim=!!lm&&h.length>animPly;animPly=h.length;const rk=anim&&lm.piece=='k'&&/[kq]/.test(lm.flags)?(lm.flags.includes('k')?{f:'h'+(lm.color=='w'?'1':'8'),t:'f'+(lm.color=='w'?'1':'8')}:{f:'a'+(lm.color=='w'?'1':'8'),t:'d'+(lm.color=='w'?'1':'8')}):null;const scp=sq=>[orient=='w'?sq.charCodeAt(0)-97:104-sq.charCodeAt(0),orient=='w'?8-+sq[1]:+sq[1]-1],ts=sel?C.moves({square:sel,verbose:true}).map(m=>m.to):[];
  let ks='';if(C.in_check())for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p&&p.type=='k'&&p.color==C.turn())ks='abcdefgh'[c]+(8-r)}
  let o='';for(let r=0;r<8;r++)for(let c=0;c<8;c++){const R=orient=='w'?r:7-r,K=orient=='w'?c:7-c,p=b[R][K],q='abcdefgh'[K]+(8-R);
   const cl=[(R+K)%2?'d':'l',sel==q?'x':'',ts.includes(q)?(p?'tc':'t'):'',lm&&(lm.from==q||lm.to==q)?'lm':'',q==ks?'ck':'',hintMv&&(hintMv.from==q||hintMv.to==q)?'h':''].join(' ');
-  o+=`<div class="s ${cl}${anim&&lm.to==q?' mvs':''}" onclick="tap('${q}')">${c==0?`<span class="cd cr">${8-R}</span>`:''}${r==7?`<span class="cd cf">${'abcdefgh'[K]}</span>`:''}${p?`<img class="pz${anim&&lm.to==q?' sl':''}"${anim&&lm.to==q?` style="--dx:${scp(lm.from)[0]-scp(lm.to)[0]};--dy:${scp(lm.from)[1]-scp(lm.to)[1]}"`:''} src="pieces/${p.color}${p.type.toUpperCase()}.svg" alt="">`:''}${lm&&mk&&lm.to==q&&BG[mk.cls]?badge(mk.cls):''}</div>`}
+  const isRk=rk&&rk.t==q,mvq=anim&&(lm.to==q||isRk),fq=isRk?rk.f:(lm&&lm.from);
+  o+=`<div class="s ${cl}${mvq?' mvs':''}" onclick="tap('${q}')">${c==0?`<span class="cd cr">${8-R}</span>`:''}${r==7?`<span class="cd cf">${'abcdefgh'[K]}</span>`:''}${p?`<img class="pz${mvq?' sl':''}${mvq&&rk?(isRk?' rk':' kc'):''}"${mvq?` style="--dx:${scp(fq)[0]-scp(q)[0]};--dy:${scp(fq)[1]-scp(q)[1]}"`:''} src="pieces/${p.color}${p.type.toUpperCase()}.svg" alt="">`:''}${lm&&mk&&lm.to==q&&BG[mk.cls]?badge(mk.cls):''}</div>`}
  setBoard($('bd'),o);
  const cap=col=>h.filter(m=>m.color==col&&m.captured).map(m=>`<img class="cp" src="pieces/${col=='w'?'b':'w'}${m.captured.toUpperCase()}.svg" alt="">`).join('');
  const top=orient=='w'?'b':'w',bot=orient;
@@ -641,6 +644,25 @@ function fSq(i){const R=i>>3,K=i%8,r=orient=='w'?R:7-R,c=orient=='w'?K:7-K,e=$('
 function fGhost(col,t,rc){const g=document.createElement('img'),w=rc.width*.96;g.src=`pieces/${col}${t.toUpperCase()}.svg`;g.alt='';g.style.cssText=`position:fixed;left:${rc.left+rc.width*.02}px;top:${rc.top+rc.height*.02}px;width:${w}px;height:${w}px;z-index:90;pointer-events:none;filter:drop-shadow(0 8px 6px #000a);will-change:transform`;document.body.appendChild(g);return g}
 function fHit(){const b=$('bd');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),480)}
 const fgone=id=>!F||id!=F.run;
+async function fAnimTwo(a,b,id){const ra=fSq(a.f),rb=fSq(b.f),ta=fSq(a.to),tb=fSq(b.to);if(!(ra&&rb&&ta&&tb&&ra.width))return false;
+ const ga=fGhost(a.col,a.t,ra),gb=fGhost(b.col,b.t,rb),dx=tb.left-rb.left,dy=tb.top-rb.top,lift=Math.max(40,Math.hypot(dx,dy)*.25);
+ try{await Promise.all([ga.animate([{transform:'translate(0,0)'},{transform:`translate(${ta.left-ra.left}px,${ta.top-ra.top}px)`}],{duration:900,easing:'ease-in-out',fill:'forwards'}).finished,
+  gb.animate([{transform:'translate(0,0) scale(1) rotate(0deg)'},{transform:`translate(${dx*.5}px,${dy*.5-lift}px) scale(1.35) rotate(180deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(1) rotate(360deg)`}],{duration:900,easing:'ease-in-out',fill:'forwards'}).finished])}catch(e){await sleep(900)}
+ ga.remove();gb.remove();return true}
+async function fAnimOne(col,t,f,to,id){const a=fSq(f),b=fSq(to);if(!(a&&b&&a.width))return false;const g=fGhost(col,t,a),dx=b.left-a.left,dy=b.top-a.top,lift=Math.max(30,Math.hypot(dx,dy)*.2);
+ try{await g.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.5}px,${dy*.5-lift}px) scale(1.3)`,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(1)`}],{duration:650,easing:'ease-in-out',fill:'forwards'}).finished}catch(e){await sleep(650)}
+ g.remove();return true}
+// skak dari benteng: raja rokade dengan benteng lawan (sejauh apa pun) lalu memakannya
+const fRookChk=c=>{const k=kingSq(F.b,c);if(k<0)return -1;const cs=checkers(F.b,c).filter(i=>F.b[i]&&F.b[i].t=='r'&&((i>>3)==(k>>3)||i%8==k%8));return cs.length?pick(cs):-1};
+async function fRookCastle(c,k,ci,id){const king=F.b[k],rook=F.b[ci];if(!king||!rook||k<0)return false;
+ const dr=Math.sign((ci>>3)-(k>>3)),dc=Math.sign(ci%8-k%8),dist=Math.max(Math.abs((ci>>3)-(k>>3)),Math.abs(ci%8-k%8)),stp=dr*8+dc;fcr(k);fcr(ci);F.lm2=null;
+ if(dist>=3){const kt=k+2*stp,rt=k+stp;F.b[k]=null;F.b[ci]=null;fdraw();fsfx('castle');
+  await fAnimTwo({col:c,t:'k',f:k,to:kt},{col:rook.c,t:'r',f:ci,to:rt},id);if(fgone(id))return false;
+  F.b[kt]=king;F.b[rt]=rook;F.pop.push(kt,rt);fdraw();await sleep(350);if(fgone(id))return false;
+  F.b[kt]=null;fdraw();await fAnimOne(c,'k',kt,rt,id);if(fgone(id))return false;
+  F.b[rt]=king;F.caps[c].push(rook);F.pop.push(rt);fdraw();fsfx('cap');fHit()}
+ else{F.b[k]=null;fdraw();await fAnimOne(c,'k',k,ci,id);if(fgone(id))return false;F.b[ci]=king;F.caps[c].push(rook);F.pop.push(ci);fdraw();fsfx('cap');fHit()}
+ F.log.push(`${F.ply}.${c=='w'?'P':'H'} O-Rx${sqn(ci)}`);await sleep(300);return true}
 function fBlocked(f,t){const dr=Math.sign((t>>3)-(f>>3)),dc=Math.sign(t%8-f%8);if(Math.abs((t>>3)-(f>>3))!=Math.abs(t%8-f%8))return false;let r=(f>>3)+dr,c=f%8+dc;while(r*8+c!=t){if(F.b[r*8+c])return true;r+=dr;c+=dc}return false}
 async function fHop(p,f,t,id){const a=fSq(f),b=fSq(t);if(!a||!b||!a.width)return false;F.b[f]=null;fdraw();const g=fGhost(p.c,'b',a),dx=b.left-a.left,dy=b.top-a.top,lift=Math.max(50,Math.hypot(dx,dy)*.3);fsfx('whistle');
  try{await g.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.5}px,${dy*.5-lift}px) scale(1.4) rotate(180deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(1) rotate(360deg)`}],{duration:750,easing:'ease-in-out',fill:'forwards'}).finished}catch(e){await sleep(750)}
@@ -677,8 +699,10 @@ async function fRevive(c,capSq,id){
  return true}
 async function frescueOnce(c,id){const all=checkers(F.b,c);if(!all.length)return false;const cs=all.filter(i=>!isMainK(F.b[i]));if(!cs.length)return false;
  const k=kingSq(F.b,c),adj=k<0?[]:cs.filter(i=>Math.abs((i>>3)-(k>>3))<=1&&Math.abs(i%8-k%8)<=1),opts=['bishop'];
+ const rkc=k<0?[]:cs.filter(i=>F.b[i].t=='r'&&((i>>3)==(k>>3)||i%8==k%8));if(rkc.length){opts.push('rook');opts.push('rook')}
  if(k>=0){opts.push('jump');if(kingBoxed(c))opts.push('jump');if(adj.length)opts.push('eat')}
  let pool=opts.filter(o=>o!=F.lastRescue);if(!pool.length)pool=opts;const kind=pick(pool);F.lastRescue=kind;
+ if(kind=='rook'){await fRookCastle(c,k,pick(rkc),id);return true}
  if(kind=='eat'){const ci=pick(adj);await fKingEat(c,k,ci,F.b[ci],id);return 'turn'}
  const ci=pick(cs),ch=F.b[ci];
  if(kind=='jump')await fJumpKing(c,k,ci,ch,id);else await fFlyBishop(c,ci,ch,id);return true}
@@ -729,7 +753,8 @@ async function fcomment(key,color,cap,chk,promo,evd){const my=++_cs,k=color+':'+
 // ---- alur permainan
 const fnote=(p,m,cap,chk)=>m.castle?(m.castle=='K'?'O-O':'O-O-O')+(chk?'+':''):(p.t=='p'&&cap?'abcdefgh'[m.f%8]:'')+(p.t=='p'?'':LET[p.t])+(cap?'x':'')+sqn(m.t)+(chk?'+':'');
 async function fplay(m){const id=F.run,p=F.b[m.f],cap=F.b[m.t];F.mover=p.c;let hopped=false;if(p.t=='b'&&cap&&F.mode=='bot'&&p.c==F.bot&&fBlocked(m.f,m.t)){hopped=await fHop(p,m.f,m.t,id);if(fgone(id))return}
- F.b[m.t]=p;F.b[m.f]=null;F.lm2=null;if(m.castle){const row=m.f>>3,rf=row*8+(m.castle=='K'?7:0),rt=row*8+(m.castle=='K'?5:3);F.b[rt]=F.b[rf];F.b[rf]=null;F.lm2={f:rf,t:rt}}fcr(m.f);fcr(m.t);if(cap)F.caps[p.c].push(cap);F.lm={f:m.f,t:m.t};F.ply++;if(hopped)F.animPly=F.ply;
+ if(m.castle){const row=m.f>>3,rf=row*8+(m.castle=='K'?7:0),rt=row*8+(m.castle=='K'?5:3),rkp=F.b[rf];F.b[m.f]=null;F.b[rf]=null;fdraw();fsfx('castle');hopped=await fAnimTwo({col:p.c,t:'k',f:m.f,to:m.t},{col:p.c,t:'r',f:rf,to:rt},id);if(fgone(id))return;F.b[m.f]=p;F.b[rf]=rkp}
+ F.b[m.t]=p;F.b[m.f]=null;F.lm2=null;if(m.castle){const row=m.f>>3,rf=row*8+(m.castle=='K'?7:0),rt=row*8+(m.castle=='K'?5:3);F.b[rt]=F.b[rf];F.b[rf]=null;if(!hopped)F.lm2={f:rf,t:rt}}fcr(m.f);fcr(m.t);if(cap)F.caps[p.c].push(cap);F.lm={f:m.f,t:m.t};F.ply++;if(hopped)F.animPly=F.ply;
  let promo=null;if(p.t=='p'&&fPromoSq(p.c,m.t)){promo=await fpromote(m.t);fsfx('magic')}
  const chk=isCheck(F.b,opp(p.c)),nt=fnote(p,m,!!cap,chk);F.log.push(`${F.ply}.${p.c=='w'?'P':'H'} ${nt}`);
  cap?SND.cap():SND.move();for(const c of['w','b']){F.flags.ninja[c]=Math.max(0,F.flags.ninja[c]-1);F.flags.back[c]=Math.max(0,F.flags.back[c]-1)}
@@ -753,6 +778,7 @@ async function fEngMove(lg,id){const E=F.eng;F.engPromo='q';
  const V2={p:1,n:3,b:3,r:5,q:9,x:9};let best=null,bv=-1;for(const m of lg){const v=F.b[m.t]?V2[F.b[m.t].t]||1:0;if(v>bv||v==bv&&Math.random()<.3){bv=v;best=m}}return best}
 async function fbotLoop(){const id=F.run;while(F&&id==F.run&&!F.over&&F.mode=='bot'&&(F.eng||F.turn==F.bot)){if(F.ply>=300){fend('draw',F.turn);break}F.busy=true;fdraw();await sleep(F.eng?700:900);if(!F||id!=F.run)return;const lg=legal(F.b,F.turn);if(!lg.length){await fresolve(id);continue}
   if(F.eng&&F.turn==F.eng.col){const em=await fEngMove(lg,id);if(!F||id!=F.run)return;if(em)await fplay(em);continue}
+  {const rc=fRookChk(F.bot);if(rc>=0&&Math.random()<.6){await fRookCastle(F.bot,kingSq(F.b,F.bot),rc,id);if(fgone(id))return;continue}}
   const cm=lg.filter(m=>m.castle);if(cm.length&&Math.random()<.5){await fplay(pick(cm));continue}
   const pm=lg.filter(m=>F.b[m.f].t=='p'&&fPromoSq(F.b[m.f].c,m.t));if(pm.length&&Math.random()<.75){await fplay(pick(pm));continue}
   const bjm=lg.filter(m=>F.b[m.f].t=='b'&&F.b[m.t]&&fBlocked(m.f,m.t));if(bjm.length&&Math.random()<.65){await fplay(pick(bjm));continue}
