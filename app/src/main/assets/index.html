@@ -272,7 +272,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  </div>
  <div class="tabs"><button class="on" data-t="main" onclick="mtab('main')">Main</button><button data-t="latih" onclick="mtab('latih')">Latih &amp; Memori</button></div>
  <div class="grid on" id="mt-main">
-  <div class="tile mh wide" onclick="XE.a='k';setup('xe')"><div class="ic"><img src="mahoraga.jpg" alt=""></div><div class="tx"><b>Lawan Mahoraga</b><small>Elo mulai 100, naik +100 tiap langkahmu, tanpa batas</small></div><span class="go">›</span></div>
+  <div class="tile mh wide" onclick="XE.a='k';setup('xe')"><div class="ic"><img src="mahoraga.jpg" alt=""></div><div class="tx"><b>Lawan Mahoraga</b><small>Elo mulai 100, naik +100 tiap langkahmu; Elo 500 = Stockfish Lv 5, Elo 1000+ = Stockfish Lv maksimal</small></div><span class="go">›</span></div>
   <div class="tile jk wide" onclick="XE.a='j';setup('xe')"><div class="ic"><img src="jokowi.jpg" alt=""></div><div class="tx"><b>Lawan Jokowi</b><small>Elo 1500+ • semua pion maju ke rank 3 sekaligus, lalu memburu jebakan</small></div><span class="go">›</span></div>
   <div class="tile fi wide" onclick="XE.a='f';setup('xe')"><div class="ic"><img src="fischer.jpg" alt=""></div><div class="tx"><b>Lawan Bobby Fischer</b><small>Elo 2800+ • analisis Stockfish penuh, gaya Fischer: e4, Ruy Lopez, Najdorf &amp; Raja India</small></div><span class="go">›</span></div>
   <div class="tile dk wide" onclick="xOpen('xe')"><div class="ic"><img class="pn" src="pieces/wN.svg" alt=""></div><div class="tx"><b>Lawan Engine</b><small>Satu daftar: Stockfish, Dark Bobby Fischer, Witty Alien, Patricia, Ayanokoji, Anies. Pilih yang mau dilawan</small></div><span class="go">›</span></div>
@@ -475,28 +475,31 @@ function mhHeur(){const L=C.moves({verbose:true}),out=[];
    if(C.in_check())sc+=.3;
    const rep=C.moves({verbose:true}).filter(x=>x.to==o.to&&x.captured);
    if(rep.length){const pv=MHV[o.promotion||o.piece]||0,low=rep.reduce((a,b)=>MHV[b.piece]<MHV[a.piece]?b:a),x0=C.move({from:low.from,to:o.to,promotion:'q'});let def=false;if(x0){def=C.moves({verbose:true}).some(y=>y.to==o.to);C.undo()}sc-=def?Math.max(0,pv-MHV[low.piece]):pv}}
+  let dg=0;if(!C.in_checkmate()){for(const p of C.moves({verbose:true})){if(!p.captured||p.captured=='k')continue;const v=MHV[p.captured];C.move({from:p.from,to:p.to,promotion:p.promotion||'q'});const df=C.moves({verbose:true}).some(y=>y.to==p.to&&y.captured);C.undo();const ls=df?Math.max(0,v-MHV[p.piece]):v;if(ls>dg)dg=ls}}
   C.undo();
   if((o.piece=='n'||o.piece=='b')&&(o.from[1]=='1'||o.from[1]=='8'))sc+=.15;
   if(o.piece=='p'&&['e4','d4','e5','d5'].includes(o.to))sc+=.15;
   if(o.flags.includes('k')||o.flags.includes('q'))sc+=.3;
-  out.push({u,s:sc,o})}
+  out.push({u,s:sc,o,d:dg})}
  return out}
 function mhPick(h,e){
+ // Elo 100-500: masih pemula tapi paham dasar: Ratu tidak digratiskan, makin tinggi makin jarang menggantung bidak
+ {const lim=e<200?9:e<300?5:3;let c=h.filter(x=>x.d<lim||(lim<9&&Math.random()<.2));if(!c.length){const m=Math.min(...h.map(x=>x.d));c=h.filter(x=>x.d==m)}h=c;
+  if(e>=200){const g=h.filter(x=>x.o.captured&&x.d<3&&x.s>=1);if(g.length&&Math.random()<(e-100)/400)return g.sort((a,b)=>b.s-a.s)[0].u}}
  // Elo rendah: sering tidak tahu mau gerakkan yang mana, jadi pilih bidak acak dulu lalu langkahnya
  if(Math.random()>=Math.max(0,Math.min(1,(e-100)/400))){const ps=[...new Set(h.map(x=>x.o.from))],f=ps[Math.floor(Math.random()*ps.length)],c=h.filter(x=>x.o.from==f);return c[Math.floor(Math.random()*c.length)].u}
  const T=2.2*Math.exp(-(e-500)/450),mx=Math.max(...h.map(x=>x.s));let tot=0;const w=h.map(x=>{const q=Math.exp((x.s-mx)/T);tot+=q;return q});let r=Math.random()*tot;for(let i=0;i<h.length;i++){r-=w[i];if(r<=0)return h[i].u}return h[0].u}
-function askM(fen,e){return new Promise(r=>{let lim=true,elo=0,ms,sk=20;
- if(e<1300){lim=false;sk=0;ms=40}
- else if(e<2000){elo=Math.round(1320+(e-1300)*1180/700);ms=Math.round(120+(e-1300)/700*180)}
- else if(e<3000){elo=Math.min(3190,Math.round(2500+(e-2000)*.69));ms=Math.round(300+(e-2000)*.9)}
- else{lim=false;ms=Math.min(4500,2400+(e-3000)*2.1)}
- lines={};D={};pvN=1;res=r;if(e>=2000&&!MH.hash){W.postMessage('setoption name Hash value 128');MH.hash=1}W.postMessage('setoption name Skill Level value '+sk);W.postMessage('setoption name UCI_LimitStrength value '+(lim&&elo?'true':'false'));if(lim&&elo)W.postMessage('setoption name UCI_Elo value '+elo);W.postMessage('setoption name MultiPV value 1');W.postMessage('position fen '+fen);W.postMessage('go movetime '+ms)})}
+function askM(fen,e){return new Promise(r=>{let sk=20,ms=1500;
+ // 500-999: Stockfish level 5 naik pelan (tidak terlalu blunder); 1000+: Stockfish level maksimal
+ if(e<1000){sk=Math.min(8,5+Math.floor((e-500)/125));ms=200+Math.round((e-500)/500*300)}
+ const lim=false,elo=0;
+ lines={};D={};pvN=1;res=r;if(e>=1000&&!MH.hash){W.postMessage('setoption name Hash value 128');MH.hash=1}W.postMessage('setoption name Skill Level value '+sk);W.postMessage('setoption name UCI_LimitStrength value '+(lim&&elo?'true':'false'));if(lim&&elo)W.postMessage('setoption name UCI_Elo value '+elo);W.postMessage('setoption name MultiPV value 1');W.postMessage('position fen '+fen);W.postMessage('go movetime '+ms)})}
 async function mahoraga(){const t=C.turn(),e=mhElo(t),f=C.fen(),L=C.moves({verbose:true});if(!L.length)return null;
- const mu=o=>o.from+o.to+(o.promotion||''),ms=[[500,'Mahoraga mulai memahami caramu bermain.'],[1000,'Roda berputar. Langkahku mulai terarah.'],[2000,'Aku sudah menyamai kekuatan Ayanokoji.'],[3000,'Aku tidak lagi dibatasi.'],[4000,'Aku sudah beradaptasi penuh. Sekarang hanya seri atau menang.']];
+ const mu=o=>o.from+o.to+(o.promotion||''),ms=[[500,'Mahoraga mulai memahami caramu bermain.'],[1000,'Roda berputar. Langkahku mulai terarah.'],[2000,'Aku sudah menyamai kekuatan Stockfish penuh.'],[3000,'Aku tidak lagi dibatasi.'],[4000,'Aku sudah beradaptasi penuh. Sekarang hanya seri atau menang.']];
  for(const [v,tx] of ms)if(e>=v&&!MH.said[v]){MH.said[v]=1;try{say(tx)}catch(x){}}
  if(L.length==1)return mu(L[0]);
  await yl();
- if(e<1000||(e<1300&&Math.random()<(1300-e)/300)){const h=mhHeur();if(h.length)return mhPick(h,e)}
+ if(e<500){const h=mhHeur();if(h.length)return mhPick(h,e)}
  const bm=await askM(f,e);return bm&&L.some(o=>mu(o)==bm)?bm:mu(L[Math.floor(Math.random()*L.length)])}
 
 // ---- Jokowi: Elo 1500+, langkah pertama = semua pion maju ke rank 3 sekaligus, lalu memburu jebakan
@@ -695,7 +698,7 @@ const XL=[
  {id:'a',n:'Witty Alien',d:'Gambit & jebakan, skakmat tercepat',img:'alien.png',c:'al'},
  {id:'p',n:'Patricia 5.1',d:'Engine agresif asli (NNUE), level 1–21',img:'patricia.jpg',c:'pt'},
  {id:'y',n:'Ayanokoji',d:'Elo ±2500: pembukaan matang, counter lawan',img:'ayanokoji.jpg',c:'ay'},
- {id:'k',n:'Mahoraga',d:'Elo mulai 100, naik +100 tiap langkah lawan tanpa batas: bingung di awal, setara Ayanokoji di 2000, seri lawan Stockfish di 4000',img:'mahoraga.jpg',c:'mh'},
+ {id:'k',n:'Mahoraga',d:'Elo mulai 100 (pemula, tapi Ratu tidak digratiskan), +100 tiap langkah lawan; Elo 500 = Stockfish Lv 5, Elo 1000+ = Stockfish Lv maksimal',img:'mahoraga.jpg',c:'mh'},
  {id:'j',n:'Jokowi',d:'Elo 1500+ • semua pion maju ke rank 3 sekaligus, lalu memburu jebakan',img:'jokowi.jpg',c:'jk'},
  {id:'z',n:'Anies Baswedan',d:'Elo 1500, bisa jalan 2 bidak sekaligus',img:'anies.jpg',c:'zn'}];
 function XN(id){const e=XL.find(x=>x.id==id);return e?e.n:id}
