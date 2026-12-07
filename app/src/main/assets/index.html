@@ -272,7 +272,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  </div>
  <div class="tabs"><button class="on" data-t="main" onclick="mtab('main')">Main</button><button data-t="latih" onclick="mtab('latih')">Latih &amp; Memori</button></div>
  <div class="grid on" id="mt-main">
-  <div class="tile mh wide" onclick="XE.a='k';setup('xe')"><div class="ic"><img src="mahoraga.svg" alt=""></div><div class="tx"><b>Lawan Mahoraga</b><small>Elo mulai 100, naik +50 tiap langkahmu, tanpa batas</small></div><span class="go">›</span></div>
+  <div class="tile mh wide" onclick="XE.a='k';setup('xe')"><div class="ic"><img src="mahoraga.jpg" alt=""></div><div class="tx"><b>Lawan Mahoraga</b><small>Elo mulai 100, naik +100 tiap langkahmu, tanpa batas</small></div><span class="go">›</span></div>
   <div class="tile jk wide" onclick="XE.a='j';setup('xe')"><div class="ic"><img src="jokowi.jpg" alt=""></div><div class="tx"><b>Lawan Jokowi</b><small>Elo 1500+ • semua pion maju ke rank 3 sekaligus, lalu memburu jebakan</small></div><span class="go">›</span></div>
   <div class="tile fi wide" onclick="XE.a='f';setup('xe')"><div class="ic"><img src="fischer.jpg" alt=""></div><div class="tx"><b>Lawan Bobby Fischer</b><small>Elo 2800+ • analisis Stockfish penuh, gaya Fischer: e4, Ruy Lopez, Najdorf &amp; Raja India</small></div><span class="go">›</span></div>
   <div class="tile dk wide" onclick="xOpen('xe')"><div class="ic"><img class="pn" src="pieces/wN.svg" alt=""></div><div class="tx"><b>Lawan Engine</b><small>Satu daftar: Stockfish, Dark Bobby Fischer, Witty Alien, Patricia, Ayanokoji, Anies. Pilih yang mau dilawan</small></div><span class="go">›</span></div>
@@ -463,10 +463,10 @@ async function ayano(){const f=C.fen(),k=key(f),legal=C.moves({verbose:true}).ma
  return await askY(f)}
 const key=f=>f.split(' ').slice(0,4).join(' '),mv=u=>({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
 
-// ===== MAHORAGA: Elo mulai 100, +50 tiap langkah lawan tanpa batas; makin lama makin kuat sampai setara Stockfish tinggi =====
+// ===== MAHORAGA: Elo mulai 100, +100 tiap langkah lawan tanpa batas; makin lama makin kuat sampai setara Stockfish tinggi =====
 var MH={base:100,said:{}};
 const MHV={p:1,n:3,b:3,r:5,q:9,k:0};
-function mhElo(c){let n=0;try{n=C.history({verbose:true}).filter(m=>m.color!=c).length}catch(e){}return (MH.base||100)+50*n}
+function mhElo(c){let n=0;try{n=C.history({verbose:true}).filter(m=>m.color!=c).length}catch(e){}return (MH.base||100)+100*n}
 // penilaian 1 langkah ke depan: makan bidak, skak, dan apakah bidak yang jalan langsung dimakan
 function mhHeur(){const L=C.moves({verbose:true}),out=[];
  for(const o of L){const u=o.from+o.to+(o.promotion||''),m=C.move({from:o.from,to:o.to,promotion:o.promotion});if(!m)continue;
@@ -695,7 +695,7 @@ const XL=[
  {id:'a',n:'Witty Alien',d:'Gambit & jebakan, skakmat tercepat',img:'alien.png',c:'al'},
  {id:'p',n:'Patricia 5.1',d:'Engine agresif asli (NNUE), level 1–21',img:'patricia.jpg',c:'pt'},
  {id:'y',n:'Ayanokoji',d:'Elo ±2500: pembukaan matang, counter lawan',img:'ayanokoji.jpg',c:'ay'},
- {id:'k',n:'Mahoraga',d:'Elo mulai 100, naik +50 tiap langkah lawan tanpa batas: bingung di awal, setara Ayanokoji di 2000, seri lawan Stockfish di 4000',img:'mahoraga.svg',c:'mh'},
+ {id:'k',n:'Mahoraga',d:'Elo mulai 100, naik +100 tiap langkah lawan tanpa batas: bingung di awal, setara Ayanokoji di 2000, seri lawan Stockfish di 4000',img:'mahoraga.jpg',c:'mh'},
  {id:'j',n:'Jokowi',d:'Elo 1500+ • semua pion maju ke rank 3 sekaligus, lalu memburu jebakan',img:'jokowi.jpg',c:'jk'},
  {id:'z',n:'Anies Baswedan',d:'Elo 1500, bisa jalan 2 bidak sekaligus',img:'anies.jpg',c:'zn'}];
 function XN(id){const e=XL.find(x=>x.id==id);return e?e.n:id}
@@ -739,7 +739,7 @@ function tap(q){ctx();if(F)return ftap(q);if(res)return;if(!cfg||over()||cfg[C.t
  if(sel){const ms=C.moves({square:sel,verbose:true}).filter(m=>m.to==q);if(ms.length){if(ms[0].promotion){askPromo(sel,q,ms[0].color);return}doMove(sel,q,'q');return}}
  const was=sel;sel=pc&&pc.color==C.turn()?q:null;if(sel&&sel!=was)UI.pick();else if(was&&!sel)UI.drop();draw()}
 const nm=t=>{const p=cfg[t];return p.t=='m'?'Brilliant Man • Elo 4150':p.t=='h'?(cfg.w.t=='h'&&cfg.b.t=='h'?(t=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam'):'Kamu'):p.t=='s'?`Stockfish Lv ${p.l}`:p.t=='a'?'Witty Alien • Gambit & Jebakan':p.t=='p'?`Patricia 5.1 • Lv ${p.l}`:p.t=='y'?'Ayanokoji • Elo ±2500':p.t=='f'?'Bobby Fischer • Elo 2800+':p.t=='j'?'Jokowi • Elo 1500+':p.t=='k'?`Mahoraga • Elo ${mhElo(t)}`:p.t=='z'?'Anies Baswedan • Elo 1500':`Dark Bobby Fischer • ${p.m=='d'?'Defensif':'Menyerang'}`};
-const ic=t=>`<img src="${({h:'me',s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',z:'anies',m:'brilliant',f:'fischer',j:'jokowi',k:'mahoraga'})[cfg[t].t]}.${({d:'png',a:'png',p:'jpg',y:'jpg',z:'jpg',m:'jpg',f:'jpg',j:'jpg'})[cfg[t].t]||'svg'}" alt="">`;
+const ic=t=>`<img src="${({h:'me',s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',z:'anies',m:'brilliant',f:'fischer',j:'jokowi',k:'mahoraga'})[cfg[t].t]}.${({d:'png',a:'png',p:'jpg',y:'jpg',z:'jpg',m:'jpg',f:'jpg',j:'jpg',k:'jpg'})[cfg[t].t]||'svg'}" alt="">`;
 function setBoard(bd,html){const t=document.createElement('template');t.innerHTML=html;const n=t.content.children;if(bd.children.length!=n.length){bd.innerHTML=html;return}for(let i=0;i<n.length;i++){const a=bd.children[i];if(a.outerHTML!==n[i].outerHTML)a.replaceWith(n[i].cloneNode(true))}}
 const yl=()=>new Promise(r=>setTimeout(r,0)),frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
 function fit(){const s=Math.max(240,Math.min(innerWidth-10,760,innerHeight-210));const b=$('bd');b.style.width=b.style.height=s+'px';b.style.setProperty('--fs',Math.floor(s/8*.82)+'px')}
@@ -1454,7 +1454,7 @@ async function bootLoad(){const L=$('ld');if(!L)return;const t0=Date.now();let p
  const hard=setTimeout(()=>{L.classList.add('out');setTimeout(()=>L.remove(),800)},15000);
  try{
   set(4,'Memuat tampilan…');
-  const im=['logo.png','brilliant.jpg','alien.png','anies.jpg','ayanokoji.jpg','fischer.jpg','jokowi.jpg','mahoraga.svg','dark.png','gpt.png','patricia.jpg','sf.svg','dark.svg','me.svg'];for(const c of 'wb')for(const k of 'KQRBNP')im.push('pieces/'+c+k+'.svg');
+  const im=['logo.png','brilliant.jpg','alien.png','anies.jpg','ayanokoji.jpg','fischer.jpg','jokowi.jpg','mahoraga.jpg','dark.png','gpt.png','patricia.jpg','sf.svg','dark.svg','me.svg'];for(const c of 'wb')for(const k of 'KQRBNP')im.push('pieces/'+c+k+'.svg');
   let n=0;await Promise.all(im.map(u=>new Promise(r=>{const g=new Image();g.onload=g.onerror=()=>{n++;set(4+n/im.length*44);r()};g.src=u})));
   set(50,'Menyalakan Stockfish 19…');
   for(let i=0;i<40&&!W;i++)await sleep(100);
