@@ -451,7 +451,7 @@ async function anies(){const f=C.fen(),t=C.turn(),hv=C.history({verbose:true}),m
  return u1}
 // ---- Ayanokoji: Elo ±2500, buku pembukaan + counter lawan, boleh sedikit tidak akurat
 let BKY=null;fetch('ayanokoji_book.json').then(r=>r.json()).then(j=>BKY=j).catch(()=>{BKY={}});
-function askY(fen){return new Promise(r=>{lines={};D={};pvN=1;res=r;W.postMessage('setoption name Skill Level value 20');W.postMessage('setoption name UCI_LimitStrength value true');W.postMessage('setoption name UCI_Elo value 2500');W.postMessage('setoption name MultiPV value 1');W.postMessage('position fen '+fen);W.postMessage('go movetime 700')})}
+function askY(fen){return new Promise(r=>{lines={};D={};pvN=1;res=r;W.postMessage('setoption name Skill Level value 20');W.postMessage('setoption name UCI_LimitStrength value true');W.postMessage('setoption name UCI_Elo value 2750');W.postMessage('setoption name MultiPV value 1');W.postMessage('position fen '+fen);W.postMessage('go movetime 1500')})}
 async function ayano(){const f=C.fen(),k=key(f),legal=C.moves({verbose:true}).map(x=>x.from+x.to+(x.promotion||''));
  const bk=((BKY&&BKY[k])||[]).filter(x=>legal.includes(x));
  if(bk.length&&C.history().length<24&&Math.random()<.93){await sleep(400+Math.random()*600);return bk[Math.floor(Math.random()*bk.length)]}
@@ -522,16 +522,21 @@ function lvFire(t,sq){return new Promise(async done=>{try{
  if(pz)jobs.push(A(pz,[{filter:'brightness(1)',transform:'scale(1)',opacity:1},{filter:'brightness(4) sepia(1) hue-rotate(-30deg) saturate(8)',transform:'scale(1.2)',opacity:1,offset:.45},{filter:'brightness(6)',transform:'scale(.2)',opacity:0}],{duration:390,fill:'forwards'}));
  await Promise.all(jobs);d.remove()}catch(e){}done()})}
 async function lvLaser(t,f,sc){const o=t=='w'?'b':'w',fp=f.split(' '),b=C.board(),cd=[];
- say('Posisiku mulai buruk… mata laser, aktif.');
+ // bidak lawan yang mengancam memakan bidak Levy (pion pengancam diprioritaskan)
+ const thr=new Set();try{const a=f.split(' ');a[1]=o;a[3]='-';for(const m of new Chess(a.join(' ')).moves({verbose:true}))if(m.captured&&(MHV[m.captured]>=3||MHV[m.captured]>=MHV[m.piece]))thr.add(m.from)}catch(e){}
  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(!p||p.color!=o||p.type=='k')continue;const sq='abcdefgh'[c]+(8-r);
   if(p.type=='r'&&['a1','h1','a8','h8'].includes(sq)&&fp[2].includes(sq=='h1'?'K':sq=='a1'?'Q':sq=='h8'?'k':'q'))continue;
   try{const g=new Chess(f);g.remove(sq);const a=g.fen().split(' ');a[3]='-';const b2=a.slice();b2[1]=o;
-   if(new Chess(b2.join(' ')).in_check())continue;const fen2=a.join(' ');if(!new Chess(fen2).moves().length)continue;cd.push({sq,p,fen2})}catch(e){}}
- let best=null,bs=-1e9;
- for(const x of cd){await askL(x.fen2,70,0);const l=Object.values(lines)[0];const v=l?l.sc:-1e4;if(v>bs){bs=v;best=x}}
- if(!best||bs<sc+80)return null;
- await lvFire(t,best.sq);if(!lvRebase(best.fen2))return null;LV.at=C.history().length;draw();
- say('Laser mengenai '+NAMES[best.p.type].toLowerCase()+' di '+best.sq+'. Bidak itu hilang. Lanjut.');
+   if(new Chess(b2.join(' ')).in_check())continue;const fen2=a.join(' ');if(!new Chess(fen2).moves().length)continue;cd.push({sq,p,fen2,th:thr.has(sq)})}catch(e){}}
+ const ev=async ls=>{let best=null,bs=-1e9;for(const x of ls){await askL(x.fen2,70,0);const l=Object.values(lines)[0],raw=l?l.sc:-1e4,v=raw+(x.th?60:0);if(v>bs){bs=v;best=x;x.raw=raw}}return best};
+ let pick=null;
+ const pw=cd.filter(x=>x.p.type=='p');
+ if(pw.length){const bp=await ev(pw);if(bp&&bp.raw>=sc+25)pick=bp}          // pion dulu
+ if(!pick&&sc<=-150){const bo=await ev(cd.filter(x=>x.p.type!='p'));if(bo&&bo.raw>=sc+80)pick=bo}   // baru bidak lain kalau benar-benar kalah
+ if(!pick)return null;
+ say(pick.p.type=='p'?'Mata laser aktif. Pion dulu.':'Posisiku kalah… mata laser, aktif.');
+ await lvFire(t,pick.sq);if(!lvRebase(pick.fen2))return null;LV.at=C.history().length;draw();
+ say('Laser mengenai '+NAMES[pick.p.type].toLowerCase()+' di '+pick.sq+(pick.th?' (pengancam)':'')+'. Bidak itu hilang. Lanjut.');
  const bm=await askL(C.fen(),450,2000),lg=C.moves({verbose:true});
  return bm&&lg.some(x=>x.from+x.to+(x.promotion||'')==bm)?bm:(lg.length?lg[0].from+lg[0].to+(lg[0].promotion||''):null)}
 // Muat posisi baru (setelah bidak dilaser) tanpa merusak riwayat: riwayat lama disimpan terpisah
@@ -554,11 +559,22 @@ async function lvRescue(t){const o=t=='w'?'b':'w',f=C.fen(),fp=f.split(' '),b=C.
  await Promise.all(set.map(x=>lvFire(t,x.sq)));
  const fin2=fenOf(set)||best.fen2;if(!lvRebase(fin2))return false;
  draw();return true}
+const LVPL={w:{scholar1:['e4','Bc4','Qh5','Qf3','Nf3','Nc3','d3','O-O','h3','Bb3'],scholar2:['e4','Qh5','Bc4','Qf3','Nf3','Nc3','d3','O-O'],italian:['e4','Nf3','Bc4','c3','d3','O-O','Re1','Nbd2','Bb3','h3'],
+  evans:['e4','Nf3','Bc4','b4','c3','d4','O-O','Ng5'],danish:['e4','d4','c3','Bc4','Nf3','Nc3','O-O'],kings:['e4','f4','Nf3','Bc4','d4','h4','Nc3'],fried:['e4','Nf3','Bc4','Ng5','d4','Nc3','O-O']},
+ b:{italian:['e5','Nc6','Bc5','Nf6','d6','O-O','Bg4','Na5'],twoknights:['e5','Nf6','Nc6','Bc5','d5','d6','O-O'],scand:['d5','Qxd5','Qa5','Nf6','Bf5','c6','e6']}};
+// rencana pembukaan: gambit / Scholar's Mate / Italian dst. dimainkan walau lawan menyimpang, selama tidak blunder
+async function lvPlan(f,t){if(!LV.pl){const ks=Object.keys(LVPL[t]);LV.pn=ks[Math.floor(Math.random()*ks.length)];LV.pl=LVPL[t][LV.pn];LV.used=new Set()}
+ const cands=[];for(const san of LV.pl){if(LV.used.has(san))continue;try{const g=new Chess(f),m=g.move(san);if(m)cands.push({san,g,m})}catch(e){}if(cands.length>=3)break}
+ for(const c of cands){let ok=c.g.in_checkmate();if(!ok){await askL(c.g.fen(),80,0);const l=Object.values(lines)[0];ok=(l?-l.sc:0)>=-160}
+  if(ok){LV.used.add(c.san);return c.m.from+c.m.to+(c.m.promotion||'')}}
+ return null}
 async function levy(){const t=C.turn(),f=C.fen(),L=C.moves({verbose:true}),mu=o=>o.from+o.to+(o.promotion||'');if(!L.length)return null;if(L.length==1)return mu(L[0]);await yl();
  const mm=mateMove();if(mm){say(mm.n==1?'Skakmat. Chess is easy.':'Skakmat dalam 2 langkah. GG.');return mm.u}
  const bk=lvBook();if(bk&&C.history().length<16){await sleep(350+Math.random()*450);say('Gambit! Kita selesaikan ini cepat.');return bk}
- const hl=C.history().length;
- if(hl>=4){await askL(f,140,0);const x=Object.values(lines)[0],sc=x?x.sc:0;if(sc<=-150){const z=await lvLaser(t,f,sc);if(z)return z}}
+ const hl=C.history().length;let sc=null;
+ if(hl>=6){await askL(f,140,0);const x=Object.values(lines)[0];sc=x?x.sc:0}
+ if(sc!==null&&(sc<=-150||(hl>=12&&sc<=40))){const z=await lvLaser(t,f,sc);if(z)return z}
+ if(hl<24){const pl=await lvPlan(f,t);if(pl){await sleep(250+Math.random()*350);say('Rencanaku: '+(LV.pn||'gambit')+'. Cepat dan agresif.');return pl}}
  const bm=await askL(C.fen(),500,2000);return bm&&C.moves({verbose:true}).some(o=>mu(o)==bm)?bm:mu(L[Math.floor(Math.random()*L.length)])}
 
 // ---- Jokowi: Elo 1500+, langkah pertama = semua pion maju ke rank 3 sekaligus, lalu memburu jebakan
@@ -727,7 +743,7 @@ async function fin(){const mate=C.in_checkmate(),w=mate?(C.turn()=='w'?'b':'w'):
  const lc=w=='w'?'b':'w';$('ot').textContent=mate?'🏆 '+nm(w)+(cfg[w].t=='h'&&cfg[lc].t!='h'?' ('+(w=='w'?'Putih':'Hitam')+')':'')+' menang!':'Seri';let tx=(mate?'Skakmat! Raja '+(lc=='w'?'Putih':'Hitam')+' jatuh dan kalah. ':'')+(n?`Dark menyimpan ${n} langkah ke memori.`:'');
  const ac=['w','b'].find(c=>cfg[c].t=='a');if(ac){const mv=Math.ceil(C.history().length/2);if(AS.gam)WAM.rec(WAM.followed(C.history({verbose:true}).map(m=>m.from+m.to+(m.promotion||'')),ac),mate?(w==ac?'w':'l'):'d');tx+=`<br><b>Analisis Witty Alien:</b> ${AS.gam?'gambit '+AS.names.join(', '):'tanpa gambit'} • ${AS.set} jebakan dipasang. `+(mate&&w==ac?`Jebakan berhasil — skakmat di langkah ${mv}!`:mate?'Jebakanku gagal kali ini… memori Witty Alien diperbarui.':'Lawan lolos dari semua jebakan.')}
  tx+=BRS.note||'';BRS.note='';$('os').innerHTML=tx;$('oan').style.display=C.history().length>=2&&!CUF?'':'none';if(mate){const ks=c=>{const b=C.board();for(let r=0;r<8;r++)for(let q=0;q<8;q++){const x=b[r][q];if(x&&x.type=='k'&&x.color==c)return 'abcdefgh'[q]+(8-r)}return ''};KO={sq:ks(lc),ws:ks(w),done:false};setTimeout(()=>{if(KO)KO.done=true},1500);koShow()}else $('over').classList.add('on');draw()}
-async function newG(){if(F){fnew();return}if(!cfg)return;await halt();training=false;if(CUF)C.load(CUF);else C.reset();log=[];sel=null;hintMv=null;an=[];animPly=0;bgReset(C.fen());AS={set:0,gam:0,names:[]};ZS.used=0;const ha=Object.values(cfg).some(p=>p.t=='a'),hm=!ha&&Object.values(cfg).some(p=>p.t=='m');MH.said={};LV.at=-99;LZ.length=0;BRS.n=0;BRS.mine=[];BRS.prev=null;BRS.said=false;$('al').style.display=(ha||hm)?'flex':'none';$('alImg').src=hm?'brilliant.jpg':'alien.png';say(ha?'Aku punya kejutan untukmu…':hm?'Aku memburu langkah brilian di setiap posisi.':'');$('over').classList.remove('on');draw();loop()}
+async function newG(){if(F){fnew();return}if(!cfg)return;await halt();training=false;if(CUF)C.load(CUF);else C.reset();log=[];sel=null;hintMv=null;an=[];animPly=0;bgReset(C.fen());AS={set:0,gam:0,names:[]};ZS.used=0;const ha=Object.values(cfg).some(p=>p.t=='a'),hm=!ha&&Object.values(cfg).some(p=>p.t=='m');MH.said={};LV.at=-99;LV.pl=null;LV.used=null;LZ.length=0;BRS.n=0;BRS.mine=[];BRS.prev=null;BRS.said=false;$('al').style.display=(ha||hm)?'flex':'none';$('alImg').src=hm?'brilliant.jpg':'alien.png';say(ha?'Aku punya kejutan untukmu…':hm?'Aku memburu langkah brilian di setiap posisi.':'');$('over').classList.remove('on');draw();loop()}
 async function toMenu(){stopAuto();await halt();patKill();F=null;$('game').classList.remove('fun');training=false;bgStop();$('over').classList.remove('on');mem();show('menu')}
 async function undo(){if(training||!cfg||!Object.values(cfg).some(p=>p.t=='h'))return;await halt();if(C.history().length){C.undo();if(C.history().length&&cfg[C.turn()].t!='h')C.undo()}while(LZ.length&&LZ[LZ.length-1].ply>C.history().length){const z=LZ.pop();C.put(z.p,z.sq)}bgTrunc(C.history().length);sel=null;hintMv=null;$('over').classList.remove('on');draw();loop()}
 async function hint(){if(!cfg||over()||cfg[C.turn()].t!='h'||res)return;UI.hint();const u=await ask(C.fen(),20,600,1);hintMv=mv(u);draw()}
