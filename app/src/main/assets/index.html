@@ -505,7 +505,7 @@ async function mahoraga(){const t=C.turn(),e=mhElo(t),f=C.fen(),L=C.moves({verbo
 
 // ===== COACH LEVY: Elo ~2400 (sedikit di bawah Ayanokoji), gambit & Scholar's Mate, laser mata kalau posisi kalah =====
 var LV={at:-99},LZ=[];
-const LVW=['e2e4 e7e5 d1h5 b8c6 f1c4 g8f6 h5f7','e2e4 e7e5 d1h5 b8c6 f1c4 g8f6 h5f7','e2e4 e7e5 f1c4 b8c6 d1h5 g8f6 h5f7','e2e4 e7e5 f1c4 b8c6 d1f3 g8f6 f3f7','e2e4 e7e5 f1c4 g8f6 d1e2',
+const LVW=['e2e4 e7e5 d1h5 b8c6 f1c4 g8f6 h5f7','e2e4 e7e5 d1h5 b8c6 f1c4 g8f6 h5f7','e2e4 e7e5 f1c4 b8c6 d1h5 g8f6 h5f7','e2e4 e7e5 f1c4 g8f6 d1e2',
  'e2e4 e7e5 d2d4 e5d4 c2c3 d4c3 f1c4 c3b2 c1b2','e2e4 e7e5 f2f4 e5f4 g1f3 g7g5 h2h4 g5g4 f3e5','e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 b2b4 c5b4 c2c3 b4a5 d2d4 e5d4 e1g1'];
 const LVK=['d2d4 e7e5 d4e5 b8c6 g1f3 d8e7 c1f4 e7b4 f4d2 b4b2 d2c3 f8b4 d1d2 b4c3 d2c3 b2a1','e2e4 e7e5','e2e4 e7e5','e2e4 d7d5 e4d5 d8d5 b1c3 d5a5','c2c4 e7e5','g1f3 d7d5'];
 function askL(fen,ms,elo){return new Promise(r=>{lines={};D={};pvN=1;res=r;W.postMessage('setoption name Skill Level value 20');W.postMessage('setoption name UCI_LimitStrength value '+(elo?'true':'false'));if(elo)W.postMessage('setoption name UCI_Elo value '+elo);W.postMessage('setoption name MultiPV value 1');W.postMessage('position fen '+fen);W.postMessage('go movetime '+ms)})}
