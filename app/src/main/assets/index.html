@@ -409,7 +409,10 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <script>
 const $=i=>document.getElementById(i),A=(f,...a)=>window.Android?Android[f](...a):null,sleep=t=>new Promise(r=>setTimeout(r,t));
 const G={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'},V={p:1,n:3,b:3,r:5,q:9,k:99};
-const C=new Chess();let FLIP2=false,sel=null,orient='w',run=0,W,res=null,lines={},cfg=null,log=[],MODE='',training=false,hintMv=null,PA=null,pend=null,an=[],AS={set:0,gam:0,names:[]};
+const C=new Chess();var LHB={v:[],s:[]};(function(){const h=C.history.bind(C),r=C.reset.bind(C),l=C.load.bind(C);C.__load=l;
+ C.history=function(o){const c=h(o);if(!LHB.v.length)return c;return(o&&o.verbose?LHB.v:LHB.s).concat(c)};
+ C.reset=function(){LHB={v:[],s:[]};return r()};C.load=function(f){LHB={v:[],s:[]};return l(f)}})();
+let FLIP2=false,sel=null,orient='w',run=0,W,res=null,lines={},cfg=null,log=[],MODE='',training=false,hintMv=null,PA=null,pend=null,an=[],AS={set:0,gam:0,names:[]};
 function mtab(n){if(!document.getElementById('mt-'+n))n='main';document.querySelectorAll('#menu .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==n));document.querySelectorAll('#menu .grid').forEach(g=>g.classList.toggle('on',g.id=='mt-'+n));try{localStorage.setItem('mtab',n)}catch(e){}}
 try{mtab(localStorage.getItem('mtab')||'main')}catch(e){}
 function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==id))}
@@ -527,11 +530,12 @@ async function lvLaser(t,f,sc){const o=t=='w'?'b':'w',fp=f.split(' '),b=C.board(
  let best=null,bs=-1e9;
  for(const x of cd){await askL(x.fen2,70,0);const l=Object.values(lines)[0];const v=l?l.sc:-1e4;if(v>bs){bs=v;best=x}}
  if(!best||bs<sc+80)return null;
- await lvFire(t,best.sq);const pc=C.remove(best.sq);if(!pc)return null;
- LZ.push({ply:C.history().length,sq:best.sq,p:{type:pc.type,color:pc.color}});LV.at=C.history().length;draw();
- say('Laser mengenai '+NAMES[pc.type].toLowerCase()+' di '+best.sq+'. Bidak itu hilang. Lanjut.');
+ await lvFire(t,best.sq);if(!lvRebase(best.fen2))return null;LV.at=C.history().length;draw();
+ say('Laser mengenai '+NAMES[best.p.type].toLowerCase()+' di '+best.sq+'. Bidak itu hilang. Lanjut.');
  const bm=await askL(C.fen(),450,2000),lg=C.moves({verbose:true});
  return bm&&lg.some(x=>x.from+x.to+(x.promotion||'')==bm)?bm:(lg.length?lg[0].from+lg[0].to+(lg[0].promotion||''):null)}
+// Muat posisi baru (setelah bidak dilaser) tanpa merusak riwayat: riwayat lama disimpan terpisah
+function lvRebase(fen){const v=C.history({verbose:true}),h=C.history(),a=fen.split(' ');a[3]='-';const ok=C.__load(a.join(' '));LHB={v,s:h};try{bgReset(C.fen())}catch(e){}return ok}
 function lvCombos(a,n,st=0,cur=[],out=[]){if(cur.length==n){out.push(cur.slice());return out}for(let i=st;i<a.length;i++){cur.push(a[i]);lvCombos(a,n,i+1,cur,out);cur.pop()}return out}
 // Raja Levy diskak tanpa jalan keluar (pemberi skak dilindungi): laser pemberi skak + pelindungnya supaya engine tidak berhenti
 async function lvRescue(t){const o=t=='w'?'b':'w',f=C.fen(),fp=f.split(' '),b=C.board(),pcs=[];
@@ -548,7 +552,7 @@ async function lvRescue(t){const o=t=='w'?'b':'w',f=C.fen(),fp=f.split(' '),b=C.
    const un=[ck,...ex].slice(0,3);if(ex.length&&fenOf(un))set=un}catch(e){}}
  say(set.length>1?'Skak tanpa jalan keluar? Pemberi skak dan pelindungnya kuhapus dua-duanya.':'Skak tanpa jalan keluar? Laser mata, aktif.');
  await Promise.all(set.map(x=>lvFire(t,x.sq)));
- for(const x of set){const pc=C.remove(x.sq);if(pc)LZ.push({ply:C.history().length,sq:x.sq,p:{type:pc.type,color:pc.color}})}
+ const fin2=fenOf(set)||best.fen2;if(!lvRebase(fin2))return false;
  draw();return true}
 async function levy(){const t=C.turn(),f=C.fen(),L=C.moves({verbose:true}),mu=o=>o.from+o.to+(o.promotion||'');if(!L.length)return null;if(L.length==1)return mu(L[0]);await yl();
  const mm=mateMove();if(mm){say(mm.n==1?'Skakmat. Chess is easy.':'Skakmat dalam 2 langkah. GG.');return mm.u}
