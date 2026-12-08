@@ -273,7 +273,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  <div class="tabs"><button class="on" data-t="main" onclick="mtab('main')">Main</button><button data-t="latih" onclick="mtab('latih')">Latih &amp; Memori</button></div>
  <div class="grid on" id="mt-main">
   <div class="tile mh wide" onclick="XE.a='k';setup('xe')"><div class="ic"><img src="mahoraga.jpg" alt=""></div><div class="tx"><b>Lawan Mahoraga</b><small>Elo mulai 100, naik +100 tiap langkahmu; Elo 500 = Stockfish Lv 5, Elo 1000+ = Stockfish Lv maksimal</small></div><span class="go">›</span></div>
-  <div class="tile lv wide" onclick="XE.a='l';setup('xe')"><div class="ic"><img src="levy.jpg" alt=""></div><div class="tx"><b>Lawan Coach Levy</b><small>Elo ±2400: gambit &amp; Scholar's Mate, laser mata kalau posisinya kalah</small></div><span class="go">›</span></div>
+  <div class="tile lv wide" onclick="XE.a='l';setup('xe')"><div class="ic"><img src="levy.jpg" alt=""></div><div class="tx"><b>Lawan Coach Levy</b><small>Elo ±2500: gambit &amp; Scholar's Mate, laser mata kalau posisinya kalah</small></div><span class="go">›</span></div>
   <div class="tile jk wide" onclick="XE.a='j';setup('xe')"><div class="ic"><img src="jokowi.jpg" alt=""></div><div class="tx"><b>Lawan Jokowi</b><small>Elo 1500+ • semua pion maju ke rank 3 sekaligus, lalu memburu jebakan</small></div><span class="go">›</span></div>
   <div class="tile fi wide" onclick="XE.a='f';setup('xe')"><div class="ic"><img src="fischer.jpg" alt=""></div><div class="tx"><b>Lawan Bobby Fischer</b><small>Elo 2800+ • analisis Stockfish penuh, gaya Fischer: e4, Ruy Lopez, Najdorf &amp; Raja India</small></div><span class="go">›</span></div>
   <div class="tile dk wide" onclick="xOpen('xe')"><div class="ic"><img class="pn" src="pieces/wN.svg" alt=""></div><div class="tx"><b>Lawan Engine</b><small>Satu daftar: Stockfish, Dark Bobby Fischer, Witty Alien, Ayanokoji, Anies. Pilih yang mau dilawan</small></div><span class="go">›</span></div>
@@ -526,18 +526,36 @@ async function lvLaser(t,f,sc){const o=t=='w'?'b':'w',fp=f.split(' '),b=C.board(
    if(new Chess(b2.join(' ')).in_check())continue;const fen2=a.join(' ');if(!new Chess(fen2).moves().length)continue;cd.push({sq,p,fen2})}catch(e){}}
  let best=null,bs=-1e9;
  for(const x of cd){await askL(x.fen2,70,0);const l=Object.values(lines)[0];const v=l?l.sc:-1e4;if(v>bs){bs=v;best=x}}
- if(!best||bs<sc+150)return null;
+ if(!best||bs<sc+80)return null;
  await lvFire(t,best.sq);const pc=C.remove(best.sq);if(!pc)return null;
  LZ.push({ply:C.history().length,sq:best.sq,p:{type:pc.type,color:pc.color}});LV.at=C.history().length;draw();
  say('Laser mengenai '+NAMES[pc.type].toLowerCase()+' di '+best.sq+'. Bidak itu hilang. Lanjut.');
- const bm=await askL(C.fen(),450,2350),lg=C.moves({verbose:true});
+ const bm=await askL(C.fen(),450,2000),lg=C.moves({verbose:true});
  return bm&&lg.some(x=>x.from+x.to+(x.promotion||'')==bm)?bm:(lg.length?lg[0].from+lg[0].to+(lg[0].promotion||''):null)}
+function lvCombos(a,n,st=0,cur=[],out=[]){if(cur.length==n){out.push(cur.slice());return out}for(let i=st;i<a.length;i++){cur.push(a[i]);lvCombos(a,n,i+1,cur,out);cur.pop()}return out}
+// Raja Levy diskak tanpa jalan keluar (pemberi skak dilindungi): laser pemberi skak + pelindungnya supaya engine tidak berhenti
+async function lvRescue(t){const o=t=='w'?'b':'w',f=C.fen(),fp=f.split(' '),b=C.board(),pcs=[];
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(!p||p.color!=o||p.type=='k')continue;const sq='abcdefgh'[c]+(8-r);
+  if(p.type=='r'&&['a1','h1','a8','h8'].includes(sq)&&fp[2].includes(sq=='h1'?'K':sq=='a1'?'Q':sq=='h8'?'k':'q'))continue;pcs.push({sq,p})}
+ const fenOf=set=>{try{const g=new Chess(f);for(const x of set)g.remove(x.sq);const a=g.fen().split(' ');a[3]='-';const b2=a.slice();b2[1]=o;if(new Chess(b2.join(' ')).in_check())return null;const fen2=a.join(' ');return new Chess(fen2).moves().length?fen2:null}catch(e){return null}};
+ let sets=[];for(let n=1;n<=3&&!sets.length;n++)for(const st of lvCombos(pcs,n)){const fen2=fenOf(st);if(fen2)sets.push({set:st,fen2})}
+ if(!sets.length)return false;
+ sets=sets.sort(()=>Math.random()-.5).slice(0,10);let best=sets[0],bs=-1e9;
+ for(const x of sets){await askL(x.fen2,70,0);const l=Object.values(lines)[0],v=l?l.sc:-1e4;if(v>bs){bs=v;best=x}}
+ let set=best.set;
+ if(set.length==1){const ck=set[0];try{const a=f.split(' ');a[1]=o;a[3]='-';const g=new Chess(a.join(' '));g.remove(ck.sq);g.put({type:'q',color:t},ck.sq);
+   const pr=g.moves({verbose:true}).filter(m=>m.to==ck.sq&&m.piece!='k').map(m=>m.from),ex=pcs.filter(x=>pr.includes(x.sq)&&x.sq!=ck.sq);
+   const un=[ck,...ex].slice(0,3);if(ex.length&&fenOf(un))set=un}catch(e){}}
+ say(set.length>1?'Skak tanpa jalan keluar? Pemberi skak dan pelindungnya kuhapus dua-duanya.':'Skak tanpa jalan keluar? Laser mata, aktif.');
+ await Promise.all(set.map(x=>lvFire(t,x.sq)));
+ for(const x of set){const pc=C.remove(x.sq);if(pc)LZ.push({ply:C.history().length,sq:x.sq,p:{type:pc.type,color:pc.color}})}
+ draw();return true}
 async function levy(){const t=C.turn(),f=C.fen(),L=C.moves({verbose:true}),mu=o=>o.from+o.to+(o.promotion||'');if(!L.length)return null;if(L.length==1)return mu(L[0]);await yl();
  const mm=mateMove();if(mm){say(mm.n==1?'Skakmat. Chess is easy.':'Skakmat dalam 2 langkah. GG.');return mm.u}
  const bk=lvBook();if(bk&&C.history().length<16){await sleep(350+Math.random()*450);say('Gambit! Kita selesaikan ini cepat.');return bk}
  const hl=C.history().length;
- if(hl>=6&&hl-LV.at>=4){await askL(f,140,0);const x=Object.values(lines)[0],sc=x?x.sc:0;if(sc<=-250){const z=await lvLaser(t,f,sc);if(z)return z}}
- const bm=await askL(C.fen(),500,2350);return bm&&C.moves({verbose:true}).some(o=>mu(o)==bm)?bm:mu(L[Math.floor(Math.random()*L.length)])}
+ if(hl>=4){await askL(f,140,0);const x=Object.values(lines)[0],sc=x?x.sc:0;if(sc<=-150){const z=await lvLaser(t,f,sc);if(z)return z}}
+ const bm=await askL(C.fen(),500,2000);return bm&&C.moves({verbose:true}).some(o=>mu(o)==bm)?bm:mu(L[Math.floor(Math.random()*L.length)])}
 
 // ---- Jokowi: Elo 1500+, langkah pertama = semua pion maju ke rank 3 sekaligus, lalu memburu jebakan
 function askJ(fen,pv){return new Promise(r=>{lines={};D={};pvN=pv;res=r;W.postMessage('setoption name Skill Level value 20');W.postMessage('setoption name UCI_LimitStrength value true');W.postMessage('setoption name UCI_Elo value 1650');W.postMessage('setoption name MultiPV value '+pv);W.postMessage('position fen '+fen);W.postMessage('go movetime 450')})}
@@ -695,7 +713,7 @@ async function dark(m,l){
  return top||bm}
 const over=()=>C.game_over()||C.history().length>=(training&&BRS.tr?BRS.cap:400);
 function play(u){const k=key(C.fen()),t=C.turn(),dbl=typeof u=='object',o=dbl?(u.length>2?C.move_multi(u.map(mv)):C.move_double(mv(u[0]),mv(u[1]))):C.move(mv(u));if(o){if(!dbl)log.push({k,u,t});if(!training)bgPush(o);sfx()}}
-async function loop(){const id=++run;while(id==run){await settle(id);if(id!=run)return;if(over())break;const t=C.turn(),p=cfg[t];draw();if(p.t=='h')return;await frame();if(id!=run)return;
+async function loop(){const id=++run;while(id==run){await settle(id);if(id!=run)return;if(C.in_checkmate()&&cfg[C.turn()].t=='l'){try{if(await lvRescue(C.turn()))draw()}catch(e){}if(id!=run)return}if(over())break;const t=C.turn(),p=cfg[t];draw();if(p.t=='h')return;await frame();if(id!=run)return;
  let u=p.t=='m'?await brillMan():p.t=='d'?await dark(p.m,p.l):p.t=='a'?await alien(p.l):p.t=='p'?await patMove(C.fen(),p.l,p.ms):p.t=='y'?await ayano():p.t=='l'?await levy():p.t=='f'?await fischer():p.t=='j'?await jokowi():p.t=='k'?await mahoraga():p.t=='z'?await anies():await ask(C.fen(),p.l,training?120:300,1);if(id!=run)return;if(!u){const am=C.moves({verbose:true});if(!am.length)break;u=am[0].from+am[0].to+(am[0].promotion||'')}play(u);hintMv=null;await sleep(training?20:250)}
  if(id==run){draw();fin()}}
 async function fin(){const mate=C.in_checkmate(),w=mate?(C.turn()=='w'?'b':'w'):null;let n=0;try{bmFin(mate,w)}catch(e){}
@@ -734,7 +752,7 @@ const XL=[
  {id:'d',n:'Dark Bobby Fischer',d:'Defensif atau menyerang, punya memori langkah',img:'dark.png',c:'dk'},
  {id:'a',n:'Witty Alien',d:'Gambit & jebakan, skakmat tercepat',img:'alien.png',c:'al'},
  {id:'y',n:'Ayanokoji',d:'Elo ±2500: pembukaan matang, counter lawan',img:'ayanokoji.jpg',c:'ay'},
- {id:'l',n:'Coach Levy',d:'Elo ±2400 • gambit & Scholar\'s Mate; kalau posisi kalah, laser mata menghapus bidak penyebabnya',img:'levy.jpg',c:'lv'},
+ {id:'l',n:'Coach Levy',d:'Elo ±2500 • gambit & Scholar\'s Mate; kalau posisi kalah, laser mata menghapus bidak penyebabnya',img:'levy.jpg',c:'lv'},
  {id:'k',n:'Mahoraga',d:'Elo mulai 100 (pemula, tapi Ratu tidak digratiskan), +100 tiap langkah lawan; Elo 500 = Stockfish Lv 5, Elo 1000+ = Stockfish Lv maksimal',img:'mahoraga.jpg',c:'mh'},
  {id:'j',n:'Jokowi',d:'Elo 1500+ • semua pion maju ke rank 3 sekaligus, lalu memburu jebakan',img:'jokowi.jpg',c:'jk'},
  {id:'z',n:'Anies Baswedan',d:'Elo 1500, bisa jalan 2 bidak sekaligus',img:'anies.jpg',c:'zn'}];
@@ -778,7 +796,7 @@ function pickPromo(f,t,p){$('pro').classList.remove('on');UI.sel();doMove(f,t,p)
 function tap(q){ctx();if(F)return ftap(q);if(res)return;if(!cfg||over()||cfg[C.turn()].t!='h')return;const pc=C.get(q);
  if(sel){const ms=C.moves({square:sel,verbose:true}).filter(m=>m.to==q);if(ms.length){if(ms[0].promotion){askPromo(sel,q,ms[0].color);return}doMove(sel,q,'q');return}}
  const was=sel;sel=pc&&pc.color==C.turn()?q:null;if(sel&&sel!=was)UI.pick();else if(was&&!sel)UI.drop();draw()}
-const nm=t=>{const p=cfg[t];return p.t=='m'?'Brilliant Man • Elo 4150':p.t=='h'?(cfg.w.t=='h'&&cfg.b.t=='h'?(t=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam'):'Kamu'):p.t=='s'?`Stockfish Lv ${p.l}`:p.t=='a'?'Witty Alien • Gambit & Jebakan':p.t=='p'?`Patricia 5.1 • Lv ${p.l}`:p.t=='y'?'Ayanokoji • Elo ±2500':p.t=='f'?'Bobby Fischer • Elo 2800+':p.t=='j'?'Jokowi • Elo 1500+':p.t=='k'?`Mahoraga • Elo ${mhElo(t)}`:p.t=='l'?'Coach Levy • Elo ±2400':p.t=='z'?'Anies Baswedan • Elo 1500':`Dark Bobby Fischer • ${p.m=='d'?'Defensif':'Menyerang'}`};
+const nm=t=>{const p=cfg[t];return p.t=='m'?'Brilliant Man • Elo 4150':p.t=='h'?(cfg.w.t=='h'&&cfg.b.t=='h'?(t=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam'):'Kamu'):p.t=='s'?`Stockfish Lv ${p.l}`:p.t=='a'?'Witty Alien • Gambit & Jebakan':p.t=='p'?`Patricia 5.1 • Lv ${p.l}`:p.t=='y'?'Ayanokoji • Elo ±2500':p.t=='f'?'Bobby Fischer • Elo 2800+':p.t=='j'?'Jokowi • Elo 1500+':p.t=='k'?`Mahoraga • Elo ${mhElo(t)}`:p.t=='l'?'Coach Levy • Elo ±2500':p.t=='z'?'Anies Baswedan • Elo 1500':`Dark Bobby Fischer • ${p.m=='d'?'Defensif':'Menyerang'}`};
 const ic=t=>`<img src="${({h:'me',s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',z:'anies',m:'brilliant',f:'fischer',j:'jokowi',k:'mahoraga',l:'levy'})[cfg[t].t]}.${({d:'png',a:'png',p:'jpg',y:'jpg',z:'jpg',m:'jpg',f:'jpg',j:'jpg',k:'jpg',l:'jpg'})[cfg[t].t]||'svg'}" alt="">`;
 function setBoard(bd,html){const t=document.createElement('template');t.innerHTML=html;const n=t.content.children;if(bd.children.length!=n.length){bd.innerHTML=html;return}for(let i=0;i<n.length;i++){const a=bd.children[i];if(a.outerHTML!==n[i].outerHTML)a.replaceWith(n[i].cloneNode(true))}}
 const yl=()=>new Promise(r=>setTimeout(r,0)),frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
@@ -1132,7 +1150,7 @@ function fend(kind,c){F.over=true;fdraw();$('ot').textContent=kind=='mate'?'🏆
 // ---- tampilan
 let _bt;function fbanner(t,snd){const e=$('ev');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(_bt);_bt=setTimeout(()=>e.classList.remove('on'),3400);if(snd&&SND[snd])SND[snd]();}
 function pzHtml(p,pop,sty){const base=p.t=='x'?['q','r','b','n','k','p'].find(t=>p.m.includes(t)):p.t;return`<img${sty||''} class="pz${pop?' pop':''}${sty?' sl':''}${p.t=='x'?' fu':''}${p.t=='k'&&!p.main?' sp':''}" src="pieces/${p.c}${base.toUpperCase()}.svg" alt="">`}
-const ENM=E=>E.t=='m'?'Brilliant Man • Elo 4150':E.t=='z'?'Anies Baswedan • Elo 1500':E.t=='y'?'Ayanokoji • Elo ±2500':E.t=='l'?'Coach Levy • Elo ±2400':E.t=='p'?`Patricia 5.1 • Lv ${E.l}`:E.t=='s'?`Stockfish Lv ${E.l}`:E.t=='a'?'Witty Alien':`Dark Bobby Fischer • ${E.m=='a'?'Menyerang':'Defensif'}`;
+const ENM=E=>E.t=='m'?'Brilliant Man • Elo 4150':E.t=='z'?'Anies Baswedan • Elo 1500':E.t=='y'?'Ayanokoji • Elo ±2500':E.t=='l'?'Coach Levy • Elo ±2500':E.t=='p'?`Patricia 5.1 • Lv ${E.l}`:E.t=='s'?`Stockfish Lv ${E.l}`:E.t=='a'?'Witty Alien':`Dark Bobby Fischer • ${E.m=='a'?'Menyerang':'Defensif'}`;
 function fname(c){if(F.eng&&c==F.eng.col)return ENM(F.eng);return F.mode=='bot'?(c==F.bot?'ChatGPT.9999elo':'Kamu'):(c=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam')}
 function fav(c){if(F.eng&&c==F.eng.col){const t=F.eng.t;return`<img src="${({s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',m:'brilliant',f:'fischer'})[t]}.${({s:'svg',p:'jpg',y:'jpg',m:'jpg',f:'jpg'})[t]||'png'}" alt="">`}return`<img src="${F.mode=='bot'&&c==F.bot?'gpt.png':'me.svg'}" alt="">`}
 function fdraw(){if(!F)return;fit();const b=F.b;if(F.mode=='duo'&&F.flip&&!F.over)orient=F.turn;
