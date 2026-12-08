@@ -659,7 +659,7 @@ async function mtScenario(tl,tm){
  MT.over=1;run++;try{await halt()}catch(e){}
  $('ot').textContent='Remis';$('os').innerHTML='Mittens dan Coach Levy saling menembakkan laser raksasa. Papan, bidak, dan semuanya hancur. <b>Hasilnya remis.</b>';$('oan').style.display='none';$('over').classList.add('on')}
 // ===== LIGHT YAGAMI: Death Note. Catat nama lawan (engine), buku ditutup, 40 detik main normal, lawan + raja + buku hancur =====
-var LT={on:0,iv:0,warn:0,dead:0};
+var LT={on:0,iv:0,warn:0,dead:0},LT_SLOW=3;  // tampilan 40 detik, aslinya 40 x LT_SLOW detik
 function ltReset(){clearInterval(LT.iv);LT.on=0;LT.warn=0;LT.dead=0;try{document.querySelectorAll('.ltov,.ltpill,canvas.ltcv2,.mtbb').forEach(x=>x.remove());for(const c of['ctop','cbot']){const pn=$(c);pn.style.filter='';pn.style.transition='';const a=pn.querySelector('.av');if(a){a.getAnimations().forEach(x=>x.cancel());a.style.visibility='';a.style.filter=''}}
  document.querySelectorAll('#bd .s img').forEach(i=>{i.style.visibility='';i.style.filter='';i.getAnimations().forEach(a=>a.cancel())})}catch(e){}}
 function ltPair(){if(!cfg)return null;for(const lc of['w','b']){const oc=lc=='w'?'b':'w';if(cfg[lc]&&cfg[oc]&&cfg[lc].t=='i'&&cfg[oc].t!='h'&&cfg[oc].t!='i')return{lc,oc}}return null}
@@ -696,11 +696,11 @@ async function ltIntro(){const pr=ltPair();if(!pr)return;LT.on=1;const name=ltNa
  try{avO.animate([{transform:'translate(0,0)'},{transform:'translate(-3px,1px)'},{transform:'translate(3px,-1px)'},{transform:'translate(-2px,0)'},{transform:'translate(0,0)'}],{duration:450})}catch(e){}ltSnd(60,0,.25,'sine',.5,35);await sleep(500);
  ltSnd(70,0,.35,'square',.2,35);ltPose(ov,false);await sleep(1450);
  bk.style.transform='rotateX(16deg) scale(.5)';ov.style.opacity=0;await sleep(600);ov.remove();avL.getAnimations().forEach(a=>a.cancel());
- await mtBubble(pr.lc,'40 DETIK',1700,'#e8e8ee');ltTimer(pr)}
-function ltTimer(pr){const end=Date.now()+40000,pill=document.createElement('div');pill.className='ltpill';
+ await mtBubble(pr.lc,'40 SECONDS',1700,'#e8e8ee');ltTimer(pr)}
+function ltTimer(pr){const end=Date.now()+40000*LT_SLOW,pill=document.createElement('div');pill.className='ltpill';
  pill.style.cssText='position:fixed;z-index:99970;pointer-events:none;padding:3px 9px;border-radius:10px;background:rgba(0,0,0,.85);border:1px solid #888;color:#eee;font:700 12px/1 system-ui,sans-serif;letter-spacing:.08em';document.body.appendChild(pill);
  LT.iv=setInterval(()=>{if(LT.dead)return;if($('over').classList.contains('on')||!$('game').classList.contains('on')||!cfg){ltReset();return}
-  const left=end-Date.now(),r=mtPanel(pr.lc).getBoundingClientRect(),av=mtAv(pr.oc);pill.style.left=(r.right-74)+'px';pill.style.top=(r.top+r.height/2-10)+'px';pill.textContent='0:'+String(Math.max(0,Math.ceil(left/1000))).padStart(2,'0');
+  const left=(end-Date.now())/LT_SLOW,r=mtPanel(pr.lc).getBoundingClientRect(),av=mtAv(pr.oc);pill.style.left=(r.right-74)+'px';pill.style.top=(r.top+r.height/2-10)+'px';pill.textContent='0:'+String(Math.max(0,Math.ceil(left/1000))).padStart(2,'0');
   if(left<=5000){pill.style.borderColor='#e02020';pill.style.color='#ff5a5a';av.style.filter=`grayscale(${(5000-left)/6000})`;if(!LT.warn){LT.warn=1;try{av.animate([{transform:'translate(0,0)'},{transform:'translate(-2px,1px)'},{transform:'translate(2px,-1px)'}],{duration:90,iterations:Infinity})}catch(e){}ltSnd(60,0,.2,'sine',.5,35)}}
   if(left<=0){clearInterval(LT.iv);ltDeath(pr,pill)}},200)}
 async function ltDeath(pr,pill){if(LT.dead)return;LT.dead=1;run++;try{await halt()}catch(e){}
@@ -733,7 +733,7 @@ async function ltDeath(pr,pill){if(LT.dead)return;LT.dead=1;run++;try{await halt
   await anim(1700,k=>{g.clearRect(0,0,W,H);for(const p of shards){p.x+=p.vx;p.y+=p.vy;p.vy+=.34;p.vx*=.99;p.rot+=p.vr;g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.globalAlpha=Math.max(0,1-k*.95);g.fillStyle=p.col;g.beginPath();g.moveTo(-p.s,-p.s*.6);g.lineTo(p.s,0);g.lineTo(-p.s*.3,p.s);g.closePath();g.fill();g.restore()}});
   ov.remove();document.querySelectorAll('.ltov').forEach(x=>x.remove());
  }finally{cv.remove();pill.remove()}
- await mtBubble(pr.lc,'Seperti yang kuduga.',2200,'#e8e8ee');
+ await mtBubble(pr.lc,'Just as I expected.',2200,'#e8e8ee');
  run++;$('ot').textContent='Light Yagami menang';$('os').innerHTML='<b>'+name+'</b> tercatat di Death Note. Tepat 40 detik kemudian, dia hancur bersama rajanya.';$('oan').style.display='none';$('over').classList.add('on')}
 async function levy(){const t=C.turn(),f=C.fen(),L=C.moves({verbose:true}),mu=o=>o.from+o.to+(o.promotion||'');if(!L.length)return null;if(L.length==1)return mu(L[0]);await yl();
  const mm=mateMove();if(mm){say(mm.n==1?'Skakmat. Chess is easy.':'Skakmat dalam 2 langkah. GG.');return mm.u}
