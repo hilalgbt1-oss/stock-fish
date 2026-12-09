@@ -513,22 +513,22 @@ function askL(fen,ms,elo){return new Promise(r=>{lines={};D={};pvN=1;res=r;W.pos
 function lvBook(){const hs=C.history({verbose:true}).map(m=>m.from+m.to+(m.promotion||'')),lg=C.moves({verbose:true}).map(m=>m.from+m.to+(m.promotion||'')),c=[];
  for(const ln of(C.turn()=='w'?LVW:LVK)){const a=ln.split(' ');if(a.length>hs.length&&hs.every((x,i)=>a[i]==x)&&lg.includes(a[hs.length]))c.push(a[hs.length])}
  return c.length?c[Math.floor(Math.random()*c.length)]:null}
-function lvFire(t,sq){return new Promise(async done=>{try{
+function lvFire(t,sq,col,col2){const C1=col||'#ff1e1e',C2=col2||'#fff';return new Promise(async done=>{try{
  const top=orient=='w'?'b':'w',pan=$(t==top?'ctop':'cbot'),av=pan.querySelector('.av img')||pan.querySelector('.av'),ar=av.getBoundingClientRect(),
   fl=sq.charCodeAt(0)-97,R=8-(+sq[1]),r=orient=='w'?R:7-R,c=orient=='w'?fl:7-fl,cell=$('bd').querySelectorAll('.s')[r*8+c];
  if(!cell){done();return}
  const cr=cell.getBoundingClientRect(),tx=cr.left+cr.width/2,ty=cr.top+cr.height/2,ey=ar.top+ar.height*.41,ex=[ar.left+ar.width*.42,ar.left+ar.width*.59],len=Math.hypot(tx-ex[0],ty-ey)+30;
  const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;pointer-events:none';
  d.innerHTML=`<svg width="100%" height="100%" style="position:absolute;inset:0"><defs><filter id="lzg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>`+
-  ex.map(x=>`<line class="lzl" x1="${x}" y1="${ey}" x2="${tx}" y2="${ty}" stroke="#ff1e1e" stroke-width="10" stroke-linecap="round" filter="url(#lzg)" style="stroke-dasharray:${len}"/><line class="lzl" x1="${x}" y1="${ey}" x2="${tx}" y2="${ty}" stroke="#fff" stroke-width="3" stroke-linecap="round" style="stroke-dasharray:${len}"/><circle cx="${x}" cy="${ey}" r="6" fill="#ff3030" filter="url(#lzg)"/>`).join('')+
-  `<circle id="lzc" cx="${tx}" cy="${ty}" r="2" fill="#fff" stroke="#ff2a2a" stroke-width="4" opacity="0"/></svg>`;
+  ex.map(x=>`<line class="lzl" x1="${x}" y1="${ey}" x2="${tx}" y2="${ty}" stroke="${C1}" stroke-width="10" stroke-linecap="round" filter="url(#lzg)" style="stroke-dasharray:${len}"/><line class="lzl" x1="${x}" y1="${ey}" x2="${tx}" y2="${ty}" stroke="${C2}" stroke-width="3" stroke-linecap="round" style="stroke-dasharray:${len}"/><circle cx="${x}" cy="${ey}" r="6" fill="${C1}" filter="url(#lzg)"/>`).join('')+
+  `<circle id="lzc" cx="${tx}" cy="${ty}" r="2" fill="#fff" stroke="${C1}" stroke-width="4" opacity="0"/></svg>`;
  document.body.appendChild(d);try{noise(0,.2,.9,3500);tone(1500,0,.3,'sawtooth',.3,180);tone(90,.05,.3,'sine',.4,50)}catch(e){}
  const pz=cell.querySelector('img'),A=(el,k,o)=>{try{return el.animate(k,o).finished}catch(e){return sleep(o.duration)}};
  await Promise.all([...d.querySelectorAll('.lzl')].map(l=>A(l,[{strokeDashoffset:len},{strokeDashoffset:0}],{duration:110,fill:'forwards'})));
  const jobs=[A(d.querySelector('#lzc'),[{r:2,opacity:1},{r:cr.width*.75,opacity:0}],{duration:390,fill:'forwards'})];
  if(pz)jobs.push(A(pz,[{filter:'brightness(1)',transform:'scale(1)',opacity:1},{filter:'brightness(4) sepia(1) hue-rotate(-30deg) saturate(8)',transform:'scale(1.2)',opacity:1,offset:.45},{filter:'brightness(6)',transform:'scale(.2)',opacity:0}],{duration:390,fill:'forwards'}));
  await Promise.all(jobs);d.remove()}catch(e){}done()})}
-async function lvLaser(t,f,sc,elo){const o=t=='w'?'b':'w',fp=f.split(' '),b=C.board(),cd=[];
+async function lvLaser(t,f,sc,elo,mode){const o=t=='w'?'b':'w',fp=f.split(' '),b=C.board(),cd=[];
  // bidak lawan yang mengancam memakan bidak Levy (pion pengancam diprioritaskan)
  const thr=new Set();try{const a=f.split(' ');a[1]=o;a[3]='-';for(const m of new Chess(a.join(' ')).moves({verbose:true}))if(m.captured&&(MHV[m.captured]>=3||MHV[m.captured]>=MHV[m.piece]))thr.add(m.from)}catch(e){}
  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(!p||p.color!=o||p.type=='k')continue;const sq='abcdefgh'[c]+(8-r);
@@ -536,13 +536,13 @@ async function lvLaser(t,f,sc,elo){const o=t=='w'?'b':'w',fp=f.split(' '),b=C.bo
   try{const g=new Chess(f);g.remove(sq);const a=g.fen().split(' ');a[3]='-';const b2=a.slice();b2[1]=o;
    if(new Chess(b2.join(' ')).in_check())continue;const fen2=a.join(' ');if(!new Chess(fen2).moves().length)continue;cd.push({sq,p,fen2,th:thr.has(sq)})}catch(e){}}
  const ev=async ls=>{let best=null,bs=-1e9;for(const x of ls){await askL(x.fen2,70,0);const l=Object.values(lines)[0],raw=l?l.sc:-1e4,v=raw+(x.th?60:0);if(v>bs){bs=v;best=x;x.raw=raw}}return best};
- let pick=null;
+ let pick=null;const rnd=mode=='cat';if(rnd&&cd.length)pick=cd[Math.floor(Math.random()*cd.length)];
  const pw=cd.filter(x=>x.p.type=='p');
- if(pw.length){const bp=await ev(pw);if(bp&&bp.raw>=sc+25)pick=bp}          // pion dulu
- if(!pick&&sc<=-150){const bo=await ev(cd.filter(x=>x.p.type!='p'));if(bo&&bo.raw>=sc+80)pick=bo}   // baru bidak lain kalau benar-benar kalah
+ if(!rnd&&pw.length){const bp=await ev(pw);if(bp&&bp.raw>=sc+25)pick=bp}          // pion dulu
+ if(!rnd&&!pick&&sc<=-150){const bo=await ev(cd.filter(x=>x.p.type!='p'));if(bo&&bo.raw>=sc+80)pick=bo}   // baru bidak lain kalau benar-benar kalah
  if(!pick)return null;
- say(pick.p.type=='p'?'Mata laser aktif. Pion dulu.':'Posisiku kalah… mata laser, aktif.');
- await lvFire(t,pick.sq);if(!lvRebase(pick.fen2))return null;LV.cnt=(LV.cnt|0)+1;LV.at=C.history().length;draw();
+ say(rnd?'Meow. Mata laser coklat, aktif.':pick.p.type=='p'?'Mata laser aktif. Pion dulu.':'Posisiku kalah… mata laser, aktif.');
+ await lvFire(t,pick.sq,rnd?'#8b5a2b':null,rnd?'#f1d3a6':null);if(!lvRebase(pick.fen2))return null;LV.cnt=(LV.cnt|0)+1;LV.at=C.history().length;draw();
  try{await mgHit(o,1)}catch(e){}if(MG.over){const lg0=C.moves({verbose:true});return lg0.length?lg0[0].from+lg0[0].to+(lg0[0].promotion||''):null}
  say('Laser mengenai '+NAMES[pick.p.type].toLowerCase()+' di '+pick.sq+(pick.th?' (pengancam)':'')+'. Bidak itu hilang. Lanjut.');
  const bm=await askL(C.fen(),450,elo||2000),lg=C.moves({verbose:true});
@@ -580,7 +580,7 @@ async function lvPlan(f,t){if(!LV.pl){const ks=Object.keys(LVPL[t]);LV.pn=ks[Mat
 var MT={stop:0,big:0,over:0};
 async function mittens(){const f=C.fen(),L=C.moves({verbose:true}),mu=o=>o.from+o.to+(o.promotion||'');if(!L.length)return null;if(L.length==1)return mu(L[0]);await yl();
  const mm=mateMove();if(mm)return mm.u;
- {const tt=C.turn(),op=tt=='w'?'b':'w',hl=C.history().length;if(cfg&&cfg[op]&&cfg[op].t=='g'&&hl>=8){await askL(f,140,0);const x=Object.values(lines)[0],sc=x?x.sc:0;if(sc<=100){const z=await lvLaser(tt,f,sc,3000);if(z)return z}}}
+ {const tt=C.turn(),op=tt=='w'?'b':'w',hl=C.history().length;if(cfg&&cfg[op]&&cfg[op].t=='g'&&hl>=2&&Math.random()<.8){const z=await lvLaser(tt,f,0,3000,'cat');if(z)return z}}
  const bm=await askL(f,1200,3000);return bm&&L.some(o=>mu(o)==bm)?bm:mu(L[0])}
 const mtPanel=c=>$(c==(orient=='w'?'b':'w')?'ctop':'cbot');
 const mtAv=c=>{const p=mtPanel(c);return p.querySelector('.av')||p};
@@ -755,19 +755,33 @@ async function magnus(){const f=C.fen(),L=C.moves({verbose:true}),mu=o=>o.from+o
 function mgReset(){clearInterval(MG.gl);MG.ph=1;MG.hits=0;MG.over=0;MG.gl=0;try{const bd=$('bd');bd.style.filter='';bd.style.transition='';bd.classList.remove('dead');document.querySelectorAll('.mgblood,.mggl').forEach(x=>x.remove())}catch(e){}}
 const MGF=['','brightness(.85)','brightness(.62) contrast(1.1)','brightness(.42) contrast(1.25) saturate(.7)'];
 // papan glitch: makin sering di tiap fase
+function mgStatic(ph){const R=$('bd').getBoundingClientRect(),c=document.createElement('canvas');c.className='mggl';c.width=96;c.height=96;
+ c.style.cssText=`position:fixed;left:${R.left}px;top:${R.top}px;width:${R.width}px;height:${R.height}px;z-index:99961;pointer-events:none;opacity:${.16+ph*.1};image-rendering:pixelated;mix-blend-mode:screen`;
+ const x=c.getContext('2d'),im=x.createImageData(96,96);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}x.putImageData(im,0,0);document.body.appendChild(c);setTimeout(()=>c.remove(),90+ph*25)}
+// glitch hitam-putih seperti TV rusak: bergaris, bergeser, noise statis
 function mgGlitchOnce(ph){const bd=$('bd'),R=bd.getBoundingClientRect(),base=MGF[ph-1]||'';
- try{bd.animate([{transform:'none',filter:base||'none'},{transform:`translate(${-4*ph}px,0) skewX(${3+ph}deg)`,filter:`${base} hue-rotate(90deg) contrast(1.6)`},{transform:`translate(${3*ph}px,2px)`,filter:`${base} hue-rotate(-70deg) saturate(2.2)`},{transform:'none',filter:base||'none'}],{duration:120+ph*30})}catch(e){}
- for(let i=0;i<ph+1;i++){const d=document.createElement('div');d.className='mggl';const y=R.top+Math.random()*R.height,h=3+Math.random()*(8+ph*4);d.style.cssText=`position:fixed;left:${R.left}px;width:${R.width}px;top:${y}px;height:${h}px;z-index:99960;pointer-events:none;background:${Math.random()<.5?'rgba(255,0,70,.38)':'rgba(0,220,255,.32)'};mix-blend-mode:screen;transform:translateX(${(Math.random()-.5)*30}px)`;document.body.appendChild(d);setTimeout(()=>d.remove(),110+Math.random()*90)}
- try{tone(2200+Math.random()*1500,0,.05,'square',.08,300)}catch(e){}}
+ try{bd.animate([{transform:'none',filter:base||'none'},{transform:`translate(${-4*ph}px,0) skewX(${3+ph}deg)`,filter:`${base} grayscale(1) contrast(1.7)`},{transform:`translate(${3*ph}px,2px)`,filter:`${base} grayscale(1) invert(.9)`},{transform:'none',filter:base||'none'}],{duration:120+ph*30})}catch(e){}
+ for(let i=0;i<ph+1;i++){const d=document.createElement('div');d.className='mggl';const y=R.top+Math.random()*R.height,h=2+Math.random()*(6+ph*4),w=Math.random()<.5;d.style.cssText=`position:fixed;left:${R.left}px;width:${R.width}px;top:${y}px;height:${h}px;z-index:99960;pointer-events:none;background:${w?'rgba(255,255,255,.6)':'rgba(0,0,0,.75)'};transform:translateX(${(Math.random()-.5)*34}px)`;document.body.appendChild(d);setTimeout(()=>d.remove(),100+Math.random()*90)}
+ mgStatic(ph);try{tone(2200+Math.random()*1500,0,.05,'square',.08,300);noise(0,.08,.12,3000)}catch(e){}}
 function mgGl(){clearInterval(MG.gl);MG.gl=setInterval(()=>{if(MG.over||!$('game').classList.contains('on'))return;const ph=MG.ph;if(ph<2)return;if(Math.random()<(ph==2?.07:ph==3?.17:.45))mgGlitchOnce(ph)},400)}
 function mgImg(o,ph){const im=mtAv(o).querySelector('img');if(!im)return;im.src='magnus'+ph+'.jpg';try{im.animate([{filter:'brightness(4)',transform:'scale(1.2)'},{filter:'brightness(1)',transform:'scale(1)'}],{duration:450})}catch(e){}}
+// ucapan Magnus: gelembung di sebelah avatar (avatar tetap terlihat), diputar dengan suara
+function mgSay(o,txt,file,col){return new Promise(async res=>{
+ const pn=mtPanel(o).getBoundingClientRect(),av=mtAv(o).getBoundingClientRect(),d=document.createElement('div');d.className='mtbb';const left=av.right+10;
+ d.style.cssText=`position:fixed;left:${left}px;top:${pn.top+2}px;width:${pn.right-left-6}px;height:${pn.height-4}px;z-index:99998;display:flex;align-items:center;justify-content:center;padding:4px 10px;box-sizing:border-box;background:rgba(8,8,10,.95);border:1px solid #d4d4da;border-radius:12px;color:${col||'#fff'};font:600 ${Math.max(12,Math.min(15,pn.height*.26))}px/1.25 system-ui,sans-serif;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none`;
+ d.innerHTML=txt+'<i style="position:absolute;left:-7px;top:50%;margin-top:-6px;border:6px solid transparent;border-right-color:#d4d4da;border-left:0"></i>';
+ document.body.appendChild(d);requestAnimationFrame(()=>d.style.opacity=1);
+ let ms=Math.max(1800,txt.length*70);
+ if(file&&!MUTE){try{const a=new Audio(file);MG.aud=a;await new Promise(r=>{let ok=false;const fin=()=>{if(!ok){ok=true;r()}};a.onended=fin;a.onerror=fin;a.onloadedmetadata=()=>{ms=Math.max(ms,a.duration*1000)};a.play().then(()=>setTimeout(fin,Math.max(ms,3500)+1500)).catch(()=>setTimeout(fin,ms))})}catch(e){await sleep(ms)}}
+ else{try{tone(80,0,.9,'sawtooth',.3,45);noise(0,.5,.3,500)}catch(e){}await sleep(ms)}
+ await sleep(500);d.style.opacity=0;setTimeout(()=>{d.remove();res()},250)})}
 async function mgHit(o,n){if(!cfg||!cfg[o]||cfg[o].t!='g'||MG.over)return;MG.hits+=n;const ph=MG.hits>=10?4:MG.hits>=5?3:MG.hits>=1?2:1;while(MG.ph<ph&&!MG.over){MG.ph++;await mgPhase(o,MG.ph)}}
 async function mgPhase(o,ph){const opp=o=='w'?'b':'w',cat=cfg[opp]&&cfg[opp].t=='c',bd=$('bd');
  mgImg(o,ph);bd.style.transition='filter 1.2s';bd.style.filter=MGF[ph-1];mgGl();for(let i=0;i<3;i++)setTimeout(()=>mgGlitchOnce(ph),i*140);
  try{tone(70,0,.6,'sawtooth',.3,40);noise(0,.5,.4,900)}catch(e){}
- if(ph==2)await mtBubble(o,cat?'Why can a cat shoot lasers?':'Why can a chess coach shoot lasers?',2800,'#e8e8ee');
- else if(ph==3)await mtBubble(o,"I already beat Stockfish. No way I lose to a cheater like you.",4200,'#d9d9de');
- else if(ph==4){await mtBubble(o,'fuck you',1900,'#ff2a2a');await mgFinale(o)}}
+ if(ph==2)await(cat?mgSay(o,'Why can a cat shoot lasers?','magnus_cat.mp3'):mgSay(o,'Why can a chess coach shoot lasers?','magnus_coach.mp3'));
+ else if(ph==3)await mgSay(o,'I already beat Stockfish. No way I lose to a cheater like you.','magnus_stockfish.mp3');
+ else if(ph==4){await mgSay(o,'fuck you',null,'#ffffff');await mgFinale(o)}}
 function mgBlood(txt){const card=$('ot').parentElement.getBoundingClientRect(),d=document.createElement('div');d.className='mgblood';
  d.style.cssText=`position:fixed;left:0;width:100%;top:${Math.max(8,card.top-92)}px;z-index:100000;pointer-events:none;text-align:center;font:italic 900 ${Math.min(46,innerWidth*.12)}px/1 Georgia,'Times New Roman',serif;color:#a30000;letter-spacing:.04em;text-shadow:0 2px 0 #5a0000,0 0 14px rgba(255,0,0,.55),0 4px 10px rgba(0,0,0,.9)`;
  d.innerHTML=[...txt].map(c=>c==' '?'<span style="display:inline-block;width:.35em"></span>':`<span style="position:relative;display:inline-block">${c}<i class="mgd" style="position:absolute;left:50%;top:78%;width:.09em;height:0;margin-left:-.045em;background:linear-gradient(#b00,#600);border-radius:0 0 .05em .05em"></i></span>`).join('');
