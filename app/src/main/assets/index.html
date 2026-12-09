@@ -779,7 +779,7 @@ async function mgPhase(o,ph){const opp=o=='w'?'b':'w',cat=cfg[opp]&&cfg[opp].t==
  try{tone(70,0,.6,'sawtooth',.3,40);noise(0,.5,.4,900)}catch(e){}
  if(ph==2)await(cat?mgSay(o,'Why can a cat shoot lasers?','magnus_cat.mp3'):mgSay(o,'Why can a chess coach shoot lasers?','magnus_coach.mp3'));
  else if(ph==3)await mgSay(o,'I already beat Stockfish. No way I lose to a cheater like you.','magnus_stockfish.mp3');
- else if(ph==4){await mgSay(o,'fuck you',null,'#ffffff');await mgFinale(o)}}
+ else if(ph==4){await mgSay(o,'fuck you','magnus_fuckyou.mp3','#ffffff');await mgFinale(o)}}
 function mgBlood(txt){const card=$('ot').parentElement.getBoundingClientRect(),d=document.createElement('div');d.className='mgblood';
  d.style.cssText=`position:fixed;left:0;width:100%;top:${Math.max(8,card.top-92)}px;z-index:100000;pointer-events:none;text-align:center;font:italic 900 ${Math.min(46,innerWidth*.12)}px/1 Georgia,'Times New Roman',serif;color:#a30000;letter-spacing:.04em;text-shadow:0 2px 0 #5a0000,0 0 14px rgba(255,0,0,.55),0 4px 10px rgba(0,0,0,.9)`;
  d.innerHTML=[...txt].map(c=>c==' '?'<span style="display:inline-block;width:.35em"></span>':`<span style="position:relative;display:inline-block">${c}<i class="mgd" style="position:absolute;left:50%;top:78%;width:.09em;height:0;margin-left:-.045em;background:linear-gradient(#b00,#600);border-radius:0 0 .05em .05em"></i></span>`).join('');
@@ -802,14 +802,17 @@ async function mgFinale(o){MG.over=1;run++;try{await halt()}catch(e){}
   await anim(5000,k=>{clr();g.globalCompositeOperation='lighter';const RR=Math.max(W,H)*.7;for(const p of parts){const u=(k*3*p.s+p.o)%1,rr=RR*p.r*Math.pow(1-u,1.6);g.fillStyle=`rgba(80,160,255,${.2+.6*u})`;g.beginPath();g.arc(S.x+Math.cos(p.a)*rr,S.y+Math.sin(p.a)*rr,1.2+2.5*u,0,6.283);g.fill()}
    const ar=24+Math.min(1,k)*cell*1.8,ag=g.createRadialGradient(S.x,S.y,2,S.x,S.y,ar);ag.addColorStop(0,'rgba(255,255,255,.95)');ag.addColorStop(.4,'rgba(70,150,255,.6)');ag.addColorStop(1,'rgba(40,100,255,0)');g.fillStyle=ag;g.beginPath();g.arc(S.x,S.y,ar,0,6.283);g.fill();g.globalCompositeOperation='source-over';
    bd.style.transform=`translate(${(Math.random()-.5)*4*k}px,${(Math.random()-.5)*4*k}px)`;if(Math.random()<.02)mgGlitchOnce(4)});
-  // 1b) laser kanan ke kiri lalu kiri ke kanan: hancurkan foto + nama lawan (Mittens / Coach)
-  {const opp=o=='w'?'b':'w',P=mtPanel(opp),PR=P.getBoundingClientRect(),py=PR.top+PR.height/2,bh=Math.max(34,PR.height*.95),kids=[...P.children],gone=new Set();
-   const boom=el=>{const r=el.getBoundingClientRect();for(let j=0;j<10;j++)deb.push({x:r.left+Math.random()*r.width,y:r.top+Math.random()*r.height,vx:(Math.random()-.5)*7,vy:(Math.random()-.9)*6,s:2+Math.random()*4,l:1});try{el.animate([{opacity:1,filter:'brightness(1)',transform:'scale(1)'},{opacity:1,filter:'brightness(6) hue-rotate(180deg)',transform:'scale(1.12)',offset:.35},{opacity:0,filter:'brightness(8) blur(3px)',transform:'scale(.1)'}],{duration:380,fill:'forwards'})}catch(e){el.style.visibility='hidden'}};
-   const bm=(x0,x1)=>{g.save();g.globalCompositeOperation='lighter';const gr=g.createLinearGradient(0,py-bh/2,0,py+bh/2);gr.addColorStop(0,'rgba(20,80,255,0)');gr.addColorStop(.3,'rgba(40,120,255,.7)');gr.addColorStop(.5,'rgba(200,230,255,1)');gr.addColorStop(.7,'rgba(40,120,255,.7)');gr.addColorStop(1,'rgba(20,80,255,0)');g.shadowColor='rgb(60,140,255)';g.shadowBlur=22;g.fillStyle=gr;g.fillRect(Math.min(x0,x1),py-bh/2,Math.abs(x1-x0),bh);g.restore()};
-   snd(900,0,1.5,'sawtooth',.35,140);nz(0,1.5,.4,2600);
-   await anim(800,k=>{clr();const x=W-W*k;bm(W,x);for(const c of kids){const r=c.getBoundingClientRect();if(!gone.has(c)&&r.left+r.width/2>=x){gone.add(c);boom(c)}}drawDeb()});
-   await anim(700,k=>{clr();const x=W*k;bm(0,x);drawDeb()});
-   kids.forEach(c=>{try{c.style.visibility='hidden'}catch(e){}});
+  // 1b) laser dari Magnus mengarah ke lawan, menyapu kanan ke kiri: nama hancur dulu sampai ke gambar, lalu balik kiri ke kanan
+  {const opp=o=='w'?'b':'w',P=mtPanel(opp),PR=P.getBoundingClientRect(),ty=PR.top+PR.height/2,kids=[...P.children],rects=kids.map(c=>c.getBoundingClientRect()),bw=Math.max(14,PR.height*.34);
+   const beam=(tx)=>{const ang=Math.atan2(ty-S.y,tx-S.x),len=Math.hypot(tx-S.x,ty-S.y);g.save();g.translate(S.x,S.y);g.rotate(ang);g.globalCompositeOperation='lighter';const gr=g.createLinearGradient(0,-bw/2,0,bw/2);gr.addColorStop(0,'rgba(20,80,255,0)');gr.addColorStop(.3,'rgba(40,120,255,.7)');gr.addColorStop(.5,'rgba(210,235,255,1)');gr.addColorStop(.7,'rgba(40,120,255,.7)');gr.addColorStop(1,'rgba(20,80,255,0)');g.shadowColor='rgb(60,140,255)';g.shadowBlur=18;g.fillStyle=gr;g.fillRect(0,-bw/2,len,bw);g.restore();
+    g.save();g.globalCompositeOperation='lighter';const hg=g.createRadialGradient(tx,ty,1,tx,ty,bw*1.4);hg.addColorStop(0,'rgba(255,255,255,.95)');hg.addColorStop(1,'rgba(60,140,255,0)');g.fillStyle=hg;g.beginPath();g.arc(tx,ty,bw*1.4,0,6.283);g.fill();g.restore()};
+   const spark=tx=>{for(let j=0;j<3;j++)deb.push({x:tx,y:ty+(Math.random()-.5)*PR.height*.7,vx:(Math.random()-.5)*7,vy:(Math.random()-.9)*6,s:2+Math.random()*4,l:1})};
+   // bagian yang sudah terkena laser (dari sisi kanan) menghilang pelan-pelan
+   const burn=tx=>kids.forEach((c,i)=>{const r=rects[i],h=Math.max(0,Math.min(r.width,r.right-tx));c.style.clipPath=h>0?`inset(0 ${h}px 0 0)`:'';if(h>0&&h<r.width)c.style.filter='brightness(2.2) contrast(1.3)';else c.style.filter=''});
+   snd(900,0,2.2,'sawtooth',.3,140);nz(0,2.2,.3,2600);
+   await anim(1500,k=>{clr();const tx=PR.right-(PR.right-PR.left)*k;beam(tx);burn(tx);spark(tx);drawDeb()});
+   kids.forEach(c=>{c.style.visibility='hidden';c.style.clipPath='';c.style.filter=''});
+   await anim(600,k=>{clr();const tx=PR.left+(PR.right-PR.left)*k;beam(tx);spark(tx);drawDeb()});
    await anim(300,k=>{clr();drawDeb()})}
   // 2) laser biru menutupi seluruh papan
   const ang=Math.atan2(cy-S.y,cx-S.x),ca=Math.cos(ang),sa=Math.sin(ang),wB=R.width*1.7,Len=Math.hypot(W,H)*1.4,killed=new Set();
