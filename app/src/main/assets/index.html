@@ -866,12 +866,12 @@ var SANSC=null,SANSK=null,SN={t:0,cd:0};
 const psrc=p=>SANSC&&p.type=='p'&&p.color==SANSC?'sans_pawn.png':`pieces/${p.color}${p.type.toUpperCase()}.svg`;
 const sansImg=(()=>{const i=new Image();i.src='sans_blaster.png';return i})();
 function sqXY(q){const R=$('bd').getBoundingClientRect(),cell=R.width/8,f=q.charCodeAt(0)-97,r=8-+q[1],c=orient=='w'?f:7-f,rr=orient=='w'?r:7-r;return{x:R.left+(c+.5)*cell,y:R.top+(rr+.5)*cell,cell}}
-function sansMissFx(o){const a=sqXY(o.from);try{tone(1500,0,.07,'square',.1,700);setTimeout(()=>tone(2200,0,.09,'square',.09,900),70)}catch(e){}
+function sansMissFx(o){const a=sqXY(o.from);const MA=sansPlay('sans_miss.mp3',1);if(!MA){try{tone(1500,0,.07,'square',.1,700);setTimeout(()=>tone(2200,0,.09,'square',.09,900),70)}catch(e){}}
  const d=document.createElement('div');d.className='sansmiss';d.textContent='MISS';d.style.left=a.x+'px';d.style.top=(a.y-a.cell*.35)+'px';d.style.fontSize=Math.max(15,a.cell*.42)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1150)}
 // --- Sans v3: 5 Gaster Blaster sekaligus, lempar tulang (3 hati per bidak) ---
 var SB=[],_shk='',_shv={};
 function sansHP(){const k=C.history().length+':'+SB.length+':'+C.fen();if(k==_shk)return _shv;const h=C.history({verbose:true}),hp={};
- for(let i=0;i<=h.length;i++){for(const x of SB)if(x.n==i)hp[x.sq]=(hp[x.sq]===undefined?3:hp[x.sq])-1;
+ for(let i=0;i<=h.length;i++){for(const x of SB)if(x.n==i){if(x.mv){const v=hp[x.mv[0]];delete hp[x.mv[0]];if(v!==undefined)hp[x.mv[1]]=v;else delete hp[x.mv[1]]}else hp[x.sq]=(hp[x.sq]===undefined?3:hp[x.sq])-1}
   if(i<h.length){const m=h[i],v=hp[m.from];delete hp[m.from];if(v!==undefined)hp[m.to]=v;else delete hp[m.to]}}
  _shk=k;_shv=hp;return hp}
 function sansHeart(p,q){if(!SANSC||!p||p.color==SANSC||p.type=='k')return'';const v=sansHP()[q],n=v===undefined?3:v;if(n<=0)return'';return`<span class="hrt">${'♥'.repeat(n)}<i>${'♥'.repeat(3-n)}</i></span>`}
@@ -979,6 +979,52 @@ function sansMateMove(sc){if(!sansT)sansT=new Chess();const T=sansT;T.set_sans(s
   const sc3=((all&&R.length)?2e5:worst)-(SMV[smk(f1)]||0)*4000;if(sc3>bs){bs=sc3;best=m}}
  if(best){T.load(f0);T.move(mk(best));const k=smk(T.fen());SMV[k]=(SMV[k]||0)+1}
  T.load(f0);return best}
+// ===== BLUE SOUL: Raja Sans terkepung & pasti skakmat -> bidak pemberi skak dibanting/terpental ke pinggir papan =====
+function sansEdgeCands(fenS,ck,K,t){const g=new Chess(fenS),occ=new Set();const b=g.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c])occ.add('abcdefgh'[c]+(8-r));
+ const f0=ck.f,r0=ck.r,vx=f0-K.f,vy=r0-K.r,vl=Math.hypot(vx,vy)||1,out=[];
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){if(!(c==0||c==7||r==0||r==7))continue;const q='abcdefgh'[c]+(8-r);if(occ.has(q))continue;if(ck.t=='p'&&(r==0||r==7))continue;
+  const dx=c-f0,dy=r-r0,dl=Math.hypot(dx,dy)||1,dot=(dx*vx+dy*vy)/(dl*vl);out.push({q,sc:dot*10+dl*.6+Math.hypot(c-K.f,r-K.r)*.4})}
+ return out.sort((a,b)=>b.sc-a.sc).slice(0,7)}
+async function sansBlueFx(items){
+ const bd=$('bd'),cells=[...bd.querySelectorAll('.s')],R=bd.getBoundingClientRect(),cell=R.width/8,sn=(...a)=>{try{tone(...a)}catch(e){}};
+ const idx=q=>{const f=q.charCodeAt(0)-97,r=8-+q[1],c=orient=='w'?f:7-f,rr=orient=='w'?r:7-r;return rr*8+c};
+ const els=items.map(it=>{const el=cells[idx(it.from)],im=el&&el.querySelector('img.pz'),A=sqXY(it.from),B=sqXY(it.to);
+  const h=document.createElement('div');h.textContent='♥';h.style.cssText=`position:fixed;left:${A.x}px;top:${A.y}px;transform:translate(-50%,-50%) scale(.2);z-index:99994;pointer-events:none;font:900 ${cell*.9}px/1 system-ui;color:#1e6bff;text-shadow:0 0 14px #1e9bff,0 0 30px #1e6bff;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .2s`;document.body.appendChild(h);requestAnimationFrame(()=>h.style.transform='translate(-50%,-50%) scale(1)');
+  if(im){im.style.zIndex=30;im.style.position='relative';im.style.filter='drop-shadow(0 0 7px #1e9bff) sepia(1) saturate(7) hue-rotate(170deg) brightness(1.15)'}
+  return{im,h,dx:B.x-A.x,dy:B.y-A.y}});
+ sn(660,0,.12,'sine',.2,990);setTimeout(()=>sn(990,0,.25,'sine',.18,1320),120);
+ await sleep(650);
+ sn(110,0,.3,'sawtooth',.28,40);
+ await Promise.all(els.map(e=>new Promise(res=>{e.h.style.opacity=0;const n=Math.hypot(e.dx,e.dy)||1,ux=e.dx/n,uy=e.dy/n;
+  if(!e.im){res();return}
+  try{const a=e.im.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${e.dx}px,${e.dy}px) rotate(540deg)`}],{duration:380,easing:'cubic-bezier(.5,0,.9,.35)',fill:'forwards'});
+   a.onfinish=()=>{try{noise(0,.35,.3,900)}catch(x){}sn(70,0,.35,'sawtooth',.3,30);
+    e.im.animate([{transform:`translate(${e.dx}px,${e.dy}px) rotate(540deg)`},{transform:`translate(${e.dx-ux*cell*.22}px,${e.dy-uy*cell*.22}px) rotate(540deg)`},{transform:`translate(${e.dx}px,${e.dy}px) rotate(540deg)`}],{duration:240,fill:'forwards'}).onfinish=res;
+    let k=0;const iv=setInterval(()=>{const sh=cell*.09*(1-k/8);bd.style.transform=`translate(${(Math.random()-.5)*sh*2}px,${(Math.random()-.5)*sh*2}px)`;if(++k>8){clearInterval(iv);bd.style.transform=''}},28)}}catch(x){res()}})));
+ await sleep(120);els.forEach(e=>e.h.remove())}
+async function sansBlue(t){
+ const o=t=='w'?'b':'w',f=C.fen(),S=sansScan(t);if(!S)return false;
+ const fa=f.split(' ');fa[1]=t;fa[3]='-';const fenS=fa.join(' '),bd0=C.board();
+ const mkp=q=>{const ff=q.charCodeAt(0)-97,rr=8-+q[1];return{q,f:ff,r:rr,t:bd0[rr][ff].type,c:o}};
+ const cks=S.list.filter(x=>x.chk).map(x=>mkp(x.q));if(!cks.length)return false;
+ // pelindung pemberi skak (kalau pemberi skak dibuang, bidak ini bisa jadi pemberi skak baru / melindungi)
+ const extras=[];try{const g=new Chess(fenS);g.set_sans(t);const h=g.fen().split(' ');
+  for(const ck of cks){const g2=new Chess(fenS);g2.set_sans(t);g2.remove(ck.q);g2.put({type:'q',color:t},ck.q);const a2=g2.fen().split(' ');a2[1]=o;a2[3]='-';const g3=new Chess(a2.join(' '));
+   for(const m of g3.moves({verbose:true}))if(m.to==ck.q&&m.piece!='k'&&!cks.some(x=>x.q==m.from)&&!extras.some(x=>x.q==m.from))extras.push(mkp(m.from))}}catch(e){}
+ const sets=[cks];for(const ex of extras.slice(0,3))if(cks.length+1<=3)sets.push([...cks,ex]);if(extras.length>1&&cks.length+2<=3)sets.push([...cks,extras[0],extras[1]]);
+ let pick=null,use=null;
+ for(const set of sets){const per=set.map(ck=>sansEdgeCands(fenS,ck,S.K,t)),combos=[];
+  (function rec(i,cur){if(combos.length>250)return;if(i==set.length){combos.push(cur.slice());return}for(const c of per[i]){if(cur.some(x=>x.q==c.q))continue;cur.push(c);rec(i+1,cur);cur.pop()}})(0,[]);
+  for(const cb of combos){try{const g=new Chess(fenS);g.set_sans(t);let ok=true;
+    set.forEach(ck=>g.remove(ck.q));set.forEach((ck,i)=>{if(!g.put({type:ck.t,color:o},cb[i].q))ok=false});
+    if(!ok)continue;const a3=g.fen().split(' ');a3[1]=t;a3[3]='-';const fen2=a3.join(' '),h2=new Chess(fen2);h2.set_sans(t);
+    if(h2.in_check()||!h2.moves().length)continue;pick={fen2,cb};use=set;break}catch(e){}}
+  if(pick)break}
+ if(!pick)return false;
+ say(use.length>1?'Skak tanpa jalan keluar? Jiwa biru. Kalian semua kubanting ke pinggir.':'Skak tanpa jalan keluar? Jiwa biru. Rasakan gravitasinya.');
+ await sansBlueFx(use.map((ck,i)=>({from:ck.q,to:pick.cb[i].q})));
+ const n=C.history().length;use.forEach((ck,i)=>SB.push({n,mv:[ck.q,pick.cb[i].q]}));
+ if(!lvRebase(pick.fen2))return false;draw();return true}
 async function sans(){
  const sc=C.turn();let L=C.moves({verbose:true});if(!L.length)return null;await yl();await sleep(500);SN.cd=Math.max(0,SN.cd-1);
  let kills=null,fired=false;{const S0=sansScan(sc);if(S0&&!S0.list.length&&C.history().length>2){const mm=sansMateMove(sc);if(mm){say('Tinggal Raja… kupojokkan.');SANSK=null;return mm.from+mm.to+(mm.promotion||'')}}}
@@ -1153,7 +1199,7 @@ async function dark(m,l){
 const over=()=>C.game_over()||C.history().length>=(training&&BRS.tr?BRS.cap:400);
 function play(u){const kl=SANSK;SANSK=null;const k=key(C.fen()),t=C.turn(),dbl=typeof u=='object',o=dbl?(u.length>2?C.move_multi(u.map(mv)):C.move_double(mv(u[0]),mv(u[1]))):(kl&&kl.length?C.move_fx(mv(u),kl):C.move(mv(u)));if(o){if(o.miss)try{sansMissFx(o)}catch(e){}if(!dbl)log.push({k,u,t});if(!training)bgPush(o);sfx()}}
 async function pickMove(p){return(p.t=='m'?await brillMan():p.t=='d'?await dark(p.m,p.l):p.t=='a'?await alien(p.l):p.t=='p'?await patMove(C.fen(),p.l,p.ms):p.t=='y'?await ayano():p.t=='l'?await levy():p.t=='c'?await mittens():p.t=='i'?await ayano():p.t=='q'?await gotham():p.t=='v'?await sans():p.t=='g'?await magnus():p.t=='f'?await fischer():p.t=='j'?await jokowi():p.t=='k'?await mahoraga():p.t=='z'?await anies():await ask(C.fen(),p.l,training?120:300,1))}
-async function loop(){const id=++run;while(id==run){await settle(id);if(id!=run)return;if(!LT.on&&ltPair()){await ltIntro();if(id!=run)return}if(C.in_checkmate()&&cfg[C.turn()].t=='l'){try{const tl=C.turn();if(await lvRescue(tl)){draw();await mtCheck(tl)}}catch(e){}if(id!=run)return}if(over())break;const t=C.turn(),p=cfg[t];draw();if(p.t=='h')return;await frame();if(id!=run)return;
+async function loop(){const id=++run;while(id==run){await settle(id);if(id!=run)return;if(!LT.on&&ltPair()){await ltIntro();if(id!=run)return}if(C.in_checkmate()&&cfg[C.turn()].t=='l'){try{const tl=C.turn();if(await lvRescue(tl)){draw();await mtCheck(tl)}}catch(e){}if(id!=run)return}if(C.in_checkmate()&&SANSC&&cfg[C.turn()].t=='v'){try{await sansBlue(C.turn())}catch(e){}if(id!=run)return}if(over())break;const t=C.turn(),p=cfg[t];draw();if(p.t=='h')return;await frame();if(id!=run)return;
  let u=waCaro();if(u)await sleep(500);if(!u)u=await pickMove(p);if(u&&SANSC&&p.t!='v'&&!C.moves({verbose:true}).some(x=>x.from+x.to+(x.promotion||'')==u)){SQ_ON=false;try{u=await pickMove(p)}catch(e){}SQ_ON=true;}if(id!=run)return;if(!u||(SANSC&&p.t!='v'&&!C.moves({verbose:true}).some(x=>x.from+x.to+(x.promotion||'')==u))){const am=C.moves({verbose:true});if(!am.length)break;const pk=am[Math.floor(Math.random()*am.length)];u=pk.from+pk.to+(pk.promotion||'')}play(u);hintMv=null;await sleep(training?20:250)}
  if(id==run){draw();fin()}}
 async function fin(){const mate=C.in_checkmate(),w=mate?(C.turn()=='w'?'b':'w'):null;let n=0;try{bmFin(mate,w)}catch(e){}
