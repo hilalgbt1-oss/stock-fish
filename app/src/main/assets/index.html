@@ -261,7 +261,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #game.bm #ctop>div:not(.av){display:none}
 #game.bm #bubs{display:flex;flex:1;flex-direction:column;gap:min(2vw,10px);min-width:0;align-self:stretch;justify-content:flex-end}
 .bub{position:relative;background:#fff!important;box-shadow:none!important;background-image:none!important;color:#312e2b;border-radius:min(2.8vw,16px);padding:min(3.2vw,16px) min(4vw,22px);font:500 min(3.7vw,19px)/1.3 Roboto,'Segoe UI',Arial,sans-serif;word-break:break-word;animation:bubin .22s ease-out}
-.bub.last::before{content:'';position:absolute;left:-9px;bottom:min(5vw,26px);border:10px solid transparent;border-left:0;border-right:10px solid #fff}
+.bub.last::before{content:'';position:absolute;left:-13px;top:50%;width:14px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 20'%3E%3Cpath d='M14 1C13 8 8 14 0 17C6 18.500 11 17.500 14 15Z' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/100% 100%}
 @keyframes bubin{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 #game.bm #al{display:none!important}
 #game.bm #cbot{display:flex;justify-content:space-between;align-items:center;background:#2d2a28;border:0;border-radius:14px;box-shadow:none;min-height:min(11vw,56px);padding:min(2vw,10px) min(3.4vw,18px);gap:8px}
@@ -282,6 +282,8 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #game.bm #cbot .cp{width:min(5.8vw,30px);height:min(5.8vw,30px);margin-right:calc(-1*min(1.6vw,8px))}
 #game.bm #st,#game.bm #rt{display:none}
 #game.bm #mv,#game.bm .row,#game.bm #oan{margin-left:10px;margin-right:10px}
+#game.bm #botrow{min-height:min(37vw,190px)}
+#game.bm #bubs{justify-content:flex-end}
 </style></head><body>
 <div id="ld"><div class="ld-bg"></div><div class="ld-ck"></div>
  <div class="ld-pcs"><img src="pieces/wN.svg" alt=""><img src="pieces/bQ.svg" alt=""><img src="pieces/wR.svg" alt=""><img src="pieces/bB.svg" alt=""><img src="pieces/wK.svg" alt=""><img src="pieces/bP.svg" alt=""></div>
@@ -1246,30 +1248,31 @@ async function dark(m,l){
 // ===== GothamChess (lawan pemain): Scholar's Mate tanpa Stockfish; Ratu dimakan ilegal -> laser mata merah 0,3 dtk/bidak =====
 var GZ={armed:0,busy:0,over:0},GZG=0;
 function gzReset(){GZG++;GZ={armed:0,busy:0,over:0};window.LZEY=0;window.LZEX=0}
-const GZS={w:[['e2','e4','Pembukaan klasik: e4. Sederhana, tapi mematikan.'],['f1','c4','Gajah meluncur ke c4. Lihat garis lurus itu… langsung ke f7.'],['d1','h5','Ratu ke h5. Tidak ada rencana jahat. Sungguh.'],['h5','f7',"Qxf7! Scholar's Mate. Skakmat… atau begitulah kelihatannya."]],
- b:[['e7','e5','e5. Cerminan dari pembukaan klasik.'],['f8','c5','Gajah meluncur ke c5, menatap f2.'],['d8','h4','Ratu ke h4. Santai saja.'],['h4','f2',"Qxf2! Scholar's Mate dari sisi hitam. Skakmat… atau begitulah kelihatannya."]]};
+const GZS={w:[['e2','e4','everyone could see that move, but i will teach you to see'],['f1','c4','Levy. I am chess Levy, from your dreams. levy.'],['d1','h5','i am tal, i am rozman, tal is me, rozman is tal'],['h5','f7','i must devour, i must feed']],
+ b:[['e7','e5','everyone could see that move, but i will teach you to see'],['f8','c5','Levy. I am chess Levy, from your dreams. levy.'],['d8','h4','i am tal, i am rozman, tal is me, rozman is tal'],['h4','f2','i must devour, i must feed']]};
+const GZL=["i'm just a chill guy who can improve your chess game. pick me!","everyone could see that move, but i will teach you to see","Levy. I am chess Levy, from your dreams. levy.","i am tal, i am rozman, tal is me, rozman is tal","i must devour, i must feed"];
 function gzHint(t){document.querySelectorAll('.gzh').forEach(x=>x.remove());const d=document.createElement('div');d.className='gzh';d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99990;max-width:88vw;padding:10px 16px;border-radius:14px;background:#312e2b;color:#fff;font:600 14px/1.3 Roboto,Arial,sans-serif;text-align:center;box-shadow:0 8px 24px #000a;pointer-events:none';document.body.appendChild(d);setTimeout(()=>d.remove(),6500)}
 async function gzMove(){const t=C.turn(),L=C.moves({verbose:true});if(!L.length)return null;await sleep(600);
  const mu=m=>m.from+m.to+(m.promotion||''),n=Math.floor((C.history().length-(t=='b'?1:0))/2),S=GZS[t][n];
  if(S){const m=L.find(x=>x.from==S[0]&&x.to==S[1]);if(m){say(S[2]);if(n==3){GZ.armed=1;setTimeout(()=>{try{gzHint('Skakmat?! Belum! Pilih bidak apa saja, lalu ketuk Ratu lawan')}catch(e){}},900)}return mu(m)}}
  const V={p:1,n:3,b:3,r:5,q:9,k:0};let best=null,bs=-1e9;
  for(const m of L){let s=(m.captured?V[m.captured]:0)+Math.random()*.6;try{const g=new Chess(C.fen());g.move({from:m.from,to:m.to,promotion:m.promotion});if(g.in_checkmate())s+=100;else if(g.moves({verbose:true}).some(x=>x.to==m.to))s-=V[m.piece]*(m.captured?.9:1)+(m.piece=='k'?5:0)}catch(e){}if(s>bs){bs=s;best=m}}
- if(Math.random()<.4)say(['Kamu tidak mengikuti naskahku. Tidak masalah.','Aku tidak butuh Stockfish untuk ini.','Menarik. Rencana cadangan aktif.'][Math.floor(Math.random()*3)]);
+ if(Math.random()<.4)say(GZL[Math.floor(Math.random()*GZL.length)]);
  return best?mu(best):mu(L[0])}
 async function gzCheat(f,q){const gid=++GZG;GZ.armed=0;GZ.busy=1;const me=C.turn(),bot=me=='w'?'b':'w',pc=C.get(f);
  try{const g=new Chess(C.fen());g.remove(f);g.remove(q);g.put(pc,q);const a=g.fen().split(' ');a[1]=bot;a[2]='-';a[3]='-';lvRebase(a.join(' '))}catch(e){}
  sel=null;hintMv=null;try{sfx()}catch(e){}draw();
- say('Hei, itu langkah ilegal! Ratuku dimakan… Baiklah. Mata laser, aktif.');
+ say('an illegal move? i will teach you to see… with my eyes.');
  await sleep(1200);if(gid!=GZG)return;
  window.LZEY=.365;window.LZEX=[.36,.59];
  try{const order=['p','n','b','r','q'];
   const tg=()=>{const b=C.board(),o=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p&&p.color==me&&p.type!='k')o.push({sq:'abcdefgh'[c]+(8-r),t:p.type})}o.sort((x,y)=>order.indexOf(x.t)-order.indexOf(y.t));return o};
   for(const x of tg()){if(gid!=GZG)return;await lvFire(bot,x.sq,'#ff1e1e','#fff',true);if(gid!=GZG)return;C.remove(x.sq);draw()}
-  if(gid!=GZG)return;say('Tinggal Rajamu…');await sleep(800);if(gid!=GZG)return;
+  if(gid!=GZG)return;say('only your king remains. i must feed.');await sleep(800);if(gid!=GZG)return;
   const b=C.board();let ks=null;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p&&p.color==me&&p.type=='k')ks='abcdefgh'[c]+(8-r)}
   if(ks){await lvFire(bot,ks,'#ff1e1e','#fff',true);if(gid!=GZG)return;C.remove(ks);draw()}
  }finally{window.LZEY=0;window.LZEX=0}
- if(gid!=GZG)return;say('Skakmat versi laser. GG.');try{SND.lose()}catch(e){}await sleep(900);if(gid!=GZG)return;
+ if(gid!=GZG)return;say('Levy. I am chess Levy, from your dreams. levy.');try{SND.lose()}catch(e){}await sleep(900);if(gid!=GZG)return;
  GZ.over=1;GZ.busy=0;$('ot').textContent='🏆 GothamChess menang!';$('os').innerHTML='Kamu memakan Ratunya dengan langkah ilegal, jadi dia menembakkan laser mata ke semua bidakmu satu per satu… lalu Rajamu.';$('oan').style.display='none';$('over').classList.add('on')}
 const over=()=>(C.game_over()&&!(GZ.armed||GZ.busy))||GZ.over||C.history().length>=(training&&BRS.tr?BRS.cap:400);
 function play(u){const kl=SANSK;SANSK=null;const k=key(C.fen()),t=C.turn(),dbl=typeof u=='object',o=dbl?(u.length>2?C.move_multi(u.map(mv)):C.move_double(mv(u[0]),mv(u[1]))):(kl&&kl.length?C.move_fx(mv(u),kl):C.move(mv(u)));if(o){if(o.miss)try{sansMissFx(o)}catch(e){}if(!dbl)log.push({k,u,t});if(!training)bgPush(o);sfx()}}
@@ -1295,7 +1298,7 @@ async function fin(){const mate=C.in_checkmate(),w=mate?(C.turn()=='w'?'b':'w'):
  const ac=['w','b'].find(c=>cfg[c].t=='a');if(ac){const mv=Math.ceil(C.history().length/2);if(AS.gam)WAM.rec(WAM.followed(C.history({verbose:true}).map(m=>m.from+m.to+(m.promotion||'')),ac),mate?(w==ac?'w':'l'):'d');tx+=`<br><b>Witty Alien:</b> ${AS.gam?AS.names.join(', '):'tanpa gambit'}. `+(mate&&w==ac?`Skakmat di langkah ${mv}!`:mate?'Kalah kali ini.':'Lawan lolos.')}
  tx+=BRS.note||'';BRS.note='';$('os').innerHTML=tx;$('oan').style.display=C.history().length>=2&&!CUF?'':'none';if(mate){const ks=c=>{const b=C.board();for(let r=0;r<8;r++)for(let q=0;q<8;q++){const x=b[r][q];if(x&&x.type=='k'&&x.color==c)return 'abcdefgh'[q]+(8-r)}return ''};KO={sq:ks(lc),ws:ks(w),done:false};setTimeout(()=>{if(KO)KO.done=true},1500);koShow()}else $('over').classList.add('on');draw()}
 var NGID=0;
-async function newG(){bubClr();gzReset();if(F){fnew();return}if(!cfg)return;await halt();training=false;SMISS=false;const sc0=['w','b'].find(c=>cfg[c].t=='v');if(CUF)C.load(CUF);else if(sc0)C.load(sc0=='b'?'4k3/4p3/8/8/8/8/PPPPPPPP/RNBQKBNR w KQ - 0 1':'rnbqkbnr/pppppppp/8/8/8/8/4P3/4K3 w kq - 0 1');else C.reset();SANSC=sc0||null;try{C.set_sans(SANSC)}catch(e){}SN.t=0;SN.cd=0;SANSK=null;SB=[];SMV={};log=[];sel=null;hintMv=null;an=[];animPly=0;bgReset(C.fen());AS={set:0,gam:0,names:[]};ZS.used=0;const ha=Object.values(cfg).some(p=>p.t=='a'),hm=!ha&&Object.values(cfg).some(p=>p.t=='m');MH.said={};LV.at=-99;LV.pl=null;LV.used=null;LV.cnt=0;MT.stop=0;MT.big=0;MT.over=0;mtReset();ltReset();mgReset();LZ.length=0;BRS.n=0;BRS.mine=[];BRS.prev=null;BRS.said=false;$('al').style.display=(ha||hm)?'flex':'none';$('alImg').src=hm?'brilliant.jpg':'alien.png';say(ha?'Aku punya kejutan untukmu…':hm?'Aku memburu langkah brilian di setiap posisi.':Object.values(cfg).some(p=>p.t=='o')?'Aku GothamChess. Hari ini aku main tanpa Stockfish.':'');$('over').classList.remove('on');draw();if(sc0)sansIntro();const gid=++NGID;if(cfg.w.t!='h'){await sleep(2000);if(gid!=NGID)return}loop()}
+async function newG(){bubClr();gzReset();if(F){fnew();return}if(!cfg)return;await halt();training=false;SMISS=false;const sc0=['w','b'].find(c=>cfg[c].t=='v');if(CUF)C.load(CUF);else if(sc0)C.load(sc0=='b'?'4k3/4p3/8/8/8/8/PPPPPPPP/RNBQKBNR w KQ - 0 1':'rnbqkbnr/pppppppp/8/8/8/8/4P3/4K3 w kq - 0 1');else C.reset();SANSC=sc0||null;try{C.set_sans(SANSC)}catch(e){}SN.t=0;SN.cd=0;SANSK=null;SB=[];SMV={};log=[];sel=null;hintMv=null;an=[];animPly=0;bgReset(C.fen());AS={set:0,gam:0,names:[]};ZS.used=0;const ha=Object.values(cfg).some(p=>p.t=='a'),hm=!ha&&Object.values(cfg).some(p=>p.t=='m');MH.said={};LV.at=-99;LV.pl=null;LV.used=null;LV.cnt=0;MT.stop=0;MT.big=0;MT.over=0;mtReset();ltReset();mgReset();LZ.length=0;BRS.n=0;BRS.mine=[];BRS.prev=null;BRS.said=false;$('al').style.display=(ha||hm)?'flex':'none';$('alImg').src=hm?'brilliant.jpg':'alien.png';say(ha?'Aku punya kejutan untukmu…':hm?'Aku memburu langkah brilian di setiap posisi.':Object.values(cfg).some(p=>p.t=='o')?"i'm just a chill guy who can improve your chess game. pick me!":'');$('over').classList.remove('on');draw();if(sc0)sansIntro();const gid=++NGID;if(cfg.w.t!='h'){await sleep(2000);if(gid!=NGID)return}loop()}
 async function toMenu(){stopAuto();await halt();patKill();F=null;$('game').classList.remove('fun');training=false;bgStop();$('over').classList.remove('on');mem();show('menu')}
 async function undo(){if(GZ.busy||GZ.over)return;if(training||!cfg||!Object.values(cfg).some(p=>p.t=='h'))return;await halt();if(C.history().length){C.undo();if(C.history().length&&cfg[C.turn()].t!='h')C.undo()}while(LZ.length&&LZ[LZ.length-1].ply>C.history().length){const z=LZ.pop();C.put(z.p,z.sq)}bgTrunc(C.history().length);sel=null;hintMv=null;$('over').classList.remove('on');draw();loop()}
 async function hint(){if(!cfg||over()||cfg[C.turn()].t!='h'||res)return;UI.hint();const u=await ask(C.fen(),20,600,1);hintMv=mv(u);draw()}
@@ -1379,7 +1382,7 @@ const nm=t=>{const p=cfg[t];return p.t=='m'?'Brilliant Man • Elo 4150':p.t=='h
 const ic=t=>`<img src="${({h:'me',s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',z:'anies',m:'brilliant',f:'fischer',j:'jokowi',k:'mahoraga',l:'levy',q:'gotham',o:'gothamchess',v:'sans',c:'mittens',i:'light',g:'magnus'+((typeof MG!='undefined'&&MG.ph)||1)})[cfg[t].t]}.${({s:'png',d:'png',a:'png',p:'jpg',y:'jpg',z:'jpg',m:'jpg',f:'jpg',j:'jpg',k:'jpg',l:'jpg',q:'jpg',o:'jpg',v:'jpg',c:'jpg',i:'jpg',g:'jpg'})[cfg[t].t]||'svg'}" alt="">`;
 function setBoard(bd,html){const t=document.createElement('template');t.innerHTML=html;const n=t.content.children;if(bd.children.length!=n.length){bd.innerHTML=html;return}for(let i=0;i<n.length;i++){const a=bd.children[i];if(a.outerHTML!==n[i].outerHTML)a.replaceWith(n[i].cloneNode(true))}}
 const yl=()=>new Promise(r=>setTimeout(r,0)),frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
-function fit(){const bm=$('game').classList.contains('bm'),s=Math.max(240,Math.min(innerWidth-(bm?0:10),760,innerHeight-(bm?250:210)));const b=$('bd');b.style.width=b.style.height=s+'px';b.style.setProperty('--fs',Math.floor(s/8*.82)+'px')}
+function fit(){const bm=$('game').classList.contains('bm'),W=document.documentElement.clientWidth||innerWidth,H=innerHeight,s=Math.max(240,Math.min(W-(bm?0:10),760,W>H?H-130:9999));const b=$('bd');b.style.width=b.style.height=s+'px';b.style.setProperty('--fs',Math.floor(s/8*.82)+'px')}
 addEventListener('resize',fit);
 let AC=null,BUS=null,MUTE=false;try{MUTE=localStorage.getItem('mute')=='1'}catch(e){}
 function ctx(){if(!AC){const X=window.AudioContext||window.webkitAudioContext;if(X){AC=new X();const m=AC.createGain();m.gain.value=.8;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;lp.Q.value=.5;const cp=AC.createDynamicsCompressor();cp.threshold.value=-18;cp.knee.value=24;cp.ratio.value=3;cp.attack.value=.004;cp.release.value=.18;m.connect(lp);lp.connect(cp);cp.connect(AC.destination);
