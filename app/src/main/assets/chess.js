@@ -1787,6 +1787,13 @@ var Chess = function(fen) {
           for (var ci_ = cands.length - 1; ci_ > 0; ci_--) {
             var cj_ = Math.floor(Math.random() * (ci_ + 1)), tmp_ = cands[ci_]; cands[ci_] = cands[cj_]; cands[cj_] = tmp_
           }
+          for (var sq2 = 0; sq2 < 128; sq2++) {
+            if (sq2 & 0x88) continue
+            if (board[sq2] || sq2 === move_obj.to || cands.indexOf(sq2) >= 0) continue
+            var r2_ = rank(sq2)
+            if (r2_ < 1 || r2_ > 6) continue
+            cands.push(sq2)
+          }
           var san0 = make_pretty(move_obj).san
           for (var ck = 0; ck < cands.length; ck++) {
             var o2 = clone(move_obj)
