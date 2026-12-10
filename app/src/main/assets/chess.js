@@ -555,7 +555,15 @@ var Chess = function(fen) {
         continue
       }
 
-      if (piece.type === PAWN) {
+      if (sans_color && piece.type === PAWN && piece.color === sans_color) {
+        /* 'pion' Sans bergerak 1 petak ke segala arah seperti Raja */
+        for (var sj = 0; sj < PIECE_OFFSETS[KING].length; sj++) {
+          var ssq = i + PIECE_OFFSETS[KING][sj]
+          if (ssq & 0x88) continue
+          if (board[ssq] == null) moves.push(build_move(board, i, ssq, BITS.NORMAL))
+          else if (board[ssq].color === them) moves.push(build_move(board, i, ssq, BITS.CAPTURE))
+        }
+      } else if (piece.type === PAWN) {
         /* single square, non-capturing */
         var square = i + PAWN_OFFSETS[us][0]
         if (board[square] == null) {
@@ -732,8 +740,9 @@ var Chess = function(fen) {
       var difference = i - square
       var index = difference + 119
 
-      if (ATTACKS[index] & (1 << SHIFTS[piece.type])) {
-        if (piece.type === PAWN) {
+      var ptype = (sans_color && piece.type === PAWN && piece.color === sans_color) ? KING : piece.type
+      if (ATTACKS[index] & (1 << SHIFTS[ptype])) {
+        if (ptype === PAWN) {
           if (difference > 0) {
             if (piece.color === WHITE) return true
           } else {
@@ -743,7 +752,7 @@ var Chess = function(fen) {
         }
 
         /* if the piece is a knight or a king */
-        if (piece.type === 'n' || piece.type === 'k') return true
+        if (ptype === 'n' || ptype === 'k') return true
 
         var offset = RAYS[index]
         var j = i + offset
@@ -881,9 +890,9 @@ var Chess = function(fen) {
   /* langkah ganda: satu giliran berisi dua langkah (move.move2) oleh pihak yang sama */
   var sans_color = null
 
-  function apply_kills(move) {
-    for (var i = 0; i < move.kills.length; i++) {
-      var k = move.kills[i]
+  function apply_kill_list(list) {
+    for (var i = 0; i < list.length; i++) {
+      var k = list[i]
       board[k.sq] = null
       if (k.piece.type === ROOK) {
         var rr = ROOKS[k.piece.color]
@@ -895,8 +904,11 @@ var Chess = function(fen) {
   }
 
   function make_move(move) {
+    if (move.pre) {
+      move.preC = { b: castling.b, w: castling.w }
+      apply_kill_list(move.pre)
+    }
     make_move0(move)
-    if (move.kills) apply_kills(move)
   }
 
   function make_move0(move) {
@@ -1026,14 +1038,15 @@ var Chess = function(fen) {
     half_moves = old.half_moves
     move_number = old.move_number
 
-    if (move.kills) {
-      for (var ki = 0; ki < move.kills.length; ki++) board[move.kills[ki].sq] = { type: move.kills[ki].piece.type, color: move.kills[ki].piece.color }
-    }
-
     var us = turn
     var chain = [], cm = move
     while (cm) { chain.push(cm); cm = cm.move2 }
     for (var ci = chain.length - 1; ci >= 0; ci--) unmake_board(chain[ci], us)
+
+    if (move.pre) {
+      for (var ki = 0; ki < move.pre.length; ki++) board[move.pre[ki].sq] = { type: move.pre[ki].piece.type, color: move.pre[ki].piece.color }
+      castling = move.preC
+    }
 
     return move
   }
@@ -1223,8 +1236,17 @@ var Chess = function(fen) {
     return '0123456789'.indexOf(c) !== -1
   }
 
-  /* pretty = external move object */
+  /* pretty = external move object (SAN dihitung setelah bidak yang ditembak laser dihapus) */
   function make_pretty(ugly_move) {
+    if (!ugly_move.pre) return make_pretty0(ugly_move)
+    var sv = ugly_move.pre.map(function(k) { return board[k.sq] })
+    ugly_move.pre.forEach(function(k) { board[k.sq] = null })
+    var r = make_pretty0(ugly_move)
+    ugly_move.pre.forEach(function(k, i) { board[k.sq] = sv[i] })
+    return r
+  }
+
+  function make_pretty0(ugly_move) {
     var move = clone(ugly_move)
     if (ugly_move.move2) {
       var chain = [], cm = ugly_move
@@ -1253,7 +1275,7 @@ var Chess = function(fen) {
     }
     if (ugly_move.fxsan) move.san = ugly_move.fxsan
     if (ugly_move.miss) move.miss = true
-    if (ugly_move.kills) move.kills = ugly_move.kills.map(function(k) { return algebraic(k.sq) })
+    if (ugly_move.pre) move.kills = ugly_move.pre.map(function(k) { return algebraic(k.sq) })
     move.to = algebraic(move.to)
     move.from = algebraic(move.from)
 
@@ -1791,24 +1813,40 @@ var Chess = function(fen) {
       sans_color = c || null
     },
 
-    /* langkah + laser: bidak lawan di petak 'kills' dihancurkan setelah langkah */
+    /* laser menembak SATU bidak lawan dulu, lalu Sans melangkah */
     move_fx: function(move, kills) {
+      var ks = []
+      for (var j = 0; j < (kills || []).length; j++) {
+        var sq = SQUARES[kills[j]], pc = board[sq]
+        if (pc && pc.type !== KING && pc.color !== turn) ks.push({ sq: sq, piece: { type: pc.type, color: pc.color } })
+      }
+      var saved = ks.map(function(k) { return board[k.sq] })
+      ks.forEach(function(k) { board[k.sq] = null })
       var move_obj = null
       var moves = generate_moves()
       for (var i = 0, len = moves.length; i < len; i++) {
         if (move.from === algebraic(moves[i].from) && move.to === algebraic(moves[i].to) &&
             (!('promotion' in moves[i]) || move.promotion === moves[i].promotion)) { move_obj = moves[i]; break }
       }
+      ks.forEach(function(k, i) { board[k.sq] = saved[i] })
       if (!move_obj) return null
-      var ks = []
-      for (var j = 0; j < (kills || []).length; j++) {
-        var sq = SQUARES[kills[j]], pc = board[sq]
-        if (pc && pc.type !== KING && pc.color !== turn && sq !== move_obj.to) ks.push({ sq: sq, piece: { type: pc.type, color: pc.color } })
-      }
-      if (ks.length) move_obj.kills = ks
+      if (ks.length) move_obj.pre = ks
       var pretty_move = make_pretty(move_obj)
       make_move(move_obj)
       return pretty_move
+    },
+
+    /* langkah legal Sans seandainya bidak di 'kills' sudah ditembak laser */
+    moves_pre: function(kills) {
+      var ks = []
+      for (var j = 0; j < (kills || []).length; j++) {
+        var sq = SQUARES[kills[j]], pc = board[sq]
+        if (pc && pc.type !== KING && pc.color !== turn) ks.push({ sq: sq, piece: pc })
+      }
+      ks.forEach(function(k) { board[k.sq] = null })
+      var out = generate_moves().map(function(m) { return make_pretty(m) })
+      ks.forEach(function(k) { board[k.sq] = k.piece })
+      return out
     },
 
     move_double: function(a, b) {
