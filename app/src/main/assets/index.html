@@ -893,11 +893,20 @@ var SNAUD=null;
 function sansPlay(f,vol){if(MUTE)return null;try{const a=new Audio(f);a.volume=vol||1;a.play().catch(()=>{});return a}catch(e){return null}}
 async function sansIntro(){
  try{if(SNAUD){SNAUD.pause();SNAUD=null}}catch(e){}
- const R=$('bd').getBoundingClientRect(),d=document.createElement('div'),txt="nah I'd win";
- d.style.cssText=`position:fixed;left:50%;top:${Math.max(6,R.top-52)}px;transform:translateX(-50%);z-index:99996;pointer-events:none;display:flex;align-items:center;gap:8px;padding:7px 14px;background:#fff;color:#000;border:3px solid #000;box-shadow:0 0 0 2px #fff;border-radius:6px;font:700 17px/1.1 'Comic Sans MS','Comic Neue',cursive,sans-serif;white-space:nowrap;opacity:0;transition:opacity .15s`;
- const t=document.createElement('span');d.appendChild(t);document.body.appendChild(d);requestAnimationFrame(()=>d.style.opacity=1);
+ const b=C.board();let sq=null;for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=b[r][f];if(p&&p.color==SANSC&&p.type=='p')sq='abcdefgh'[f]+(8-r)}
+ if(!sq){for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=b[r][f];if(p&&p.color==SANSC&&p.type=='k')sq='abcdefgh'[f]+(8-r)}}
+ if(!sq)return;
+ const A=sqXY(sq),d=document.createElement('div'),txt="nah I'd win";
+ d.style.cssText=`position:fixed;left:0;top:0;z-index:99996;pointer-events:none;padding:6px 12px;background:#fff;color:#000;border:3px solid #000;border-radius:6px;font:700 ${Math.max(13,Math.min(18,A.cell*.36))}px/1.1 'Comic Sans MS','Comic Neue',cursive,sans-serif;white-space:nowrap;opacity:0;transition:opacity .15s`;
+ const t=document.createElement('span'),h=document.createElement('span');h.style.visibility='hidden';h.textContent=txt;d.appendChild(t);d.appendChild(h);
+ const tail=document.createElement('i');d.appendChild(tail);document.body.appendChild(d);
+ const w=d.offsetWidth,hh=d.offsetHeight;let left=Math.max(4,Math.min(innerWidth-w-4,A.x-w/2)),top=A.y-A.cell*.5-hh-10,up=true;if(top<4){top=A.y+A.cell*.5+10;up=false}
+ d.style.left=left+'px';d.style.top=top+'px';
+ const tx=Math.max(10,Math.min(w-22,A.x-left-6));
+ tail.style.cssText=`position:absolute;left:${tx}px;${up?'bottom:-11px;border-top:9px solid #000':'top:-11px;border-bottom:9px solid #000'};border-left:6px solid transparent;border-right:6px solid transparent;width:0;height:0`;
+ requestAnimationFrame(()=>d.style.opacity=1);
  SNAUD=sansPlay('sans_voice.mp3',1);
- for(let i=1;i<=txt.length;i++){t.textContent=txt.slice(0,i);await sleep(95)}
+ for(let i=1;i<=txt.length;i++){t.textContent=txt.slice(0,i);h.textContent=txt.slice(i);await sleep(95)}
  let ms=1200;try{if(SNAUD&&SNAUD.duration)ms=Math.max(1200,Math.min(4800,SNAUD.duration*1000-txt.length*95))}catch(e){}
  await sleep(Math.max(900,ms));d.style.opacity=0;setTimeout(()=>d.remove(),250)}
 async function sansLasers(Ts){
@@ -980,7 +989,7 @@ async function sans(){
  if(!fired&&Math.random()<.9){const S=sansScan(sc);
   if(S&&S.list.length){const t=S.list.slice().sort((a,b)=>(a.d-b.d)||(b.v-a.v))[0];
    if(t.d<=4||Math.random()<.35){const hp=sansHP()[t.q],left=(hp===undefined?3:hp)-1,L2=left<=0?C.moves_pre([t.q]):L;
-    if(L2.length){const o=t.o,from='abcdefgh'[o.f]+(8-o.r);await sansBone(from,t.q,left);SB.push({n:C.history().length,sq:t.q});
+    if(L2.length){const o=S.G||S.K,from='abcdefgh'[o.f]+(8-o.r);await sansBone(from,t.q,left);SB.push({n:C.history().length,sq:t.q});
      say(left>0?`Tulang kena ${t.q}! Sisa ${left} hati.`:`Tulang kena ${t.q}! Hati habis, bidak hancur.`);
      if(left<=0){kills=[t.q];L=L2}else draw()}}}}
  let ms=L.filter(m=>!(m.piece=='p'&&(m.to[1]=='1'||m.to[1]=='8')));if(!ms.length)ms=L;

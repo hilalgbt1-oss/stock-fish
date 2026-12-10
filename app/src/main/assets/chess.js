@@ -1797,6 +1797,9 @@ var Chess = function(fen) {
             var pm = make_pretty(tp)
             make_move(tp)
             if (king_attacked(us_)) { undo_move(); continue }
+            /* MISS: Sans tidak melangkah, giliran kembali ke lawan */
+            turn = us_
+            if (us_ === BLACK) move_number--
             return pm
           }
         }
