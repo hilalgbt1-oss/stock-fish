@@ -1,1 +1,5 @@
 Chess pieces: cburnett set by Colin M.L. Burnett (GPLv2+ / BSD / GFDL), taken from the chessground package (lichess).
+
+---
+Set bidak "Staunty" oleh sadsnake1 (https://github.com/lichess-org/lila/tree/master/public/piece/staunty),
+lisensi CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Hanya untuk pemakaian non-komersial.

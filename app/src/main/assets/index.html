@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>chess.ai</title>
 <style>
-:root{--bg:#07070d;--cd:#14141f;--cd2:#1c1c2e;--ln:#2a2a42;--ac:#8b5cf6;--ac2:#22d3ee;--gd:#f5c451;--tx:#f2f2fa;--mu:#9a9ab5;--L:#ebecd0;--D:#739552}
+:root{--bg:#07070d;--cd:#14141f;--cd2:#1c1c2e;--ln:#2a2a42;--ac:#8b5cf6;--ac2:#22d3ee;--gd:#f5c451;--tx:#f2f2fa;--mu:#9a9ab5;--L:#ebecd0;--D:#779556}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{background:var(--bg);color:var(--tx);font:15px/1.35 system-ui,-apple-system,Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
@@ -1306,7 +1306,7 @@ function tap(q){ctx();if(F)return ftap(q);if(res)return;if(!cfg||over()||cfg[C.t
  if(sel){const ms=C.moves({square:sel,verbose:true}).filter(m=>m.to==q);if(ms.length){if(ms[0].promotion){askPromo(sel,q,ms[0].color);return}doMove(sel,q,'q');return}}
  const was=sel;sel=pc&&pc.color==C.turn()?q:null;if(sel&&sel!=was)UI.pick();else if(was&&!sel)UI.drop();draw()}
 const nm=t=>{const p=cfg[t];return p.t=='m'?'Brilliant Man • Elo 4150':p.t=='h'?(cfg.w.t=='h'&&cfg.b.t=='h'?(t=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam'):'Kamu'):p.t=='s'?`Stockfish Lv ${p.l}`:p.t=='a'?'Witty Alien • Elo 2400':p.t=='p'?`Patricia 5.1 • Lv ${p.l}`:p.t=='y'?'Ayanokoji • Elo ±2500':p.t=='f'?'Bobby Fischer • Elo 2800+':p.t=='j'?'Jokowi • Elo 1500+':p.t=='k'?`Mahoraga • Elo ${mhElo(t)}`:p.t=='g'?'Magnus Carlsen • Elo 2880':p.t=='q'?'Gotham Chess • Elo 2500':p.t=='v'?'Sans • Elo 1':p.t=='i'?'Light Yagami • Elo 2500+':p.t=='c'?'Mittens • Elo 1':p.t=='l'?'Coach Levy • Elo ±2500':p.t=='z'?'Anies Baswedan • Elo 1500':`Dark Bobby Fischer • ${p.m=='d'?'Defensif':'Menyerang'}`};
-const ic=t=>`<img src="${({h:'me',s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',z:'anies',m:'brilliant',f:'fischer',j:'jokowi',k:'mahoraga',l:'levy',q:'gotham',v:'sans',c:'mittens',i:'light',g:'magnus'+((typeof MG!='undefined'&&MG.ph)||1)})[cfg[t].t]}.${({d:'png',a:'png',p:'jpg',y:'jpg',z:'jpg',m:'jpg',f:'jpg',j:'jpg',k:'jpg',l:'jpg',q:'jpg',v:'jpg',c:'jpg',i:'jpg',g:'jpg'})[cfg[t].t]||'svg'}" alt="">`;
+const ic=t=>`<img src="${({h:'me',s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',z:'anies',m:'brilliant',f:'fischer',j:'jokowi',k:'mahoraga',l:'levy',q:'gotham',v:'sans',c:'mittens',i:'light',g:'magnus'+((typeof MG!='undefined'&&MG.ph)||1)})[cfg[t].t]}.${({s:'png',d:'png',a:'png',p:'jpg',y:'jpg',z:'jpg',m:'jpg',f:'jpg',j:'jpg',k:'jpg',l:'jpg',q:'jpg',v:'jpg',c:'jpg',i:'jpg',g:'jpg'})[cfg[t].t]||'svg'}" alt="">`;
 function setBoard(bd,html){const t=document.createElement('template');t.innerHTML=html;const n=t.content.children;if(bd.children.length!=n.length){bd.innerHTML=html;return}for(let i=0;i<n.length;i++){const a=bd.children[i];if(a.outerHTML!==n[i].outerHTML)a.replaceWith(n[i].cloneNode(true))}}
 const yl=()=>new Promise(r=>setTimeout(r,0)),frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
 function fit(){const s=Math.max(240,Math.min(innerWidth-10,760,innerHeight-210));const b=$('bd');b.style.width=b.style.height=s+'px';b.style.setProperty('--fs',Math.floor(s/8*.82)+'px')}
@@ -1670,7 +1670,7 @@ let _bt;function fbanner(t,snd){const e=$('ev');e.textContent=t;e.classList.remo
 function pzHtml(p,pop,sty){const base=p.t=='x'?['q','r','b','n','k','p'].find(t=>p.m.includes(t)):p.t;return`<img${sty||''} class="pz${pop?' pop':''}${sty?' sl':''}${p.t=='x'?' fu':''}${p.t=='k'&&!p.main?' sp':''}" src="pieces/${p.c}${base.toUpperCase()}.svg" alt="">`}
 const ENM=E=>E.t=='m'?'Brilliant Man • Elo 4150':E.t=='z'?'Anies Baswedan • Elo 1500':E.t=='y'?'Ayanokoji • Elo ±2500':E.t=='l'?'Coach Levy • Elo ±2500':E.t=='q'?'Gotham Chess • Elo 2500':E.t=='p'?`Patricia 5.1 • Lv ${E.l}`:E.t=='s'?`Stockfish Lv ${E.l}`:E.t=='a'?'Witty Alien • Elo 2400':`Dark Bobby Fischer • ${E.m=='a'?'Menyerang':'Defensif'}`;
 function fname(c){if(F.eng&&c==F.eng.col)return ENM(F.eng);return F.mode=='bot'?(c==F.bot?'ChatGPT.9999elo':'Kamu'):(c=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam')}
-function fav(c){if(F.eng&&c==F.eng.col){const t=F.eng.t;return`<img src="${({s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',m:'brilliant',f:'fischer',q:'gotham'})[t]}.${({s:'svg',p:'jpg',y:'jpg',m:'jpg',f:'jpg',q:'jpg'})[t]||'png'}" alt="">`}return`<img src="${F.mode=='bot'&&c==F.bot?'gpt.png':'me.svg'}" alt="">`}
+function fav(c){if(F.eng&&c==F.eng.col){const t=F.eng.t;return`<img src="${({s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',m:'brilliant',f:'fischer',q:'gotham'})[t]}.${({s:'png',p:'jpg',y:'jpg',m:'jpg',f:'jpg',q:'jpg'})[t]||'png'}" alt="">`}return`<img src="${F.mode=='bot'&&c==F.bot?'gpt.png':'me.svg'}" alt="">`}
 function fdraw(){if(!F)return;fit();const b=F.b;if(F.mode=='duo'&&F.flip&&!F.over)orient=F.turn;
  const anim=!!F.lm&&F.ply!=F.animPly;F.animPly=F.ply;const sc=i=>[orient=='w'?i%8:7-i%8,orient=='w'?i>>3:7-(i>>3)],sl=anim?` style="--dx:${sc(F.lm.f)[0]-sc(F.lm.t)[0]};--dy:${sc(F.lm.f)[1]-sc(F.lm.t)[1]}"`:'',sl2=anim&&F.lm2?` style="--dx:${sc(F.lm2.f)[0]-sc(F.lm2.t)[0]};--dy:${sc(F.lm2.f)[1]-sc(F.lm2.t)[1]}"`:'',ks=!F.over&&isCheck(b,F.turn)?kingSq(b,F.turn):-1,hk=!F.over&&F.mode=='bot'&&F.turn!=F.bot&&isCheck(b,F.bot)?kingSq(b,F.bot):-1,ts=F.sel!=null?legal(b,F.turn).filter(m=>m.f==F.sel).map(m=>m.t):[];let o='';
  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const R=orient=='w'?r:7-r,K=orient=='w'?c:7-c,i=R*8+K,p=b[i];
@@ -2030,7 +2030,7 @@ async function bootLoad(){const L=$('ld');if(!L)return;const t0=Date.now();let p
  const hard=setTimeout(()=>{L.classList.add('out');setTimeout(()=>L.remove(),800)},15000);
  try{
   set(4,'Memuat tampilan…');
-  const im=['logo.png','brilliant.jpg','alien.png','anies.jpg','ayanokoji.jpg','fischer.jpg','jokowi.jpg','mahoraga.jpg','levy.jpg','gotham.jpg','sans.jpg','sans_pawn.png','sans_blaster.png','mittens.jpg','light.jpg','magnus1.jpg','magnus2.jpg','magnus3.jpg','magnus4.jpg','dark.png','gpt.png','sf.svg','dark.svg','me.svg'];for(const c of 'wb')for(const k of 'KQRBNP')im.push('pieces/'+c+k+'.svg');
+  const im=['logo.png','brilliant.jpg','alien.png','anies.jpg','ayanokoji.jpg','fischer.jpg','jokowi.jpg','mahoraga.jpg','levy.jpg','gotham.jpg','sans.jpg','sans_pawn.png','sans_blaster.png','mittens.jpg','light.jpg','magnus1.jpg','magnus2.jpg','magnus3.jpg','magnus4.jpg','dark.png','gpt.png','sf.png','dark.svg','me.svg'];for(const c of 'wb')for(const k of 'KQRBNP')im.push('pieces/'+c+k+'.svg');
   let n=0;await Promise.all(im.map(u=>new Promise(r=>{const g=new Image();g.onload=g.onerror=()=>{n++;set(4+n/im.length*44);r()};g.src=u})));
   set(50,'Menyalakan Stockfish 19…');
   for(let i=0;i<40&&!W;i++)await sleep(100);
