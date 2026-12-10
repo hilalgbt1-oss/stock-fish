@@ -368,7 +368,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  <div class="bar"><button class="g" onclick="toMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Menu</button><b>chess.ai</b><div class="grp"><button class="g" id="snd" onclick="toggleSnd()"></button><button class="g" onclick="orient=orient=='w'?'b':'w';UI.flip();F?fdraw():draw()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></button></div></div>
  <div id="botrow"><div class="pc" id="ctop"></div><div id="bubs"></div></div><div id="bd"></div><div class="pc" id="cbot"></div>
  <div class="pc" id="al" style="display:none"><div class="av"><img id="alImg" src="alien.png" alt=""></div><div id="alt"></div></div><div id="ev"></div><div id="rt"></div><div id="st"></div><div id="mv"></div>
- <div class="row"><button class="nofun" onclick="undo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button><button class="nofun" onclick="hint()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0 0 12 3z"/></svg>Petunjuk</button><button id="anb" class="nofun" style="display:none" onclick="startAn()">📊 Analisis</button><button class="g" onclick="newG()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Baru</button></div>
+ <div class="row"><button class="nofun" onclick="undo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Urung</button><button class="nofun" onclick="hint()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0 0 12 3z"/></svg>Petunjuk</button><button id="anb" class="nofun" style="display:none" onclick="startAn()">📊 Analisis</button><button class="g" onclick="newG()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Baru</button></div>
 </section>
 
 <section id="cust" class="scr">
@@ -2192,4 +2192,92 @@ async function cuStart(){const v=cuCheck();if(v.err){cuMsg(v.err);window.scrollT
 addEventListener('resize',()=>{if($('cust').classList.contains('on'))cuDraw()});
 ['draw','fdraw'].forEach(n=>{const f=window[n];if(f)window[n]=function(){const r=f.apply(this,arguments);koApply();return r}});
 ['newG','fnew','go','toMenu','undo','fgo'].forEach(n=>{const f=window[n];if(f)window[n]=function(){koReset();if(n=='go'||n=='toMenu'||n=='fgo')CUF=null;return f.apply(this,arguments)}});
-</script></body></html>
+</script><style id="cc-patch">
+/* ===== tema abu-abu ala chess.com ===== */
+:root{--bg:#262421;--cd:#2b2927;--cd2:#363431;--ln:#3d3a37;--ac:#81b64c;--ac2:#81b64c;--tx:#f2f2f2;--mu:#a7a6a2}
+body::before{display:none!important}
+body{background:#262421!important}
+#game{background:#262421!important}
+.bar{background:#211f1c!important;border-bottom:1px solid #3a3835!important}
+button{background:#81b64c!important;box-shadow:0 4px 0 #456528!important;color:#fff}
+button:active{box-shadow:0 1px 0 #456528!important}
+button.g{background:#3d3a37!important;box-shadow:0 3px 0 #1f1d1b!important}
+button.g:active{box-shadow:0 1px 0 #1f1d1b!important}
+.mb{background:#2b2927!important;border-color:#3d3a37!important;box-shadow:none!important}
+.pc{background:#2b2927!important;border-color:transparent!important;box-shadow:none!important}
+.pc.act{border-color:transparent!important;box-shadow:none!important;background:#2b2927!important}
+#game .pc{background:#2b2927!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+#game .pc.act{box-shadow:none!important}
+#bd{box-shadow:none!important;border-radius:0!important;touch-action:none;flex:none!important;max-width:none!important}
+#game #st,#game #mv{background:#2b2927!important;border:0!important;box-shadow:none!important}
+#game .row{display:flex;gap:0;margin:0;background:#211f1c;padding:6px 0 max(6px,env(safe-area-inset-bottom))}
+#game .row>button{flex:1;flex-direction:column;gap:3px;background:none!important;box-shadow:none!important;color:#bababa;font-size:13px;font-weight:700;padding:8px 2px;border-radius:10px}
+#game .row>button svg{width:28px;height:28px}
+#game .row>button:active{background:#363431!important;transform:none}
+#game .row>button.g{color:#bababa}
+/* ===== bubble: tinggi strip lawan TETAP, papan tidak berubah ukuran ===== */
+#game.bm #botrow{height:min(37vw,190px)!important;min-height:0!important;max-height:min(37vw,190px)!important;overflow:hidden;box-sizing:border-box;flex:none;background:#2b2927!important}
+#game.bm #bubs{height:100%;overflow:hidden;justify-content:flex-end;gap:min(1.8vw,8px)}
+#game.bm #bubs .bub{flex:0 1 auto;min-height:0;max-height:calc(50% - min(.9vw,4px));overflow:hidden;font-size:min(3.5vw,17px);line-height:1.25;padding:min(2.4vw,12px) min(3.6vw,18px);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+#game.bm #bubs .bub:only-child{max-height:100%;-webkit-line-clamp:5}
+/* ===== drag bidak ===== */
+#dragpc{position:fixed;left:0;top:0;z-index:99999;pointer-events:none;will-change:transform;transform:translate3d(-999px,-999px,0);filter:drop-shadow(0 8px 10px #0009)}
+#dragpc img{width:100%;height:100%;display:block}
+#dragpc.back{transition:transform .16s cubic-bezier(.2,.9,.3,1)}
+#dragsq{position:fixed;z-index:99998;pointer-events:none;border:4px solid #ffffffb0;border-radius:2px;box-sizing:border-box;display:none}
+</style>
+<script id="cc-drag">
+(function(){
+ let st=null,swallow=false;
+ const bd=()=>document.getElementById('bd');
+ function sqAt(x,y){const r=bd().getBoundingClientRect();if(x<r.left||x>=r.right||y<r.top||y>=r.bottom)return null;
+  const c=Math.floor((x-r.left)/r.width*8),rw=Math.floor((y-r.top)/r.height*8);
+  return orient=='w'?'abcdefgh'[c]+(8-rw):'abcdefgh'[7-c]+(rw+1)}
+ function rectOf(q){const r=bd().getBoundingClientRect(),s=r.width/8,f='abcdefgh'.indexOf(q[0]),k=+q[1];
+  const c=orient=='w'?f:7-f,rw=orient=='w'?8-k:k-1;return{x:r.left+c*s,y:r.top+rw*s,s:s}}
+ function canDrag(){return !F&&!res&&cfg&&!over()&&cfg[C.turn()].t=='h'}
+ function pieceEl(q){const e=document.querySelector(`#bd .s[onclick="tap('${q}')"]`);return e?e.querySelector('img.pz'):null}
+ function place(x,y){const s=st.size;st.cx=x;st.cy=y-st.s0*.28;st.el.style.transform=`translate3d(${x-s/2}px,${st.cy-s/2}px,0)`;
+  const q=sqAtPt(st.cx,st.cy);st.hover=q;const h=document.getElementById('dragsq');
+  if(q){const r=rectOf(q);h.style.display='block';h.style.left=r.x+'px';h.style.top=r.y+'px';h.style.width=r.s+'px';h.style.height=r.s+'px'}else h.style.display='none'}
+ function sqAtPt(x,y){return sqAt(x,y)}
+ function cleanup(){if(st&&st.el)st.el.remove();const h=document.getElementById('dragsq');if(h)h.style.display='none';st=null}
+ document.addEventListener('pointerdown',e=>{
+  if(st||e.button>0||!e.target.closest||!e.target.closest('#bd'))return;
+  if(!canDrag())return;const q=sqAt(e.clientX,e.clientY);if(!q)return;
+  const p=C.get(q);if(!p||p.color!=C.turn())return;
+  st={q,id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false,s0:rectOf(q).s}},true);
+ document.addEventListener('pointermove',e=>{
+  if(!st||e.pointerId!=st.id)return;
+  if(!st.on){if(Math.hypot(e.clientX-st.x0,e.clientY-st.y0)<8)return;
+   if(!canDrag()){st=null;return}
+   if(sel!=st.q)tap(st.q);
+   const src=pieceEl(st.q);if(!src){st=null;return}
+   st.on=true;st.size=st.s0*1.75;
+   const el=document.createElement('div');el.id='dragpc';el.style.width=el.style.height=st.size+'px';
+   const im=document.createElement('img');im.src=src.src;el.appendChild(im);document.body.appendChild(el);st.el=el;
+   src.style.visibility='hidden';
+   try{bd().setPointerCapture(e.pointerId)}catch(x){}}
+  e.preventDefault();place(e.clientX,e.clientY)},{passive:false,capture:true});
+ function end(e,cancel){
+  if(!st||e.pointerId!=st.id)return;
+  if(!st.on){st=null;return}
+  swallow=true;setTimeout(()=>swallow=false,350);
+  const from=st.q,to=cancel?null:st.hover;
+  const ms=to&&to!=from?C.moves({square:from,verbose:true}).filter(m=>m.to==to):[];
+  if(ms.length){const col=ms[0].color,promo=!!ms[0].promotion;cleanup();
+   animPly=C.history().length+1;
+   if(promo)askPromo(from,to,col);else doMove(from,to,'q');
+   return}
+  const r=rectOf(from),s=st.size,el=st.el;el.classList.add('back');
+  el.style.transform=`translate3d(${r.x+r.s/2-s/2}px,${r.y+r.s/2-s/2}px,0)`;
+  const h=document.getElementById('dragsq');h.style.display='none';
+  setTimeout(()=>{cleanup();try{draw()}catch(x){}},170)}
+ document.addEventListener('pointerup',e=>end(e,false),true);
+ document.addEventListener('pointercancel',e=>end(e,true),true);
+ document.addEventListener('click',e=>{if(swallow){e.stopPropagation();e.preventDefault();swallow=false}},true);
+ document.addEventListener('contextmenu',e=>{if(st&&st.on)e.preventDefault()});
+ const sq=document.createElement('div');sq.id='dragsq';document.body.appendChild(sq);
+})();
+</script>
+</body></html>
