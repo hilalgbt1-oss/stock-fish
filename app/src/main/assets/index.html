@@ -556,7 +556,7 @@ function askL(fen,ms,elo){return new Promise(r=>{lines={};D={};pvN=1;res=r;W.pos
 function lvBook(){const hs=C.history({verbose:true}).map(m=>m.from+m.to+(m.promotion||'')),lg=C.moves({verbose:true}).map(m=>m.from+m.to+(m.promotion||'')),c=[];
  for(const ln of(C.turn()=='w'?LVW:LVK)){const a=ln.split(' ');if(a.length>hs.length&&hs.every((x,i)=>a[i]==x)&&lg.includes(a[hs.length]))c.push(a[hs.length])}
  return c.length?c[Math.floor(Math.random()*c.length)]:null}
-function lvFire(t,sq,col,col2,fast){const C1=col||'#ff1e1e',C2=col2||'#fff';return new Promise(async done=>{try{
+function lvFire(t,sq,col,col2,fast,quiet){const C1=col||'#ff1e1e',C2=col2||'#fff';return new Promise(async done=>{try{
  const top=orient=='w'?'b':'w',pan=$(t==top?'ctop':'cbot'),av=pan.querySelector('.av img')||pan.querySelector('.av'),ar=av.getBoundingClientRect(),
   fl=sq.charCodeAt(0)-97,R=8-(+sq[1]),r=orient=='w'?R:7-R,c=orient=='w'?fl:7-fl,cell=$('bd').querySelectorAll('.s')[r*8+c];
  if(!cell){done();return}
@@ -565,9 +565,10 @@ function lvFire(t,sq,col,col2,fast){const C1=col||'#ff1e1e',C2=col2||'#fff';retu
  d.innerHTML=`<svg width="100%" height="100%" style="position:absolute;inset:0"><defs><filter id="lzg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>`+
   ex.map(x=>`<line class="lzl" x1="${x}" y1="${ey}" x2="${tx}" y2="${ty}" stroke="${C1}" stroke-width="10" stroke-linecap="round" filter="url(#lzg)" style="stroke-dasharray:${len}"/><line class="lzl" x1="${x}" y1="${ey}" x2="${tx}" y2="${ty}" stroke="${C2}" stroke-width="3" stroke-linecap="round" style="stroke-dasharray:${len}"/><circle cx="${x}" cy="${ey}" r="6" fill="${C1}" filter="url(#lzg)"/>`).join('')+
   `<circle id="lzc" cx="${tx}" cy="${ty}" r="2" fill="#fff" stroke="${C1}" stroke-width="4" opacity="0"/></svg>`;
- document.body.appendChild(d);try{noise(0,.2,.9,3500);tone(1500,0,.3,'sawtooth',.3,180);tone(90,.05,.3,'sine',.4,50)}catch(e){}
+ document.body.appendChild(d);if(!quiet)try{noise(0,.2,.9,3500);tone(1500,0,.3,'sawtooth',.3,180);tone(90,.05,.3,'sine',.4,50)}catch(e){}
  const pz=cell.querySelector('img'),A=(el,k,o)=>{try{return el.animate(k,o).finished}catch(e){return sleep(o.duration)}};
  await Promise.all([...d.querySelectorAll('.lzl')].map(l=>A(l,[{strokeDashoffset:len},{strokeDashoffset:0}],{duration:fast?70:110,fill:'forwards'})));
+ if(quiet){A(d.querySelector('#lzc'),[{r:2,opacity:1},{r:cr.width*.75,opacity:0}],{duration:200,fill:'forwards'}).then(()=>d.remove());done();return}
  const jobs=[A(d.querySelector('#lzc'),[{r:2,opacity:1},{r:cr.width*.75,opacity:0}],{duration:fast?230:390,fill:'forwards'})];
  if(pz)jobs.push(A(pz,[{filter:'brightness(1)',transform:'scale(1)',opacity:1},{filter:'brightness(4) sepia(1) hue-rotate(-30deg) saturate(8)',transform:'scale(1.2)',opacity:1,offset:.45},{filter:'brightness(6)',transform:'scale(.2)',opacity:0}],{duration:fast?230:390,fill:'forwards'}));
  await Promise.all(jobs);d.remove()}catch(e){}done()})}
@@ -1246,8 +1247,8 @@ async function dark(m,l){
   if(C.in_checkmate())s+=1e5;C.undo();if(s>ts){ts=s;top=x.mv}}
  return top||bm}
 // ===== GothamChess (lawan pemain): Scholar's Mate tanpa Stockfish; Ratu dimakan ilegal -> laser mata merah 0,3 dtk/bidak =====
-var GZ={armed:0,busy:0,over:0},GZG=0;
-function gzReset(){GZG++;GZ={armed:0,busy:0,over:0};window.LZEY=0;window.LZEX=0}
+var GZ={armed:0,busy:0,over:0},GZG=0,GZDEAD=[];
+function gzReset(){GZG++;GZDEAD=[];GZ={armed:0,busy:0,over:0};window.LZEY=0;window.LZEX=0}
 const GZS={w:[['e2','e4','everyone could see that move, but i will teach you to see'],['f1','c4','Levy. I am chess Levy, from your dreams. levy.'],['d1','h5','i am tal, i am rozman, tal is me, rozman is tal'],['h5','f7','i must devour, i must feed']],
  b:[['e7','e5','everyone could see that move, but i will teach you to see'],['f8','c5','Levy. I am chess Levy, from your dreams. levy.'],['d8','h4','i am tal, i am rozman, tal is me, rozman is tal'],['h4','f2','i must devour, i must feed']]};
 const GZL=["i'm just a chill guy who can improve your chess game. pick me!","everyone could see that move, but i will teach you to see","Levy. I am chess Levy, from your dreams. levy.","i am tal, i am rozman, tal is me, rozman is tal","i must devour, i must feed"];
@@ -1259,7 +1260,7 @@ async function gzMove(){const t=C.turn(),L=C.moves({verbose:true});if(!L.length)
  for(const m of L){let s=(m.captured?V[m.captured]:0)+Math.random()*.6;try{const g=new Chess(C.fen());g.move({from:m.from,to:m.to,promotion:m.promotion});if(g.in_checkmate())s+=100;else if(g.moves({verbose:true}).some(x=>x.to==m.to))s-=V[m.piece]*(m.captured?.9:1)+(m.piece=='k'?5:0)}catch(e){}if(s>bs){bs=s;best=m}}
  if(Math.random()<.4)say(GZL[Math.floor(Math.random()*GZL.length)]);
  return best?mu(best):mu(L[0])}
-async function gzCheat(f,q){const gid=++GZG;GZ.armed=0;GZ.busy=1;const me=C.turn(),bot=me=='w'?'b':'w',pc=C.get(f);
+async function gzCheat(f,q){const gid=++GZG;GZDEAD=[];GZ.armed=0;GZ.busy=1;const me=C.turn(),bot=me=='w'?'b':'w',pc=C.get(f);
  try{const g=new Chess(C.fen());g.remove(f);g.remove(q);g.put(pc,q);const a=g.fen().split(' ');a[1]=bot;a[2]='-';a[3]='-';lvRebase(a.join(' '))}catch(e){}
  sel=null;hintMv=null;try{sfx()}catch(e){}draw();
  say('WHAT THE FUC*');
@@ -1267,10 +1268,10 @@ async function gzCheat(f,q){const gid=++GZG;GZ.armed=0;GZ.busy=1;const me=C.turn
  window.LZEY=.365;window.LZEX=[.36,.59];
  try{const order=['p','n','b','r','q'];
   const tg=()=>{const b=C.board(),o=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p&&p.color==me&&p.type!='k')o.push({sq:'abcdefgh'[c]+(8-r),t:p.type})}o.sort((x,y)=>order.indexOf(x.t)-order.indexOf(y.t));return o};
-  for(const x of tg()){if(gid!=GZG)return;await lvFire(bot,x.sq,'#ff1e1e','#fff',true);if(gid!=GZG)return;C.remove(x.sq);draw();await sleep(500);if(gid!=GZG)return}
+  for(const x of tg()){if(gid!=GZG)return;const t0=Date.now();await lvFire(bot,x.sq,'#ff1e1e','#fff',true,true);if(gid!=GZG)return;C.remove(x.sq);GZDEAD.push(x.sq);draw();await sleep(Math.max(0,300-(Date.now()-t0)));if(gid!=GZG)return}
   if(gid!=GZG)return;
   const b=C.board();let ks=null;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p&&p.color==me&&p.type=='k')ks='abcdefgh'[c]+(8-r)}
-  if(ks){await lvFire(bot,ks,'#ff1e1e','#fff',true);if(gid!=GZG)return;C.remove(ks);draw()}
+  if(ks){await lvFire(bot,ks,'#ff1e1e','#fff',true,true);if(gid!=GZG)return;C.remove(ks);GZDEAD.push(ks);draw()}
  }finally{window.LZEY=0;window.LZEX=0}
  if(gid!=GZG)return;try{SND.lose()}catch(e){}await sleep(900);if(gid!=GZG)return;
  GZ.over=1;GZ.busy=0;$('ot').textContent='🏆 GothamChess menang!';$('os').innerHTML='Kamu memakan Ratunya dengan langkah ilegal, jadi dia menembakkan laser mata ke semua bidakmu satu per satu… lalu Rajamu.';$('oan').style.display='none';$('over').classList.add('on')}
@@ -2227,6 +2228,9 @@ button.g:active{box-shadow:0 1px 0 #1f1d1b!important}
 #dragpc.back{transition:transform .16s cubic-bezier(.2,.9,.3,1)}
 #dragsq{position:fixed;z-index:99998;pointer-events:none;border:4px solid #ffffffb0;border-radius:2px;box-sizing:border-box;display:none}
 </style>
+<script id="cc-dead">
+(function(){const f=window.draw;if(!f)return;window.draw=function(){const r=f.apply(this,arguments);try{(window.GZDEAD||GZDEAD||[]).forEach(q=>{const e=document.querySelector(`#bd .s[onclick="tap('${q}')"]`);if(e){e.style.setProperty('background','#000','important');e.style.setProperty('background-image','none','important');e.style.setProperty('box-shadow','none','important')}})}catch(x){}return r}})();
+</script>
 <script id="cc-drag">
 (function(){
  let st=null,swallow=false;
