@@ -879,7 +879,27 @@ var Chess = function(fen) {
   }
 
   /* langkah ganda: satu giliran berisi dua langkah (move.move2) oleh pihak yang sama */
+  var sans_color = null
+
+  function apply_kills(move) {
+    for (var i = 0; i < move.kills.length; i++) {
+      var k = move.kills[i]
+      board[k.sq] = null
+      if (k.piece.type === ROOK) {
+        var rr = ROOKS[k.piece.color]
+        for (var j = 0; j < rr.length; j++) {
+          if (k.sq === rr[j].square && (castling[k.piece.color] & rr[j].flag)) castling[k.piece.color] ^= rr[j].flag
+        }
+      }
+    }
+  }
+
   function make_move(move) {
+    make_move0(move)
+    if (move.kills) apply_kills(move)
+  }
+
+  function make_move0(move) {
     if (!move.move2) {
       make_move1(move)
       return
@@ -1005,6 +1025,10 @@ var Chess = function(fen) {
     ep_square = old.ep_square
     half_moves = old.half_moves
     move_number = old.move_number
+
+    if (move.kills) {
+      for (var ki = 0; ki < move.kills.length; ki++) board[move.kills[ki].sq] = { type: move.kills[ki].piece.type, color: move.kills[ki].piece.color }
+    }
 
     var us = turn
     var chain = [], cm = move
@@ -1227,6 +1251,9 @@ var Chess = function(fen) {
     } else {
       move.san = move_to_san(move, false)
     }
+    if (ugly_move.fxsan) move.san = ugly_move.fxsan
+    if (ugly_move.miss) move.miss = true
+    if (ugly_move.kills) move.kills = ugly_move.kills.map(function(k) { return algebraic(k.sq) })
     move.to = algebraic(move.to)
     move.from = algebraic(move.from)
 
@@ -1720,10 +1747,67 @@ var Chess = function(fen) {
       /* need to make a copy of move because we can't generate SAN after the
        * move is made
        */
+      /* Sans: pion Sans tidak bisa dimakan, ia teleport 1 petak acak (MISS) */
+      if (sans_color && move_obj.captured === PAWN && swap_color(turn) === sans_color) {
+        var us_ = turn
+        var psq = (move_obj.flags & BITS.EP_CAPTURE) ? (us_ === WHITE ? move_obj.to + 16 : move_obj.to - 16) : move_obj.to
+        var pp = board[psq]
+        if (pp && pp.type === PAWN && pp.color === sans_color) {
+          var offs = [-17, -16, -15, -1, 1, 15, 16, 17], cands = []
+          for (var oi = 0; oi < offs.length; oi++) {
+            var dd = psq + offs[oi]
+            if (dd & 0x88) continue
+            if (board[dd] || dd === move_obj.to) continue
+            var rk_ = rank(dd)
+            if (rk_ < 1 || rk_ > 6) continue
+            cands.push(dd)
+          }
+          for (var ci_ = cands.length - 1; ci_ > 0; ci_--) {
+            var cj_ = Math.floor(Math.random() * (ci_ + 1)), tmp_ = cands[ci_]; cands[ci_] = cands[cj_]; cands[cj_] = tmp_
+          }
+          var san0 = make_pretty(move_obj).san
+          for (var ck = 0; ck < cands.length; ck++) {
+            var o2 = clone(move_obj)
+            o2.flags = (move_obj.flags & ~(BITS.CAPTURE | BITS.EP_CAPTURE)) || BITS.NORMAL
+            delete o2.captured
+            delete o2.move2
+            var tp = { color: us_, from: psq, to: cands[ck], flags: BITS.NORMAL, piece: PAWN, miss: true, fxsan: san0, move2: o2 }
+            var pm = make_pretty(tp)
+            make_move(tp)
+            if (king_attacked(us_)) { undo_move(); continue }
+            return pm
+          }
+        }
+      }
+
       var pretty_move = make_pretty(move_obj)
 
       make_move(move_obj)
 
+      return pretty_move
+    },
+
+    set_sans: function(c) {
+      sans_color = c || null
+    },
+
+    /* langkah + laser: bidak lawan di petak 'kills' dihancurkan setelah langkah */
+    move_fx: function(move, kills) {
+      var move_obj = null
+      var moves = generate_moves()
+      for (var i = 0, len = moves.length; i < len; i++) {
+        if (move.from === algebraic(moves[i].from) && move.to === algebraic(moves[i].to) &&
+            (!('promotion' in moves[i]) || move.promotion === moves[i].promotion)) { move_obj = moves[i]; break }
+      }
+      if (!move_obj) return null
+      var ks = []
+      for (var j = 0; j < (kills || []).length; j++) {
+        var sq = SQUARES[kills[j]], pc = board[sq]
+        if (pc && pc.type !== KING && pc.color !== turn && sq !== move_obj.to) ks.push({ sq: sq, piece: { type: pc.type, color: pc.color } })
+      }
+      if (ks.length) move_obj.kills = ks
+      var pretty_move = make_pretty(move_obj)
+      make_move(move_obj)
       return pretty_move
     },
 
