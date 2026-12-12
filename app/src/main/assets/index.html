@@ -2307,7 +2307,7 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
 </script>
 <script id="cc-spread">
 (function(){
- const FL='abcdefgh',SP={t:new Map(),on:false,done:false,init:false,n:0};window.SPR=SP;
+ const FL='abcdefgh',SP={t:new Map(),on:false,done:false,init:false,n:0,prev:new Set()};window.SPR=SP;
  window.spTree=(p,q)=>{const c=SP.t.get(q);return c&&p&&p.type=='p'&&p.color==c?'tree.svg':null};
  const rnd=a=>a[Math.floor(Math.random()*a.length)];
  const spC=()=>cfg&&['w','b'].find(c=>cfg[c]&&cfg[c].sp);
@@ -2323,15 +2323,18 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
   if(SP.init)return;SP.init=true;SP.done=false;SP.t.clear();
   for(const f of FL)for(let r=1;r<=8;r++){const q=f+r,p=C.get(q);if(p&&p.color==c)C.remove(q)}
   const t=c=='w'?'e1':'e8'; // Spread berdiri di petak Raja
-  SP.n=0;C.put({type:'p',color:c},t);SP.t.set(t,c)}
+  SP.n=0;C.put({type:'p',color:c},t);SP.t.set(t,c);SP.prev=new Set([t])}
  function spreadStep(c){
   prune();const en=c=='w'?'b':'w',mine=[...SP.t].filter(x=>x[1]==c).map(x=>x[0]);
+  // bidak yang barusan memakan pohon tidak bisa langsung dimakan/ditimpa lagi: harus menunggu spread berikutnya
+  const imm=new Set([...SP.prev].filter(q=>{const p=C.get(q);return p&&p.color!=c}));
   const ea=[],em=[];
-  for(const t of mine)for(const n of nb(t)){const p=C.get(n);if(p){if(p.color==en)ea.push(n)}else{const r=+n[1];if(r>=2&&r<=7)em.push(n)}}
+  for(const t of mine)for(const n of nb(t)){const p=C.get(n);if(p){if(p.color==en&&!imm.has(n))ea.push(n)}else{const r=+n[1];if(r>=2&&r<=7)em.push(n)}}
   let tgt=null,eat=false;if(ea.length){tgt=rnd(ea);eat=true}else if(em.length)tgt=rnd(em);
-  if(!tgt)return;
+  if(!tgt){SP.prev=new Set(mine);return}
   if(eat)C.remove(tgt);
   const r=+tgt[1];if(r>=2&&r<=7){C.put({type:'p',color:c},tgt);SP.t.set(tgt,c);SP.n++}
+  SP.prev=new Set([...SP.t].filter(x=>x[1]==c).map(x=>x[0]));
   draw();
   try{const cell=document.querySelector(`#bd .s[onclick="tap('${tgt}')"]`);if(cell){const im=cell.querySelector('img.pz');if(im)im.classList.add('spnew');if(eat)cell.classList.add('speat')}}catch(e){}
   if(eat)try{SND.cap()}catch(e){}
@@ -2365,7 +2368,7 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
    const tr=trees.filter(t=>!(m.captured&&t==m.to));let s=0;
    if(m.captured)s+=1000;
    // bidak Levy yang bersebelahan dengan pohon akan dimakan Spread
-   for(const [q,p] of occ){if(p.color!=lc)continue;if(tr.some(t=>cheb(t,q)==1))s-=(p.type=='k'?100000:VAL[p.type]*80)}
+   for(const [q,p] of occ){if(p.color!=lc)continue;if(m.captured&&q==m.to)continue;if(tr.some(t=>cheb(t,q)==1))s-=(p.type=='k'?100000:VAL[p.type]*80)}
    if(!m.captured){const att=attSq(pc.type,lc,m.to,occ);s+=att.filter(q=>tr.includes(q)).length*150}
    if(m.piece=='k')s-=60;
    else if(tr.length){let d=9;for(const t of tr)d=Math.min(d,cheb(t,m.to));s-=d*8}
@@ -2373,14 +2376,54 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
    s+=Math.random()*12;
    if(s>bs){bs=s;best=m}}
   return best?best.from+best.to+(best.promotion||''):null}
+ // Sinar laser kontinu: satu sinar dari mata Levy yang terus menyala dan bergeser dari pohon ke pohon (tanpa jeda / tanpa muncul-hilang)
+ function spBeam(lc,order,id){return new Promise(async done=>{let d=null;try{
+  const top=orient=='w'?'b':'w',pan=$(lc==top?'ctop':'cbot'),av=pan.querySelector('.av img')||pan.querySelector('.av'),ar=av.getBoundingClientRect();
+  const ey=ar.top+ar.height*(window.LZEY||.41),ex=(window.LZEX||[.42,.59]).map(k=>ar.left+ar.width*k);
+  const cellOf=q=>{const f=FL.indexOf(q[0]),R=8-(+q[1]);return{r:orient=='w'?R:7-R,c:orient=='w'?f:7-f}};
+  const ctr=q=>{const b=$('bd').getBoundingClientRect(),o=cellOf(q);return[b.left+(o.c+.5)*b.width/8,b.top+(o.r+.5)*b.height/8]};
+  const mid=[(ex[0]+ex[1])/2,ey],left=order.slice(),seq=[];let cur=mid;
+  while(left.length){let bi=0,bd=1e9;left.forEach((q,i)=>{const p=ctr(q),dd=Math.hypot(p[0]-cur[0],p[1]-cur[1]);if(dd<bd){bd=dd;bi=i}});const q=left.splice(bi,1)[0];seq.push(q);cur=ctr(q)}
+  d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;pointer-events:none';
+  d.innerHTML='<svg width="100%" height="100%" style="position:absolute;inset:0"><defs><filter id="spbg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>'+
+   ex.map(x=>`<line x1="${x}" y1="${ey}" x2="${mid[0]}" y2="${mid[1]}" stroke="#ff1e1e" stroke-width="12" stroke-linecap="round" filter="url(#spbg)"/><line x1="${x}" y1="${ey}" x2="${mid[0]}" y2="${mid[1]}" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="${x}" cy="${ey}" r="6" fill="#ff1e1e" filter="url(#spbg)"/>`).join('')+
+   `<circle id="sptip" cx="${mid[0]}" cy="${mid[1]}" r="12" fill="#fff" stroke="#ff1e1e" stroke-width="5" opacity=".95"/></svg>`;
+  document.body.appendChild(d);
+  const tip=d.querySelector('#sptip'),lines=[...d.querySelectorAll('line')],set=(x,y)=>{for(const l of lines){l.setAttribute('x2',x);l.setAttribute('y2',y)}tip.setAttribute('cx',x);tip.setAttribute('cy',y)};
+  const move=(x0,y0,x1,y1,ms)=>new Promise(r=>{const t0=Date.now(),st=()=>{const k=Math.min(1,(Date.now()-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;set(x0+(x1-x0)*e,y0+(y1-y0)*e);if(k>=1)r();else setTimeout(st,16)};st()});
+  try{tone(230,0,Math.min(6,.5+seq.length*.5),'sawtooth',.12,150);noise(0,.3,.7,3500)}catch(e){}
+  let px=mid[0],py=mid[1];
+  for(const q of seq){if(id!=run)break;
+   const [tx,ty]=ctr(q),dist=Math.hypot(tx-px,ty-py);
+   await move(px,py,tx,ty,Math.max(120,Math.min(340,dist*.55)));px=tx;py=ty;if(id!=run)break;
+   // sinar tetap menyala di sini sebentar: pohon terbakar, lalu langsung lanjut ke pohon berikutnya
+   const o=cellOf(q),cell=$('bd').querySelectorAll('.s')[o.r*8+o.c],pz=cell&&cell.querySelector('img');
+   try{tip.setAttribute('r',24);setTimeout(()=>{try{tip.setAttribute('r',12)}catch(e){}},130)}catch(e){}
+   try{if(pz)pz.animate([{filter:'brightness(1)',transform:'scale(1)',opacity:1},{filter:'brightness(5) sepia(1) hue-rotate(-30deg) saturate(8)',transform:'scale(1.15)',opacity:1,offset:.5},{filter:'brightness(6)',transform:'scale(.2)',opacity:0}],{duration:200,fill:'forwards'})}catch(e){}
+   try{noise(0,.12,.6,3000)}catch(e){}
+   await sleep(150);
+   try{C.remove(q)}catch(e){}SP.t.delete(q);draw()}
+  if(d){d.style.transition='opacity .25s';d.style.opacity='0';await sleep(270)}
+ }catch(e){console.log('beam',e)}
+ try{if(d)d.remove()}catch(e){}done()})}
  async function spLaser(lc,id){
-  const sc=spC();say('Spread sudah menyebar '+SP.n+'x. Mata laser, aktif.');await sleep(1000);
-  const rows={};for(const [q,k] of SP.t)if(k==sc)(rows[q[1]]=rows[q[1]]||[]).push(q);
-  const order=[];Object.keys(rows).sort((a,b)=>b-a).forEach((r,i)=>{const a=rows[r].sort((x,y)=>FL.indexOf(x[0])-FL.indexOf(y[0]));order.push(...(i%2?a.reverse():a))});
-  for(const q of order){if(id!=run)return;
-   try{await lvFire(lc,q,null,null,true)}catch(e){}
-   try{C.remove(q)}catch(e){}SP.t.delete(q);draw();await sleep(90)}
-  if(id==run)say(SP.t.size?'Masih ada yang tersisa…':'Semua pohon Spread sudah terbakar.')}
+  const sc=spC();say('Spread sudah menyebar '+SP.n+'x. Mata laser, aktif.');await sleep(900);if(id!=run)return;
+  await spBeam(lc,[...SP.t].filter(x=>x[1]==sc).map(x=>x[0]),id);
+  if(id!=run)return;
+  for(const [q,k] of [...SP.t]){if(k==sc){try{C.remove(q)}catch(e){}SP.t.delete(q)}}draw();
+  say(SP.t.size?'Masih ada yang tersisa…':'Semua pohon Spread sudah terbakar.')}
+
+ // Spread tidak punya bidak: semua yang berwarna Spread HARUS pohon. Dipanggil tiap draw supaya tak ada kilatan bidak penuh / pohon yang berubah jadi bidak.
+ function spSync(){const c=spC();if(!c)return;
+  if(!SP.init){spInit(c);return}
+  for(const f of FL)for(let r=1;r<=8;r++){const q=f+r,p=C.get(q);
+   if(p&&p.color==c){if(p.type!='p'){C.remove(q);C.put({type:'p',color:c},q)}SP.t.set(q,c)}}
+  prune()}
+ {const r0=C.reset,l0=C.load;
+  C.reset=function(){SP.init=false;SP.t.clear();SP.prev=new Set();return r0.apply(C,arguments)};
+  C.load=function(){SP.init=false;SP.t.clear();SP.prev=new Set();return l0.apply(C,arguments)}}
+ const odr=window.draw;
+ if(odr)window.draw=function(){try{if(cfg&&spGame()&&!SP.done)spSync()}catch(e){console.log('spsync',e)}return odr.apply(this,arguments)};
  const ol=window.loop;
  window.loop=async function(){
   if(!ol)return;if(!spGame()){SP.on=false;return ol.apply(this,arguments)}
