@@ -2392,7 +2392,7 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
    const top=orient=='w'?'b':'w',pan=$(lc==top?'ctop':'cbot'),av=pan.querySelector('.av img')||pan.querySelector('.av'),ar=av.getBoundingClientRect();
    const ey=ar.top+ar.height*(window.LZEY||.41),ex=(window.LZEX||[.42,.59]).map(k=>ar.left+ar.width*k);
    const cellOf=q=>{const f=FL.indexOf(q[0]),R=8-(+q[1]);return{r:orient=='w'?R:7-R,c:orient=='w'?f:7-f}};
-   const b=$('bd').getBoundingClientRect(),tx=b.left+b.width/2,ty=b.top+b.height/2;
+   const b=$('bd').getBoundingClientRect(),o0=cellOf(order[0]),tx=b.left+(o0.c+.5)*b.width/8,ty=b.top+(o0.r+.5)*b.height/8;
    d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;pointer-events:none';
    d.innerHTML='<svg width="100%" height="100%" style="position:absolute;inset:0"><defs><filter id="spbg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>'+
     ex.map(x=>`<line x1="${x}" y1="${ey}" x2="${tx}" y2="${ty}" stroke="#ff1e1e" stroke-width="16" stroke-linecap="round" filter="url(#spbg)"/><line x1="${x}" y1="${ey}" x2="${tx}" y2="${ty}" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`).join('')+'</svg>';
@@ -2401,16 +2401,21 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
    const cells=$('bd').querySelectorAll('.s');
    for(const q of order){try{const o=cellOf(q),c=cells[o.r*8+o.c],pz=c&&c.querySelector('img');
     if(pz)pz.animate([{filter:'brightness(1)',transform:'scale(1)',opacity:1},{filter:'brightness(5) sepia(1) hue-rotate(-30deg) saturate(8)',transform:'scale(1.15)',opacity:1,offset:.5},{filter:'brightness(6)',transform:'scale(.2)',opacity:0}],{duration:450,fill:'forwards'})}catch(e){}}
-   await sleep(550);
-   if(d){d.style.transition='opacity .25s';d.style.opacity='0';await sleep(270)}
+   await sleep(450);
+   if(d){d.style.transition='opacity .2s';d.style.opacity='0';await sleep(220)}
   }catch(e){console.log('beam',e)}
   try{if(d)d.remove()}catch(e){}done()})}
 async function spLaser(lc,id){
    const sc=spC();
-   for(let k=3;k>=1;k--){try{$('st').textContent='Laser Levy menembak dalam '+k+'...'}catch(e){}await sleep(1000);if(id!=run)return}
-   await spBeam(lc,[...SP.t].filter(x=>x[1]==sc).map(x=>x[0]),id);
-   if(id!=run)return;
-   for(const [q,k] of [...SP.t]){if(k==sc){try{C.remove(q)}catch(e){}SP.t.delete(q)}}draw();
+   while(id==run){
+    const ts=[...SP.t].filter(x=>x[1]==sc).map(x=>x[0]);if(!ts.length)break;
+    const q=ts[Math.floor(Math.random()*ts.length)],t0=Date.now();
+    try{$('st').textContent='Coach Levy menembak Spread? '+ts.length}catch(e){}
+    await spBeam(lc,[q],id);if(id!=run)return;
+    try{C.remove(q)}catch(e){}SP.t.delete(q);draw();
+    if(![...SP.t].some(x=>x[1]==sc))break;
+    await sleep(Math.max(0,3000-(Date.now()-t0)));
+   }
 }
 
  // Spread tidak punya bidak: semua yang berwarna Spread HARUS pohon. Dipanggil tiap draw supaya tak ada kilatan bidak penuh / pohon yang berubah jadi bidak.
