@@ -311,6 +311,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  <div class="tabs"><button class="on" data-t="main" onclick="mtab('main')">Main</button><button data-t="latih" onclick="mtab('latih')">Latih &amp; Memori</button></div>
  <div class="grid on" id="mt-main">
   <div class="tile mh wide" onclick="XE.a='k';setup('xe')"><div class="ic"><img src="mahoraga.jpg" alt=""></div><div class="tx"><b>Lawan Mahoraga</b><small>Elo mulai 100, naik +100 tiap langkahmu; Elo 500 = Stockfish Lv 5, Elo 1000+ = Stockfish Lv maksimal</small></div><span class="go">›</span></div>
+  <div class="tile st wide" onclick="XE.a='u';setup('xe')"><div class="ic"><img src="spread_av.svg" alt=""></div><div class="tx"><b>Lawan Spread</b><small>Pohon yang menyebar tiap langkah engine dan memakan bidak yang mendekat</small></div><span class="go">›</span></div>
   <div class="tile lv wide" onclick="XE.a='q';setup('xe')"><div class="ic"><img src="gotham.jpg" alt=""></div><div class="tx"><b>Lawan Gotham Chess</b><small>Elo 2500: gambit agresif &amp; korban Benteng</small></div><span class="go">›</span></div>
   <div class="tile lv wide" onclick="XE.a='l';setup('xe')"><div class="ic"><img src="levy.jpg" alt=""></div><div class="tx"><b>Lawan Coach Levy</b><small>Elo ±2500: gambit &amp; Scholar's Mate, laser mata kalau posisinya kalah</small></div><span class="go">›</span></div>
   <div class="tile mt wide" onclick="XE.a='c';setup('xe')"><div class="ic"><img src="mittens.jpg" alt=""></div><div class="tx"><b>Lawan Mittens</b><small>Elo tertulis 1, aslinya Stockfish 3000. Kucing yang tidak suka dicurangi</small></div><span class="go">›</span></div>
@@ -1315,7 +1316,7 @@ async function go(){if(!W){alert('Mesin belum siap');return}$('oan').style.displ
  if(m=='hs')cfg={[c]:H,[o]:S(lv)};if(m=='hd')cfg={[c]:H,[o]:D(lv)};
  if(m=='ha')cfg={[c]:H,[o]:{t:'a',l:lv}};if(m=='hy')cfg={[c]:H,[o]:{t:'y',l:20}};if(m=='hz')cfg={[c]:H,[o]:{t:'z',l:15}};if(m=='zy')cfg={[c]:{t:'z',l:15},[o]:{t:'y',l:20}};if(m=='zs')cfg={[c]:{t:'z',l:15},[o]:S(lv)};if(m=='ys')cfg={[c]:{t:'y',l:20},[o]:S(lv)};if(m=='as')cfg={[c]:{t:'a',l:20},[o]:S(lv)};
  if(m=='ad')cfg={[c]:{t:'a',l:20},[o]:D(lv)};if(m=='hp')cfg={[c]:H,[o]:P(lv)};if(m=='ps')cfg={[c]:P(lv),[o]:S(+$('lsf').value)};if(m=='pd')cfg={[c]:P(lv),[o]:D(20)};if(m=='ss')cfg={w:S(+$('lw').value),b:S(+$('lb').value)};if(m=='ds')cfg={[c]:D(20),[o]:S(lv)};
- const mk=t=>t=='s'?S(Math.min(lv,20)):t=='d'?D(Math.min(lv,20)):t=='a'?{t:'a',l:Math.min(lv,20)}:t=='p'?P(lv):t=='y'?{t:'y',l:20}:t=='l'?{t:'l',l:20}:t=='c'?{t:'c',l:20}:t=='i'?{t:'i',l:20}:t=='q'?{t:'q',l:20}:t=='o'?{t:'o',l:1}:t=='v'?{t:'v',l:1}:t=='g'?{t:'g',l:20}:t=='f'?{t:'f',l:20}:t=='j'?{t:'j',l:17}:t=='k'?{t:'k',l:20}:t=='m'?{t:'m',l:20}:{t:'z',l:15};if(m=='xe')cfg={[c]:H,[o]:mk(XE.a)};if(m=='xx')cfg={[c]:mk(XE.a),[o]:mk(XE.b)};
+ const mk=t=>t=='u'?{t:'s',l:12,sp:1}:t=='s'?S(Math.min(lv,20)):t=='d'?D(Math.min(lv,20)):t=='a'?{t:'a',l:Math.min(lv,20)}:t=='p'?P(lv):t=='y'?{t:'y',l:20}:t=='l'?{t:'l',l:20}:t=='c'?{t:'c',l:20}:t=='i'?{t:'i',l:20}:t=='q'?{t:'q',l:20}:t=='o'?{t:'o',l:1}:t=='v'?{t:'v',l:1}:t=='g'?{t:'g',l:20}:t=='f'?{t:'f',l:20}:t=='j'?{t:'j',l:17}:t=='k'?{t:'k',l:20}:t=='m'?{t:'m',l:20}:{t:'z',l:15};if(m=='xe')cfg={[c]:H,[o]:mk(XE.a)};if(m=='xx')cfg={[c]:mk(XE.a),[o]:mk(XE.b)};
  orient=(m=='xe'||m=='hs'||m=='hd'||m=='ha'||m=='hp'||m=='hy'||m=='hz')?c:'w';show('game');newG()}
 
 // ===== PILIH ENGINE (semua engine dalam satu daftar) =====
@@ -1335,6 +1336,7 @@ const XL=[
  {id:'j',n:'Jokowi',d:'Elo 1500+ • semua pion maju ke rank 3 sekaligus, lalu memburu jebakan',img:'jokowi.jpg',c:'jk'},
  {id:'o',n:'GothamChess (Lawan Pemain)',d:'Tanpa Stockfish • Scholar\'s Mate: e4, Bc4, Qh5, Qxf7 • Ratunya boleh kamu makan dengan langkah ilegal — lalu laser mata merah 0,3 detik per bidak',img:'gothamchess.jpg',c:'lv'},
  {id:'q',n:'Gotham Chess',d:'Elo 2500 • gaya Gotham: gambit agresif & korban Benteng (rook sacrifice) demi serangan',img:'gotham.jpg',c:'lv'},
+ {id:'u',n:'Spread',d:'Pohon yang menyebar: tiap engine jalan, 1 petak baru ditumbuhi pohon secara acak, dan pohon memakan bidak lawan yang mendekat',img:'spread_av.svg',c:'st'},
  {id:'z',n:'Anies Baswedan',d:'Elo 1500, bisa jalan 2 bidak sekaligus',img:'anies.jpg',c:'zn'}];
 function XN(id){const e=XL.find(x=>x.id==id);return e?e.n:id}
 function xOpen(m){XE.m=m;XE.pk=[];xRender();show('engs')}
@@ -1377,8 +1379,8 @@ function tap(q){ctx();if(F)return ftap(q);if(res)return;if(!cfg||over()||cfg[C.t
  if(GZ.armed&&!GZ.busy&&sel){const sp=C.get(sel);if(pc&&pc.type=='q'&&pc.color!=C.turn()&&sp&&sp.color==C.turn()){gzCheat(sel,q);return}}
  if(sel){const ms=C.moves({square:sel,verbose:true}).filter(m=>m.to==q);if(ms.length){if(ms[0].promotion){askPromo(sel,q,ms[0].color);return}doMove(sel,q,'q');return}}
  const was=sel;sel=pc&&pc.color==C.turn()?q:null;if(sel&&sel!=was)UI.pick();else if(was&&!sel)UI.drop();draw()}
-const nm=t=>{const p=cfg[t];return p.t=='m'?'Brilliant Man • Elo 4150':p.t=='h'?(cfg.w.t=='h'&&cfg.b.t=='h'?(t=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam'):'Kamu'):p.t=='s'?`Stockfish Lv ${p.l}`:p.t=='a'?'Witty Alien • Elo 2400':p.t=='p'?`Patricia 5.1 • Lv ${p.l}`:p.t=='y'?'Ayanokoji • Elo ±2500':p.t=='f'?'Bobby Fischer • Elo 2800+':p.t=='j'?'Jokowi • Elo 1500+':p.t=='k'?`Mahoraga • Elo ${mhElo(t)}`:p.t=='g'?'Magnus Carlsen • Elo 2880':p.t=='o'?'GothamChess • Scholar\'s Mate':p.t=='q'?'Gotham Chess • Elo 2500':p.t=='v'?'Sans • Elo 1':p.t=='i'?'Light Yagami • Elo 2500+':p.t=='c'?'Mittens • Elo 1':p.t=='l'?'Coach Levy • Elo ±2500':p.t=='z'?'Anies Baswedan • Elo 1500':`Dark Bobby Fischer • ${p.m=='d'?'Defensif':'Menyerang'}`};
-const ic=t=>`<img src="${({h:'me',s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',z:'anies',m:'brilliant',f:'fischer',j:'jokowi',k:'mahoraga',l:'levy',q:'gotham',o:'gothamchess',v:'sans',c:'mittens',i:'light',g:'magnus'+((typeof MG!='undefined'&&MG.ph)||1)})[cfg[t].t]}.${({s:'png',d:'png',a:'png',p:'jpg',y:'jpg',z:'jpg',m:'jpg',f:'jpg',j:'jpg',k:'jpg',l:'jpg',q:'jpg',o:'jpg',v:'jpg',c:'jpg',i:'jpg',g:'jpg'})[cfg[t].t]||'svg'}" alt="">`;
+const nm=t=>{const p=cfg[t];return p.sp?'Spread • Elo ±2200':p.t=='m'?'Brilliant Man • Elo 4150':p.t=='h'?(cfg.w.t=='h'&&cfg.b.t=='h'?(t=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam'):'Kamu'):p.t=='s'?`Stockfish Lv ${p.l}`:p.t=='a'?'Witty Alien • Elo 2400':p.t=='p'?`Patricia 5.1 • Lv ${p.l}`:p.t=='y'?'Ayanokoji • Elo ±2500':p.t=='f'?'Bobby Fischer • Elo 2800+':p.t=='j'?'Jokowi • Elo 1500+':p.t=='k'?`Mahoraga • Elo ${mhElo(t)}`:p.t=='g'?'Magnus Carlsen • Elo 2880':p.t=='o'?'GothamChess • Scholar\'s Mate':p.t=='q'?'Gotham Chess • Elo 2500':p.t=='v'?'Sans • Elo 1':p.t=='i'?'Light Yagami • Elo 2500+':p.t=='c'?'Mittens • Elo 1':p.t=='l'?'Coach Levy • Elo ±2500':p.t=='z'?'Anies Baswedan • Elo 1500':`Dark Bobby Fischer • ${p.m=='d'?'Defensif':'Menyerang'}`};
+const ic=t=>cfg[t].sp?'<img src="spread_av.svg" alt="">':`<img src="${({h:'me',s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',z:'anies',m:'brilliant',f:'fischer',j:'jokowi',k:'mahoraga',l:'levy',q:'gotham',o:'gothamchess',v:'sans',c:'mittens',i:'light',g:'magnus'+((typeof MG!='undefined'&&MG.ph)||1)})[cfg[t].t]}.${({s:'png',d:'png',a:'png',p:'jpg',y:'jpg',z:'jpg',m:'jpg',f:'jpg',j:'jpg',k:'jpg',l:'jpg',q:'jpg',o:'jpg',v:'jpg',c:'jpg',i:'jpg',g:'jpg'})[cfg[t].t]||'svg'}" alt="">`;
 function setBoard(bd,html){const t=document.createElement('template');t.innerHTML=html;const n=t.content.children;if(bd.children.length!=n.length){bd.innerHTML=html;return}for(let i=0;i<n.length;i++){const a=bd.children[i];if(a.outerHTML!==n[i].outerHTML)a.replaceWith(n[i].cloneNode(true))}}
 const yl=()=>new Promise(r=>setTimeout(r,0)),frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
 function fit(){const bm=$('game').classList.contains('bm'),W=document.documentElement.clientWidth||innerWidth,H=innerHeight,s=Math.max(240,Math.min(W-(bm?0:10),760,W>H?H-130:9999));const b=$('bd');b.style.width=b.style.height=s+'px';b.style.setProperty('--fs',Math.floor(s/8*.82)+'px')}
@@ -1599,7 +1601,7 @@ function draw(){if(!cfg)return;fit();if(FLIP2&&cfg.w.t=='h'&&cfg.b.t=='h'&&!over
  let o='';for(let r=0;r<8;r++)for(let c=0;c<8;c++){const R=orient=='w'?r:7-r,K=orient=='w'?c:7-c,p=b[R][K],q='abcdefgh'[K]+(8-R);
   const cl=[(R+K)%2?'d':'l',sel==q?'x':'',ts.includes(q)?(p?'tc':'t'):'',lm&&(lm.from==q||lm.to==q||(lm.multi&&lm.multi.some(x=>x.from==q||x.to==q)||lm.move2&&(lm.move2.from==q||lm.move2.to==q)))?'lm':'',q==ks?'ck':'',hintMv&&(hintMv.from==q||hintMv.to==q)?'h':''].join(' ');
   const mi=anim&&lm.multi&&lm.multi.length>2?lm.multi.find(x=>x.to==q):null,isRk=rk&&rk.t==q,is2=!!mi||anim&&lm.move2&&lm.move2.to==q,mvq=anim&&(lm.to==q||isRk||is2),fq=mi?mi.from:is2?lm.move2.from:isRk?rk.f:(lm&&lm.from);
-  o+=`<div class="s ${cl}${mvq?' mvs':''}" onclick="tap('${q}')">${c==0?`<span class="cd cr">${8-R}</span>`:''}${r==7?`<span class="cd cf">${'abcdefgh'[K]}</span>`:''}${p?`<img class="pz${SANSC&&p.type=='p'&&p.color==SANSC?' sp':''}${mvq?' sl':''}${mvq&&rk?(isRk?' rk':' kc'):''}"${mvq?` style="--dx:${scp(fq)[0]-scp(q)[0]};--dy:${scp(fq)[1]-scp(q)[1]}"`:''} src="${psrc(p)}" alt="">`:''}${lm&&mk&&lm.to==q&&BG[mk.cls]?badge(mk.cls):''}${sansHeart(p,q)}</div>`}
+  o+=`<div class="s ${cl}${mvq?' mvs':''}" onclick="tap('${q}')">${c==0?`<span class="cd cr">${8-R}</span>`:''}${r==7?`<span class="cd cf">${'abcdefgh'[K]}</span>`:''}${p?`<img class="pz${SANSC&&p.type=='p'&&p.color==SANSC?' sp':''}${mvq?' sl':''}${mvq&&rk?(isRk?' rk':' kc'):''}"${mvq?` style="--dx:${scp(fq)[0]-scp(q)[0]};--dy:${scp(fq)[1]-scp(q)[1]}"`:''} src="${(window.spTree&&window.spTree(p,q))||psrc(p)}" alt="">`:''}${lm&&mk&&lm.to==q&&BG[mk.cls]?badge(mk.cls):''}${sansHeart(p,q)}</div>`}
  setBoard($('bd'),o);
  const cap=col=>h.filter(m=>m.color==col&&m.captured).map(m=>`<img class="cp" src="pieces/${col=='w'?'b':'w'}${m.captured.toUpperCase()}.svg" alt="">`).join('');
  const top=orient=='w'?'b':'w',bot=orient;
@@ -2180,7 +2182,7 @@ function cuDraw(){const w=Math.max(240,Math.min(innerWidth-28,492)),bd=$('cbd');
  document.querySelectorAll('#cu-sd button').forEach(b=>b.classList.toggle('on',b.dataset.c==CU.pc));
  const cn=c=>['k','q','r','b','n','p'].map(t=>{const n=CU.b.filter(x=>x&&x.c==c&&x.t==t).length;return n?`${CUN[t]} ${n}`:''}).filter(Boolean).join(' • ')||'—';
  $('cu-cnt').innerHTML=`<b>Putih:</b> ${cn('w')}<br><b>Hitam:</b> ${cn('b')}<br>Total bidak: <b>${cuTotal()}</b> / ${cuLim()}`}
-function mkEng(t,lv){const l20=Math.min(lv,20);return t=='s'?{t:'s',l:l20}:t=='d'?{t:'d',l:l20,m:$('sty').value}:t=='a'?{t:'a',l:l20}:t=='p'?{t:'p',l:Math.max(1,lv),ms:+$('ptm').value||3000}:t=='y'?{t:'y',l:20}:t=='l'?{t:'l',l:20}:t=='c'?{t:'c',l:20}:t=='i'?{t:'i',l:20}:t=='q'?{t:'q',l:20}:t=='o'?{t:'o',l:1}:t=='v'?{t:'v',l:1}:t=='g'?{t:'g',l:20}:t=='f'?{t:'f',l:20}:t=='j'?{t:'j',l:17}:t=='k'?{t:'k',l:20}:t=='m'?{t:'m',l:20}:{t:'z',l:15}}
+function mkEng(t,lv){const l20=Math.min(lv,20);return t=='u'?{t:'s',l:12,sp:1}:t=='s'?{t:'s',l:l20}:t=='d'?{t:'d',l:l20,m:$('sty').value}:t=='a'?{t:'a',l:l20}:t=='p'?{t:'p',l:Math.max(1,lv),ms:+$('ptm').value||3000}:t=='y'?{t:'y',l:20}:t=='l'?{t:'l',l:20}:t=='c'?{t:'c',l:20}:t=='i'?{t:'i',l:20}:t=='q'?{t:'q',l:20}:t=='o'?{t:'o',l:1}:t=='v'?{t:'v',l:1}:t=='g'?{t:'g',l:20}:t=='f'?{t:'f',l:20}:t=='j'?{t:'j',l:17}:t=='k'?{t:'k',l:20}:t=='m'?{t:'m',l:20}:{t:'z',l:15}}
 async function cuStart(){const v=cuCheck();if(v.err){cuMsg(v.err);window.scrollTo(0,0);return}cuMsg('');
  if(!W){alert('Mesin belum siap');return}
  const m=$('cu-opp').value,lv=+$('cu-lv').value;let c=$('cu-col').value;if(c=='r')c=Math.random()<.5?'w':'b';const o=c=='w'?'b':'w';
@@ -2241,6 +2243,11 @@ button.g:active{box-shadow:0 1px 0 #000!important}
 #game.bb #cbot{position:relative!important;justify-content:flex-start!important}
 #game.bb #cbot .cp,#game.bb #ctop .cp{margin-right:-4px!important;width:15px!important;height:15px!important}
 #game.bb .row{margin-top:22px!important}
+.spnew{animation:spgrow .55s ease-out;transform-origin:50% 100%}
+@keyframes spgrow{0%{transform:scale(0);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+.speat{animation:speat .7s ease-out}
+@keyframes speat{0%{box-shadow:inset 0 0 0 100px #ff2d2dcc}100%{box-shadow:inset 0 0 0 100px #ff2d2d00}}
+
 /* ===== nama + Elo panel engine vs engine ===== */
 #game.bb #ctop .nmx,#game.bb #cbot .nmx{flex:0 1 auto!important;max-width:calc(100% - 250px)!important;min-width:100px}
 #game.bb .nmx b{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:15px!important;line-height:1.15;white-space:normal!important;overflow:hidden}
@@ -2295,6 +2302,37 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
  SND.lose=()=>{if(C.in_checkmate())return;play('over');hap([60,80,60])};
  SND.draw=()=>play('stalemate');
  const nG=window.newG;if(nG)window.newG=function(){play('start');return nG.apply(this,arguments)};
+})();
+</script>
+<script id="cc-spread">
+(function(){
+ const FL='abcdefgh',SP={t:new Map()};window.SPR=SP;
+ window.spTree=(p,q)=>{const c=SP.t.get(q);return c&&p&&p.type=='p'&&p.color==c?'tree.svg':null};
+ const rnd=a=>a[Math.floor(Math.random()*a.length)];
+ const nb=q=>{const f=FL.indexOf(q[0]),r=+q[1],o=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b)continue;const ff=f+a,rr=r+b;if(ff<0||ff>7||rr<2||rr>7)continue;o.push(FL[ff]+rr)}return o};
+ function prune(){for(const [q,c] of [...SP.t]){const p=C.get(q);if(!p||p.type!='p'||p.color!=c)SP.t.delete(q)}}
+ window.spreadStep=function(col){
+  prune();const en=col=='w'?'b':'w',ep=C.fen().split(' ')[3],mine=[...SP.t].filter(x=>x[1]==col).map(x=>x[0]);
+  let tgt=null,eat=false;
+  if(!mine.length){const rk=col=='w'?3:6,c=FL.split('').map(f=>f+rk).filter(q=>!C.get(q)&&q!=ep);tgt=rnd(c)}
+  else{
+   const ea=[],em=[];
+   for(const t of mine)for(const n of nb(t)){const p=C.get(n);if(p){if(p.color==en&&p.type!='k')ea.push(n)}else if(n!=ep)em.push(n)}
+   if(ea.length){tgt=rnd(ea);eat=true}else if(em.length)tgt=rnd(em)}
+  if(!tgt)return;
+  const old=C.get(tgt);if(old)C.remove(tgt);
+  if(!C.put({type:'p',color:col},tgt)){if(old)C.put(old,tgt);return}
+  SP.t.set(tgt,col);try{bgReset(C.fen())}catch(e){}
+  draw();
+  try{const cell=document.querySelector(`#bd .s[onclick="tap('${tgt}')"]`);if(cell){const im=cell.querySelector('img.pz');if(im)im.classList.add('spnew');if(eat)cell.classList.add('speat')}}catch(e){}
+  if(eat)try{SND.cap()}catch(e){}
+ };
+ const op=window.play;if(op)window.play=function(){const t=C.turn(),r=op.apply(this,arguments);try{if(cfg&&cfg[t]&&cfg[t].sp)window.spreadStep(t)}catch(e){console.log(e)}return r};
+ const pm=window.pickMove;if(pm)window.pickMove=async function(p){let u=await pm.apply(this,arguments);
+  try{if(p&&p.sp&&typeof u=='string'){const t=C.turn();if(SP.t.get(u.slice(0,2))==t){const L=C.moves({verbose:true}).filter(m=>SP.t.get(m.from)!=t);if(L.length){const cp=L.filter(m=>m.captured),m=rnd(cp.length?cp:L);u=m.from+m.to+(m.promotion||'')}}}}catch(e){}
+  return u};
+ const ng=window.newG;if(ng)window.newG=function(){SP.t.clear();return ng.apply(this,arguments)};
+ const ud=window.undo;if(ud)window.undo=function(){if(cfg&&Object.values(cfg).some(p=>p&&p.sp))return;return ud.apply(this,arguments)};
 })();
 </script>
 <script id="cc-dead">
