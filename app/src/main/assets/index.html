@@ -2313,7 +2313,7 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
  const spC=()=>cfg&&['w','b'].find(c=>cfg[c]&&cfg[c].sp);
  const spGame=()=>{const c=spC();return !!c&&['h','l'].includes(cfg[c=='w'?'b':'w'].t)};
  const spLv=()=>{const c=spC();return !!c&&cfg[c=='w'?'b':'w'].t=='l'};
- const LASER_AT=10;
+ const LASER_AT=10,SKIP_EAT=.5;
  const nb=q=>{const f=FL.indexOf(q[0]),r=+q[1],o=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b)continue;const ff=f+a,rr=r+b;if(ff<0||ff>7||rr<1||rr>8)continue;o.push(FL[ff]+rr)}return o};
  function prune(c){for(const [q,k] of [...SP.t]){const p=C.get(q);if(!p||p.type!='p'||p.color!=k)SP.t.delete(q)}}
  function spOver(msg,win){SP.done=true;try{GZ.over=1}catch(e){}run++;draw();
@@ -2326,11 +2326,11 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
   SP.n=0;C.put({type:'p',color:c},t);SP.t.set(t,c);SP.prev=new Set([t])}
  function spreadStep(c){
   prune();const en=c=='w'?'b':'w',mine=[...SP.t].filter(x=>x[1]==c).map(x=>x[0]);
-  // bidak yang barusan memakan pohon tidak bisa langsung dimakan/ditimpa lagi: harus menunggu spread berikutnya
+  // bidak yang barusan memakan pohon boleh langsung dimakan, tapi ada peluang Spread tidak memakannya
   const imm=new Set([...SP.prev].filter(q=>{const p=C.get(q);return p&&p.color!=c}));
   const ea=[],em=[];
-  for(const t of mine)for(const n of nb(t)){const p=C.get(n);if(p){if(p.color==en&&!imm.has(n))ea.push(n)}else{const r=+n[1];if(r>=2&&r<=7)em.push(n)}}
-  let tgt=null,eat=false;if(ea.length){tgt=rnd(ea);eat=true}else if(em.length)tgt=rnd(em);
+  for(const t of mine)for(const n of nb(t)){const p=C.get(n);if(p){if(p.color==en)ea.push(n)}else{const r=+n[1];if(r>=2&&r<=7)em.push(n)}}
+  let tgt=null,eat=false;if(ea.length){tgt=rnd(ea);eat=true;if(imm.has(tgt)&&Math.random()<SKIP_EAT){eat=false;tgt=em.length?rnd(em):null}}else if(em.length)tgt=rnd(em);
   if(!tgt){SP.prev=new Set(mine);return}
   if(eat)C.remove(tgt);
   const r=+tgt[1];if(r>=2&&r<=7){C.put({type:'p',color:c},tgt);SP.t.set(tgt,c);SP.n++}
@@ -2368,7 +2368,7 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
    const tr=trees.filter(t=>!(m.captured&&t==m.to));let s=0;
    if(m.captured)s+=1000;
    // bidak Levy yang bersebelahan dengan pohon akan dimakan Spread
-   for(const [q,p] of occ){if(p.color!=lc)continue;if(m.captured&&q==m.to)continue;if(tr.some(t=>cheb(t,q)==1))s-=(p.type=='k'?100000:VAL[p.type]*80)}
+   for(const [q,p] of occ){if(p.color!=lc)continue;if(tr.some(t=>cheb(t,q)==1))s-=(p.type=='k'?100000:VAL[p.type]*80)*(m.captured&&q==m.to?(1-SKIP_EAT):1)}
    if(!m.captured){const att=attSq(pc.type,lc,m.to,occ);s+=att.filter(q=>tr.includes(q)).length*150}
    if(m.piece=='k')s-=60;
    else if(tr.length){let d=9;for(const t of tr)d=Math.min(d,cheb(t,m.to));s-=d*8}
@@ -2407,11 +2407,11 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
  }catch(e){console.log('beam',e)}
  try{if(d)d.remove()}catch(e){}done()})}
  async function spLaser(lc,id){
-  const sc=spC();say('Spread sudah menyebar '+SP.n+'x. Mata laser, aktif.');await sleep(900);if(id!=run)return;
+  const sc=spC();await sleep(500);if(id!=run)return;
   await spBeam(lc,[...SP.t].filter(x=>x[1]==sc).map(x=>x[0]),id);
   if(id!=run)return;
   for(const [q,k] of [...SP.t]){if(k==sc){try{C.remove(q)}catch(e){}SP.t.delete(q)}}draw();
-  say(SP.t.size?'Masih ada yang tersisa…':'Semua pohon Spread sudah terbakar.')}
+}
 
  // Spread tidak punya bidak: semua yang berwarna Spread HARUS pohon. Dipanggil tiap draw supaya tak ada kilatan bidak penuh / pohon yang berubah jadi bidak.
  function spSync(){const c=spC();if(!c)return;
@@ -2434,15 +2434,13 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
     while(id==run&&!SP.done){
      if(spEnd(c))return;
      draw();
-     if(C.turn()==c){try{$('st').textContent='Spread menyebar… '+SP.n+'/'+LASER_AT}catch(e){}
+     if(C.turn()==c){try{$('st').textContent='Spread menyebar… '+SP.t.size+'/'+LASER_AT}catch(e){}
       await sleep(650);if(id!=run)return;spreadStep(c);C.pass();draw();await sleep(200);continue}
-     try{$('st').textContent='Coach Levy mengincar Spread… '+SP.n+'/'+LASER_AT}catch(e){}
+     try{$('st').textContent='Coach Levy mengincar Spread… '+SP.t.size+'/'+LASER_AT}catch(e){}
      await sleep(450);if(id!=run)return;
-     if(SP.n>=LASER_AT){await spLaser(lc,id);if(id!=run)return;continue}
-     if(!said){said=true;say('Aku lihat pohon itu berdiri di petak Raja. Aku akan menebangnya.')}
+     if(SP.t.size>=LASER_AT){await spLaser(lc,id);if(id!=run)return;continue}
      const u=levyPick(lc,c);if(!u){if(!C.moves().length){fin();SP.done=true}return}
      const before=SP.t.size;play(u);prune();draw();
-     if(SP.t.size<before){try{say(['Satu pohon tumbang.','Kena. Pohonnya kuambil.','Spread, kamu terlalu dekat.'][Math.floor(Math.random()*3)])}catch(e){}}
      await sleep(250)}
     return}
    while(id==run&&!SP.done){
