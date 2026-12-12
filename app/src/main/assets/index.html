@@ -2325,7 +2325,7 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
   const t=c=='w'?'e1':'e8'; // Spread berdiri di petak Raja
   SP.n=0;C.put({type:'p',color:c},t);SP.t.set(t,c);SP.prev=new Set([t])}
  function spreadStep(c){
-  prune();const en=c=='w'?'b':'w',mine=[...SP.t].filter(x=>x[1]==c).map(x=>x[0]);
+  SP.fx=null;prune();const en=c=='w'?'b':'w',mine=[...SP.t].filter(x=>x[1]==c).map(x=>x[0]);
   // bidak yang barusan memakan pohon boleh langsung dimakan, tapi ada peluang Spread tidak memakannya
   const imm=new Set([...SP.prev].filter(q=>{const p=C.get(q);return p&&p.color!=c}));
   const ea=[],em=[];
@@ -2336,9 +2336,20 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
   const r=+tgt[1];if(r>=2&&r<=7){C.put({type:'p',color:c},tgt);SP.t.set(tgt,c);SP.n++}
   SP.prev=new Set([...SP.t].filter(x=>x[1]==c).map(x=>x[0]));
   draw();
-  try{const cell=document.querySelector(`#bd .s[onclick="tap('${tgt}')"]`);if(cell){const im=cell.querySelector('img.pz');if(im)im.classList.add('spnew');if(eat)cell.classList.add('speat')}}catch(e){}
+  SP.fx={tgt,eat,pq:(()=>{const par=mine.filter(t=>nb(t).includes(tgt));return par.length?rnd(par):null})()};
   if(eat)try{SND.cap()}catch(e){}
  }
+
+ // animasi tumbuh: pohon baru bergeser keluar dari pohon induknya ke petak baru (tanpa ubah atribut DOM supaya tidak terhapus oleh draw berikutnya)
+ function spFx(){const f=SP.fx;SP.fx=null;if(!f)return;
+  try{const q=x=>document.querySelector(`#bd .s[onclick="tap('${x}')"]`),cell=q(f.tgt),pc=f.pq&&q(f.pq);if(!cell)return;
+   const im=cell.querySelector('img.pz');
+   cell.animate([{zIndex:6},{zIndex:6}],{duration:560});
+   if(f.eat)cell.animate([{boxShadow:'inset 0 0 0 100px #ff2d2dcc'},{boxShadow:'inset 0 0 0 100px #ff2d2d00'}],{duration:700});
+   if(!im)return;
+   if(pc){const a=pc.getBoundingClientRect(),b=cell.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;
+    im.animate([{transform:`translate(${dx}px,${dy}px) scale(.45)`,opacity:.4},{transform:`translate(${dx*.35}px,${dy*.35}px) scale(.8)`,opacity:1,offset:.55},{transform:'translate(0,0) scale(1)',opacity:1}],{duration:480,easing:'cubic-bezier(.22,.8,.3,1)'})}
+   else im.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:380,easing:'ease-out'})}catch(e){}}
  function spEnd(c){
   prune();const hu=c=='w'?'b':'w';
   if(!SP.t.size)return spOver('🏆 Kamu menang!',true),true;
@@ -2435,7 +2446,7 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
      if(spEnd(c))return;
      draw();
      if(C.turn()==c){try{$('st').textContent='Spread menyebar… '+SP.t.size+'/'+LASER_AT}catch(e){}
-      await sleep(650);if(id!=run)return;spreadStep(c);C.pass();draw();await sleep(200);continue}
+      await sleep(650);if(id!=run)return;spreadStep(c);C.pass();draw();spFx();await sleep(520);continue}
      try{$('st').textContent='Coach Levy mengincar Spread… '+SP.t.size+'/'+LASER_AT}catch(e){}
      await sleep(450);if(id!=run)return;
      if(SP.t.size>=LASER_AT){await spLaser(lc,id);if(id!=run)return;continue}
@@ -2448,7 +2459,7 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
     if(C.turn()!=c){draw();return}
     draw();try{$('st').textContent='Pohon menyebar…'}catch(e){}
     await sleep(650);if(id!=run)return;
-    spreadStep(c);C.pass();draw();await sleep(200)}
+    spreadStep(c);C.pass();draw();spFx();await sleep(520)}
   }catch(e){console.log('spread',e)}
  };
  const ng=window.newG;if(ng)window.newG=function(){SP.t.clear();SP.init=false;SP.done=false;SP.n=0;return ng.apply(this,arguments)};
