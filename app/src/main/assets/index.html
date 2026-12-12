@@ -2313,7 +2313,7 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
  const spC=()=>cfg&&['w','b'].find(c=>cfg[c]&&cfg[c].sp);
  const spGame=()=>{const c=spC();return !!c&&['h','l'].includes(cfg[c=='w'?'b':'w'].t)};
  const spLv=()=>{const c=spC();return !!c&&cfg[c=='w'?'b':'w'].t=='l'};
- const LASER_AT=10,SKIP_EAT=.5;
+ const LASER_AT=10,SKIP_EAT=.25;
  const nb=q=>{const f=FL.indexOf(q[0]),r=+q[1],o=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b)continue;const ff=f+a,rr=r+b;if(ff<0||ff>7||rr<1||rr>8)continue;o.push(FL[ff]+rr)}return o};
  function prune(c){for(const [q,k] of [...SP.t]){const p=C.get(q);if(!p||p.type!='p'||p.color!=k)SP.t.delete(q)}}
  function spOver(msg,win){SP.done=true;try{GZ.over=1}catch(e){}run++;draw();
@@ -2405,11 +2405,39 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
    if(d){d.style.transition='opacity .2s';d.style.opacity='0';await sleep(220)}
   }catch(e){console.log('beam',e)}
   try{if(d)d.remove()}catch(e){}done()})}
+// Laser utama: satu sinar menyapu dari pohon ke pohon melewati petak-petak (bukan hilang-muncul), langsung mulai tanpa delay
+function spSweep(lc,order,id){return new Promise(async done=>{let d=null;try{
+   const top=orient=='w'?'b':'w',pan=$(lc==top?'ctop':'cbot'),av=pan.querySelector('.av img')||pan.querySelector('.av'),ar=av.getBoundingClientRect();
+   const ey=ar.top+ar.height*(window.LZEY||.41),ex=(window.LZEX||[.42,.59]).map(k=>ar.left+ar.width*k);
+   const cellOf=q=>{const f=FL.indexOf(q[0]),R=8-(+q[1]);return{r:orient=='w'?R:7-R,c:orient=='w'?f:7-f}};
+   const ctr=q=>{const b=$('bd').getBoundingClientRect(),o=cellOf(q);return[b.left+(o.c+.5)*b.width/8,b.top+(o.r+.5)*b.height/8]};
+   const mid=[(ex[0]+ex[1])/2,ey],left=order.slice(),seq=[];let cur=mid;
+   while(left.length){let bi=0,bd=1e9;left.forEach((q,i)=>{const p=ctr(q),dd=Math.hypot(p[0]-cur[0],p[1]-cur[1]);if(dd<bd){bd=dd;bi=i}});const q=left.splice(bi,1)[0];seq.push(q);cur=ctr(q)}
+   d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;pointer-events:none';
+   d.innerHTML='<svg width="100%" height="100%" style="position:absolute;inset:0"><defs><filter id="spbg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>'+
+    ex.map(x=>`<line x1="${x}" y1="${ey}" x2="${mid[0]}" y2="${mid[1]}" stroke="#ff1e1e" stroke-width="12" stroke-linecap="round" filter="url(#spbg)"/><line x1="${x}" y1="${ey}" x2="${mid[0]}" y2="${mid[1]}" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`).join('')+
+    `<circle id="sptip" cx="${mid[0]}" cy="${mid[1]}" r="12" fill="#fff" stroke="#ff1e1e" stroke-width="5" opacity=".95"/></svg>`;
+   document.body.appendChild(d);
+   const tip=d.querySelector('#sptip'),lines=[...d.querySelectorAll('line')],set=(x,y)=>{for(const l of lines){l.setAttribute('x2',x);l.setAttribute('y2',y)}tip.setAttribute('cx',x);tip.setAttribute('cy',y)};
+   const move=(x0,y0,x1,y1,ms)=>new Promise(r=>{const t0=Date.now(),st=()=>{const k=Math.min(1,(Date.now()-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;set(x0+(x1-x0)*e,y0+(y1-y0)*e);if(k>=1)r();else setTimeout(st,16)};st()});
+   try{tone(230,0,Math.min(6,.5+seq.length*.5),'sawtooth',.12,150);noise(0,.3,.7,3500)}catch(e){}
+   let px=mid[0],py=mid[1];
+   for(const q of seq){if(id!=run)break;
+    const [tx,ty]=ctr(q),dist=Math.hypot(tx-px,ty-py);
+    await move(px,py,tx,ty,Math.max(120,Math.min(340,dist*.55)));px=tx;py=ty;if(id!=run)break;
+    const o=cellOf(q),cell=$('bd').querySelectorAll('.s')[o.r*8+o.c],pz=cell&&cell.querySelector('img');
+    try{tip.setAttribute('r',24);setTimeout(()=>{try{tip.setAttribute('r',12)}catch(e){}},130)}catch(e){}
+    try{if(pz)pz.animate([{filter:'brightness(1)',transform:'scale(1)',opacity:1},{filter:'brightness(5) sepia(1) hue-rotate(-30deg) saturate(8)',transform:'scale(1.15)',opacity:1,offset:.5},{filter:'brightness(6)',transform:'scale(.2)',opacity:0}],{duration:200,fill:'forwards'})}catch(e){}
+    try{noise(0,.12,.6,3000)}catch(e){}
+    await sleep(150);
+    try{C.remove(q)}catch(e){}SP.t.delete(q);draw()}
+   if(d){d.style.transition='opacity .25s';d.style.opacity='0';await sleep(270)}
+  }catch(e){console.log('sweep',e)}
+  try{if(d)d.remove()}catch(e){}done()})}
 async function spLaser(lc,id){
-   // Laser utama (10 pohon): langsung menembak tanpa delay, semua pohon Spread habis
    const sc=spC();
    try{$('st').textContent='Laser Levy!'}catch(e){}
-   await spBeam(lc,[...SP.t].filter(x=>x[1]==sc).map(x=>x[0]),id);
+   await spSweep(lc,[...SP.t].filter(x=>x[1]==sc).map(x=>x[0]),id);
    if(id!=run)return;
    for(const [q,k] of [...SP.t]){if(k==sc){try{C.remove(q)}catch(e){}SP.t.delete(q)}}draw();
 }
