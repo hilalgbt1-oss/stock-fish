@@ -2392,7 +2392,7 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
    const top=orient=='w'?'b':'w',pan=$(lc==top?'ctop':'cbot'),av=pan.querySelector('.av img')||pan.querySelector('.av'),ar=av.getBoundingClientRect();
    const ey=ar.top+ar.height*(window.LZEY||.41),ex=(window.LZEX||[.42,.59]).map(k=>ar.left+ar.width*k);
    const cellOf=q=>{const f=FL.indexOf(q[0]),R=8-(+q[1]);return{r:orient=='w'?R:7-R,c:orient=='w'?f:7-f}};
-   const b=$('bd').getBoundingClientRect(),o0=cellOf(order[0]),tx=b.left+(o0.c+.5)*b.width/8,ty=b.top+(o0.r+.5)*b.height/8;
+   const b=$('bd').getBoundingClientRect(),one=order.length==1,o0=cellOf(order[0]),tx=one?b.left+(o0.c+.5)*b.width/8:b.left+b.width/2,ty=one?b.top+(o0.r+.5)*b.height/8:b.top+b.height/2;
    d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;pointer-events:none';
    d.innerHTML='<svg width="100%" height="100%" style="position:absolute;inset:0"><defs><filter id="spbg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>'+
     ex.map(x=>`<line x1="${x}" y1="${ey}" x2="${tx}" y2="${ty}" stroke="#ff1e1e" stroke-width="16" stroke-linecap="round" filter="url(#spbg)"/><line x1="${x}" y1="${ey}" x2="${tx}" y2="${ty}" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`).join('')+'</svg>';
@@ -2406,16 +2406,22 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
   }catch(e){console.log('beam',e)}
   try{if(d)d.remove()}catch(e){}done()})}
 async function spLaser(lc,id){
+   // Laser utama (10 pohon): langsung menembak tanpa delay, semua pohon Spread habis
    const sc=spC();
-   while(id==run){
-    const ts=[...SP.t].filter(x=>x[1]==sc).map(x=>x[0]);if(!ts.length)break;
-    const q=ts[Math.floor(Math.random()*ts.length)],t0=Date.now();
-    try{$('st').textContent='Coach Levy menembak Spread? '+ts.length}catch(e){}
-    await spBeam(lc,[q],id);if(id!=run)return;
-    try{C.remove(q)}catch(e){}SP.t.delete(q);draw();
-    if(![...SP.t].some(x=>x[1]==sc))break;
-    await sleep(Math.max(0,3000-(Date.now()-t0)));
-   }
+   try{$('st').textContent='Laser Levy!'}catch(e){}
+   await spBeam(lc,[...SP.t].filter(x=>x[1]==sc).map(x=>x[0]),id);
+   if(id!=run)return;
+   for(const [q,k] of [...SP.t]){if(k==sc){try{C.remove(q)}catch(e){}SP.t.delete(q)}}draw();
+}
+// Skill kedua: laser ke 1 pohon acak, cooldown 5 detik
+const SK_CD=5000;
+async function spSkill(lc,id){
+   const sc=spC(),ts=[...SP.t].filter(x=>x[1]==sc).map(x=>x[0]);
+   SP.sk=Date.now()+SK_CD;if(!ts.length)return;
+   const q=ts[Math.floor(Math.random()*ts.length)];
+   await spBeam(lc,[q],id);if(id!=run)return;
+   try{C.remove(q)}catch(e){}SP.t.delete(q);draw();
+   SP.sk=Date.now()+SK_CD;
 }
 
  // Spread tidak punya bidak: semua yang berwarna Spread HARUS pohon. Dipanggil tiap draw supaya tak ada kilatan bidak penuh / pohon yang berubah jadi bidak.
@@ -2432,13 +2438,14 @@ async function spLaser(lc,id){
  const ol=window.loop;
  window.loop=async function(){
   if(!ol)return;if(!spGame()){SP.on=false;return ol.apply(this,arguments)}
-  SP.on=true;const id=++run,c=spC();
+  SP.on=true;const id=++run,c=spC();SP.sk=Date.now()+5000;
   try{
    spInit(c);
    if(spLv()){const lc=c=='w'?'b':'w';let said=false;
     while(id==run&&!SP.done){
      if(spEnd(c))return;
      draw();
+      if(Date.now()>=(SP.sk||0)&&SP.t.size>0&&SP.t.size<LASER_AT){await spSkill(lc,id);if(id!=run)return;if(spEnd(c))return;draw()}
      if(C.turn()==c){try{$('st').textContent='Spread menyebar… '+SP.t.size+'/'+LASER_AT}catch(e){}
       await sleep(650);if(id!=run)return;spreadStep(c);C.pass();draw();spFx();await sleep(520);continue}
      try{$('st').textContent='Coach Levy mengincar Spread… '+SP.t.size+'/'+LASER_AT}catch(e){}
