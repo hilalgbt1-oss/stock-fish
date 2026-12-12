@@ -838,7 +838,22 @@ var Chess = function(fen) {
     return false
   }
 
+  function snap_state() {
+    var b = []
+    for (var i = 0; i < 128; i++) { var p = board[i]; b[i] = p ? { type: p.type, color: p.color } : null }
+    return { b: b, k: { b: kings.b, w: kings.w }, t: turn, c: { b: castling.b, w: castling.w }, e: ep_square, h: half_moves, m: move_number, hist: history.slice() }
+  }
+  function restore_state(s) {
+    for (var i = 0; i < 128; i++) { var p = s.b[i]; board[i] = p ? { type: p.type, color: p.color } : null }
+    kings = s.k; turn = s.t; castling = s.c; ep_square = s.e; half_moves = s.h; move_number = s.m; history = s.hist
+  }
+
   function in_threefold_repetition() {
+    var __s = snap_state()
+    try { return in_threefold_repetition0() } finally { restore_state(__s) }
+  }
+
+  function in_threefold_repetition0() {
     /* TODO: while this function is fine for casual use, a better
      * implementation would use a Zobrist key (instead of FEN). the
      * Zobrist key would be maintained in the make_move/undo_move functions,
@@ -1065,8 +1080,9 @@ var Chess = function(fen) {
     if (move.pass) return
     var them = swap_color(us)
 
-    board[move.from] = board[move.to]
-    board[move.from].type = move.piece // to undo any promotions
+    var pcx = board[move.to]
+    if (pcx) { board[move.from] = pcx; pcx.type = move.piece } // to undo any promotions
+    else board[move.from] = { type: move.piece, color: us } // bidak sudah dimakan pohon Spread
     board[move.to] = null
 
     if (move.flags & BITS.CAPTURE) {
@@ -1986,19 +2002,22 @@ var Chess = function(fen) {
         'verbose' in options &&
         options.verbose
 
-      while (history.length > 0) {
-        reversed_history.push(undo_move())
-      }
-
-      while (reversed_history.length > 0) {
-        var move = reversed_history.pop()
-        if (verbose) {
-          move_history.push(make_pretty(move))
-        } else {
-          move_history.push(move.move2 ? make_pretty(move).san : move_to_san(move))
+      var __s = snap_state()
+      try {
+        while (history.length > 0) {
+          reversed_history.push(undo_move())
         }
-        make_move(move)
-      }
+
+        while (reversed_history.length > 0) {
+          var move = reversed_history.pop()
+          if (verbose) {
+            move_history.push(make_pretty(move))
+          } else {
+            move_history.push(move.move2 ? make_pretty(move).san : move_to_san(move))
+          }
+          make_move(move)
+        }
+      } finally { restore_state(__s) }
 
       return move_history
     }

@@ -315,6 +315,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <div class="tile lv wide" onclick="XE.a='q';setup('xe')"><div class="ic"><img src="gotham.jpg" alt=""></div><div class="tx"><b>Lawan Gotham Chess</b><small>Elo 2500: gambit agresif &amp; korban Benteng</small></div><span class="go">›</span></div>
   <div class="tile lv wide" onclick="XE.a='l';setup('xe')"><div class="ic"><img src="levy.jpg" alt=""></div><div class="tx"><b>Lawan Coach Levy</b><small>Elo ±2500: gambit &amp; Scholar's Mate, laser mata kalau posisinya kalah</small></div><span class="go">›</span></div>
   <div class="tile mt wide" onclick="XE.a='c';setup('xe')"><div class="ic"><img src="mittens.jpg" alt=""></div><div class="tx"><b>Lawan Mittens</b><small>Elo tertulis 1, aslinya Stockfish 3000. Kucing yang tidak suka dicurangi</small></div><span class="go">›</span></div>
+  <div class="tile st wide" onclick="XE.m='xx';XE.pk=['l','u'];xNext()"><div class="ic"><img src="levy.jpg" alt=""></div><div class="tx"><b>Coach Levy vs Spread</b><small>Spread mulai dari petak Raja. Levy mengincar pohonnya; kalau Spread sudah menyebar 10x, laser mata menyapu petak demi petak</small></div><span class="go">›</span></div>
   <div class="tile mt wide" onclick="XE.m='xx';XE.pk=['c','l'];xNext()"><div class="ic"><img src="mittens.jpg" alt=""></div><div class="tx"><b>Mittens vs Coach Levy</b><small>Tonton: kalau Levy kebanyakan laser, Mittens marah</small></div><span class="go">›</span></div>
   <div class="tile lt wide" onclick="XE.m='xx';XE.pk=['i','y'];xNext()"><div class="ic"><img src="light.jpg" alt=""></div><div class="tx"><b>Light Yagami vs Engine</b><small>Death Note: nama lawan dicatat, 40 detik kemudian lawan hancur</small></div><span class="go">›</span></div>
   <div class="tile lt wide" onclick="XE.a='i';setup('xe')"><div class="ic"><img src="light.jpg" alt=""></div><div class="tx"><b>Lawan Light Yagami</b><small>Elo 2500+, jenius dingin. (Death Note hanya jalan melawan engine)</small></div><span class="go">›</span></div>
@@ -2306,21 +2307,23 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
 </script>
 <script id="cc-spread">
 (function(){
- const FL='abcdefgh',SP={t:new Map(),on:false,done:false,init:false};window.SPR=SP;
+ const FL='abcdefgh',SP={t:new Map(),on:false,done:false,init:false,n:0};window.SPR=SP;
  window.spTree=(p,q)=>{const c=SP.t.get(q);return c&&p&&p.type=='p'&&p.color==c?'tree.svg':null};
  const rnd=a=>a[Math.floor(Math.random()*a.length)];
  const spC=()=>cfg&&['w','b'].find(c=>cfg[c]&&cfg[c].sp);
- const spGame=()=>{const c=spC();return !!c&&cfg[c=='w'?'b':'w'].t=='h'};
+ const spGame=()=>{const c=spC();return !!c&&['h','l'].includes(cfg[c=='w'?'b':'w'].t)};
+ const spLv=()=>{const c=spC();return !!c&&cfg[c=='w'?'b':'w'].t=='l'};
+ const LASER_AT=10;
  const nb=q=>{const f=FL.indexOf(q[0]),r=+q[1],o=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b)continue;const ff=f+a,rr=r+b;if(ff<0||ff>7||rr<1||rr>8)continue;o.push(FL[ff]+rr)}return o};
  function prune(c){for(const [q,k] of [...SP.t]){const p=C.get(q);if(!p||p.type!='p'||p.color!=k)SP.t.delete(q)}}
  function spOver(msg,win){SP.done=true;try{GZ.over=1}catch(e){}run++;draw();
-  try{$('ot').textContent=msg;$('os').textContent=win?'Semua pohon Spread sudah dihabisi.':'Pohon Spread menguasai papan.';$('oan').style.display='none';$('over').classList.add('on')}catch(e){}
+  try{$('ot').textContent=spLv()?(win?'🏆 Coach Levy menang!':'🌳 Spread menang!'):msg;$('os').textContent=spLv()?(win?'Laser mata Coach Levy menghabisi semua pohon Spread.':'Pohon Spread memakan Raja Coach Levy.'):(win?'Semua pohon Spread sudah dihabisi.':'Pohon Spread menguasai papan.');$('oan').style.display='none';$('over').classList.add('on')}catch(e){}
   try{win?SND.win():SND.lose()}catch(e){}}
  function spInit(c){ // Spread tidak punya Raja/bidak lain: hapus semuanya, sisakan 1 pohon
   if(SP.init)return;SP.init=true;SP.done=false;SP.t.clear();
   for(const f of FL)for(let r=1;r<=8;r++){const q=f+r,p=C.get(q);if(p&&p.color==c)C.remove(q)}
-  const rk=c=='w'?3:6,cand=FL.split('').map(f=>f+rk).filter(q=>!C.get(q));const t=rnd(cand);
-  C.put({type:'p',color:c},t);SP.t.set(t,c)}
+  const t=c=='w'?'e1':'e8'; // Spread berdiri di petak Raja
+  SP.n=0;C.put({type:'p',color:c},t);SP.t.set(t,c)}
  function spreadStep(c){
   prune();const en=c=='w'?'b':'w',mine=[...SP.t].filter(x=>x[1]==c).map(x=>x[0]);
   const ea=[],em=[];
@@ -2328,7 +2331,7 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
   let tgt=null,eat=false;if(ea.length){tgt=rnd(ea);eat=true}else if(em.length)tgt=rnd(em);
   if(!tgt)return;
   if(eat)C.remove(tgt);
-  const r=+tgt[1];if(r>=2&&r<=7){C.put({type:'p',color:c},tgt);SP.t.set(tgt,c)}
+  const r=+tgt[1];if(r>=2&&r<=7){C.put({type:'p',color:c},tgt);SP.t.set(tgt,c);SP.n++}
   draw();
   try{const cell=document.querySelector(`#bd .s[onclick="tap('${tgt}')"]`);if(cell){const im=cell.querySelector('img.pz');if(im)im.classList.add('spnew');if(eat)cell.classList.add('speat')}}catch(e){}
   if(eat)try{SND.cap()}catch(e){}
@@ -2338,14 +2341,67 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
   if(!SP.t.size)return spOver('🏆 Kamu menang!',true),true;
   let hk=false;for(const f of FL)for(let r=1;r<=8;r++){const p=C.get(f+r);if(p&&p.color==hu&&p.type=='k')hk=true}
   if(!hk)return spOver('🌳 Spread menang!',false),true;
-  if(C.turn()==hu&&C.game_over()){fin();SP.done=true;return true}
+  if(C.turn()==hu&&(C.in_checkmate()||C.in_stalemate())){fin();SP.done=true;return true}
   return false}
+
+ // ===== Coach Levy mengincar Spread =====
+ const VAL={p:1,n:3,b:3,r:5,q:9,k:100};
+ const cheb=(a,b)=>Math.max(Math.abs(FL.indexOf(a[0])-FL.indexOf(b[0])),Math.abs(a[1]-b[1]));
+ function occMap(){const m=new Map(),b=C.board();for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=b[r][f];if(p)m.set(FL[f]+(8-r),p)}return m}
+ function attSq(type,color,sq,occ){
+  const f=FL.indexOf(sq[0]),r=+sq[1],out=[],at=(ff,rr)=>(ff<0||ff>7||rr<1||rr>8)?null:FL[ff]+rr;
+  const D1=[[1,1],[1,-1],[-1,1],[-1,-1]],D2=[[1,0],[-1,0],[0,1],[0,-1]];
+  if(type=='n'){for(const [a,b] of [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]){const q=at(f+a,r+b);if(q)out.push(q)}}
+  else if(type=='k'){for(const [a,b] of [...D1,...D2]){const q=at(f+a,r+b);if(q)out.push(q)}}
+  else if(type=='p'){const d=color=='w'?1:-1;for(const a of [-1,1]){const q=at(f+a,r+d);if(q)out.push(q)}}
+  else{const ds=type=='b'?D1:type=='r'?D2:[...D1,...D2];
+   for(const [a,b] of ds){let ff=f+a,rr=r+b;while(true){const q=at(ff,rr);if(!q)break;out.push(q);if(occ.has(q))break;ff+=a;rr+=b}}}
+  return out}
+ function levyPick(lc,sc){
+  const L=C.moves({verbose:true});if(!L.length)return null;
+  const trees=[...SP.t].filter(x=>x[1]==sc).map(x=>x[0]),base=occMap();let best=null,bs=-1e9;
+  for(const m of L){
+   const occ=new Map(base);occ.delete(m.from);const pc={type:m.promotion||m.piece,color:lc};occ.set(m.to,pc);
+   const tr=trees.filter(t=>!(m.captured&&t==m.to));let s=0;
+   if(m.captured)s+=1000;
+   // bidak Levy yang bersebelahan dengan pohon akan dimakan Spread
+   for(const [q,p] of occ){if(p.color!=lc)continue;if(tr.some(t=>cheb(t,q)==1))s-=(p.type=='k'?100000:VAL[p.type]*80)}
+   if(!m.captured){const att=attSq(pc.type,lc,m.to,occ);s+=att.filter(q=>tr.includes(q)).length*150}
+   if(m.piece=='k')s-=60;
+   else if(tr.length){let d=9;for(const t of tr)d=Math.min(d,cheb(t,m.to));s-=d*8}
+   if(m.promotion&&m.promotion!='q')s-=500;
+   s+=Math.random()*12;
+   if(s>bs){bs=s;best=m}}
+  return best?best.from+best.to+(best.promotion||''):null}
+ async function spLaser(lc,id){
+  const sc=spC();say('Spread sudah menyebar '+SP.n+'x. Mata laser, aktif.');await sleep(1000);
+  const rows={};for(const [q,k] of SP.t)if(k==sc)(rows[q[1]]=rows[q[1]]||[]).push(q);
+  const order=[];Object.keys(rows).sort((a,b)=>b-a).forEach((r,i)=>{const a=rows[r].sort((x,y)=>FL.indexOf(x[0])-FL.indexOf(y[0]));order.push(...(i%2?a.reverse():a))});
+  for(const q of order){if(id!=run)return;
+   try{await lvFire(lc,q,null,null,true)}catch(e){}
+   try{C.remove(q)}catch(e){}SP.t.delete(q);draw();await sleep(90)}
+  if(id==run)say(SP.t.size?'Masih ada yang tersisa…':'Semua pohon Spread sudah terbakar.')}
  const ol=window.loop;
  window.loop=async function(){
   if(!ol)return;if(!spGame()){SP.on=false;return ol.apply(this,arguments)}
   SP.on=true;const id=++run,c=spC();
   try{
    spInit(c);
+   if(spLv()){const lc=c=='w'?'b':'w';let said=false;
+    while(id==run&&!SP.done){
+     if(spEnd(c))return;
+     draw();
+     if(C.turn()==c){try{$('st').textContent='Spread menyebar… '+SP.n+'/'+LASER_AT}catch(e){}
+      await sleep(650);if(id!=run)return;spreadStep(c);C.pass();draw();await sleep(200);continue}
+     try{$('st').textContent='Coach Levy mengincar Spread… '+SP.n+'/'+LASER_AT}catch(e){}
+     await sleep(450);if(id!=run)return;
+     if(SP.n>=LASER_AT){await spLaser(lc,id);if(id!=run)return;continue}
+     if(!said){said=true;say('Aku lihat pohon itu berdiri di petak Raja. Aku akan menebangnya.')}
+     const u=levyPick(lc,c);if(!u){if(!C.moves().length){fin();SP.done=true}return}
+     const before=SP.t.size;play(u);prune();draw();
+     if(SP.t.size<before){try{say(['Satu pohon tumbang.','Kena. Pohonnya kuambil.','Spread, kamu terlalu dekat.'][Math.floor(Math.random()*3)])}catch(e){}}
+     await sleep(250)}
+    return}
    while(id==run&&!SP.done){
     if(spEnd(c))return;
     if(C.turn()!=c){draw();return}
@@ -2354,7 +2410,7 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
     spreadStep(c);C.pass();draw();await sleep(200)}
   }catch(e){console.log('spread',e)}
  };
- const ng=window.newG;if(ng)window.newG=function(){SP.t.clear();SP.init=false;SP.done=false;return ng.apply(this,arguments)};
+ const ng=window.newG;if(ng)window.newG=function(){SP.t.clear();SP.init=false;SP.done=false;SP.n=0;return ng.apply(this,arguments)};
  const ud=window.undo;if(ud)window.undo=function(){if(spGame())return;return ud.apply(this,arguments)};
  const hn=window.hint;if(hn)window.hint=function(){if(spGame())return;return hn.apply(this,arguments)};
 })();
