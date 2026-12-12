@@ -311,7 +311,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  <div class="tabs"><button class="on" data-t="main" onclick="mtab('main')">Main</button><button data-t="latih" onclick="mtab('latih')">Latih &amp; Memori</button></div>
  <div class="grid on" id="mt-main">
   <div class="tile mh wide" onclick="XE.a='k';setup('xe')"><div class="ic"><img src="mahoraga.jpg" alt=""></div><div class="tx"><b>Lawan Mahoraga</b><small>Elo mulai 100, naik +100 tiap langkahmu; Elo 500 = Stockfish Lv 5, Elo 1000+ = Stockfish Lv maksimal</small></div><span class="go">›</span></div>
-  <div class="tile st wide" onclick="XE.a='u';setup('xe')"><div class="ic"><img src="spread_av.svg" alt=""></div><div class="tx"><b>Lawan Spread</b><small>Tanpa Raja & bidak lain, hanya pohon yang menyebar tiap giliran dan memakan bidak yang mendekat</small></div><span class="go">›</span></div>
+  <div class="tile st wide" onclick="XE.a='u';setup('xe')"><div class="ic"><img src="tree_av.png" alt=""></div><div class="tx"><b>Lawan Spread</b><small>Tanpa Raja & bidak lain, hanya pohon yang menyebar tiap giliran dan memakan bidak yang mendekat</small></div><span class="go">›</span></div>
   <div class="tile lv wide" onclick="XE.a='q';setup('xe')"><div class="ic"><img src="gotham.jpg" alt=""></div><div class="tx"><b>Lawan Gotham Chess</b><small>Elo 2500: gambit agresif &amp; korban Benteng</small></div><span class="go">›</span></div>
   <div class="tile lv wide" onclick="XE.a='l';setup('xe')"><div class="ic"><img src="levy.jpg" alt=""></div><div class="tx"><b>Lawan Coach Levy</b><small>Elo ±2500: gambit &amp; Scholar's Mate, laser mata kalau posisinya kalah</small></div><span class="go">›</span></div>
   <div class="tile mt wide" onclick="XE.a='c';setup('xe')"><div class="ic"><img src="mittens.jpg" alt=""></div><div class="tx"><b>Lawan Mittens</b><small>Elo tertulis 1, aslinya Stockfish 3000. Kucing yang tidak suka dicurangi</small></div><span class="go">›</span></div>
@@ -1337,7 +1337,7 @@ const XL=[
  {id:'j',n:'Jokowi',d:'Elo 1500+ • semua pion maju ke rank 3 sekaligus, lalu memburu jebakan',img:'jokowi.jpg',c:'jk'},
  {id:'o',n:'GothamChess (Lawan Pemain)',d:'Tanpa Stockfish • Scholar\'s Mate: e4, Bc4, Qh5, Qxf7 • Ratunya boleh kamu makan dengan langkah ilegal — lalu laser mata merah 0,3 detik per bidak',img:'gothamchess.jpg',c:'lv'},
  {id:'q',n:'Gotham Chess',d:'Elo 2500 • gaya Gotham: gambit agresif & korban Benteng (rook sacrifice) demi serangan',img:'gotham.jpg',c:'lv'},
- {id:'u',n:'Spread',d:'Tanpa Raja & bidak lain, hanya pohon: tiap giliran 1 petak baru ditumbuhi pohon secara acak dan pohon memakan bidak yang mendekat. Menangkan dengan menghabisi semua pohon',img:'spread_av.svg',c:'st'},
+ {id:'u',n:'Spread',d:'Tanpa Raja & bidak lain, hanya pohon: tiap giliran 1 petak baru ditumbuhi pohon secara acak dan pohon memakan bidak yang mendekat. Menangkan dengan menghabisi semua pohon',img:'tree_av.png',c:'st'},
  {id:'z',n:'Anies Baswedan',d:'Elo 1500, bisa jalan 2 bidak sekaligus',img:'anies.jpg',c:'zn'}];
 function XN(id){const e=XL.find(x=>x.id==id);return e?e.n:id}
 function xOpen(m){XE.m=m;XE.pk=[];xRender();show('engs')}
@@ -1380,8 +1380,8 @@ function tap(q){ctx();if(F)return ftap(q);if(res)return;if(!cfg||over()||cfg[C.t
  if(GZ.armed&&!GZ.busy&&sel){const sp=C.get(sel);if(pc&&pc.type=='q'&&pc.color!=C.turn()&&sp&&sp.color==C.turn()){gzCheat(sel,q);return}}
  if(sel){const ms=C.moves({square:sel,verbose:true}).filter(m=>m.to==q);if(ms.length){if(ms[0].promotion){askPromo(sel,q,ms[0].color);return}doMove(sel,q,'q');return}}
  const was=sel;sel=pc&&pc.color==C.turn()?q:null;if(sel&&sel!=was)UI.pick();else if(was&&!sel)UI.drop();draw()}
-const nm=t=>{const p=cfg[t];return p.sp?'Spread • hanya pohon':p.t=='m'?'Brilliant Man • Elo 4150':p.t=='h'?(cfg.w.t=='h'&&cfg.b.t=='h'?(t=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam'):'Kamu'):p.t=='s'?`Stockfish Lv ${p.l}`:p.t=='a'?'Witty Alien • Elo 2400':p.t=='p'?`Patricia 5.1 • Lv ${p.l}`:p.t=='y'?'Ayanokoji • Elo ±2500':p.t=='f'?'Bobby Fischer • Elo 2800+':p.t=='j'?'Jokowi • Elo 1500+':p.t=='k'?`Mahoraga • Elo ${mhElo(t)}`:p.t=='g'?'Magnus Carlsen • Elo 2880':p.t=='o'?'GothamChess • Scholar\'s Mate':p.t=='q'?'Gotham Chess • Elo 2500':p.t=='v'?'Sans • Elo 1':p.t=='i'?'Light Yagami • Elo 2500+':p.t=='c'?'Mittens • Elo 1':p.t=='l'?'Coach Levy • Elo ±2500':p.t=='z'?'Anies Baswedan • Elo 1500':`Dark Bobby Fischer • ${p.m=='d'?'Defensif':'Menyerang'}`};
-const ic=t=>cfg[t].sp?'<img src="spread_av.svg" alt="">':`<img src="${({h:'me',s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',z:'anies',m:'brilliant',f:'fischer',j:'jokowi',k:'mahoraga',l:'levy',q:'gotham',o:'gothamchess',v:'sans',c:'mittens',i:'light',g:'magnus'+((typeof MG!='undefined'&&MG.ph)||1)})[cfg[t].t]}.${({s:'png',d:'png',a:'png',p:'jpg',y:'jpg',z:'jpg',m:'jpg',f:'jpg',j:'jpg',k:'jpg',l:'jpg',q:'jpg',o:'jpg',v:'jpg',c:'jpg',i:'jpg',g:'jpg'})[cfg[t].t]||'svg'}" alt="">`;
+const nm=t=>{const p=cfg[t];return p.sp?'Spread':p.t=='m'?'Brilliant Man • Elo 4150':p.t=='h'?(cfg.w.t=='h'&&cfg.b.t=='h'?(t=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam'):'Kamu'):p.t=='s'?`Stockfish Lv ${p.l}`:p.t=='a'?'Witty Alien • Elo 2400':p.t=='p'?`Patricia 5.1 • Lv ${p.l}`:p.t=='y'?'Ayanokoji • Elo ±2500':p.t=='f'?'Bobby Fischer • Elo 2800+':p.t=='j'?'Jokowi • Elo 1500+':p.t=='k'?`Mahoraga • Elo ${mhElo(t)}`:p.t=='g'?'Magnus Carlsen • Elo 2880':p.t=='o'?'GothamChess • Scholar\'s Mate':p.t=='q'?'Gotham Chess • Elo 2500':p.t=='v'?'Sans • Elo 1':p.t=='i'?'Light Yagami • Elo 2500+':p.t=='c'?'Mittens • Elo 1':p.t=='l'?'Coach Levy • Elo ±2500':p.t=='z'?'Anies Baswedan • Elo 1500':`Dark Bobby Fischer • ${p.m=='d'?'Defensif':'Menyerang'}`};
+const ic=t=>cfg[t].sp?'<img src="tree_av.png" alt="">':`<img src="${({h:'me',s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',z:'anies',m:'brilliant',f:'fischer',j:'jokowi',k:'mahoraga',l:'levy',q:'gotham',o:'gothamchess',v:'sans',c:'mittens',i:'light',g:'magnus'+((typeof MG!='undefined'&&MG.ph)||1)})[cfg[t].t]}.${({s:'png',d:'png',a:'png',p:'jpg',y:'jpg',z:'jpg',m:'jpg',f:'jpg',j:'jpg',k:'jpg',l:'jpg',q:'jpg',o:'jpg',v:'jpg',c:'jpg',i:'jpg',g:'jpg'})[cfg[t].t]||'svg'}" alt="">`;
 function setBoard(bd,html){const t=document.createElement('template');t.innerHTML=html;const n=t.content.children;if(bd.children.length!=n.length){bd.innerHTML=html;return}for(let i=0;i<n.length;i++){const a=bd.children[i];if(a.outerHTML!==n[i].outerHTML)a.replaceWith(n[i].cloneNode(true))}}
 const yl=()=>new Promise(r=>setTimeout(r,0)),frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
 function fit(){const bm=$('game').classList.contains('bm'),W=document.documentElement.clientWidth||innerWidth,H=innerHeight,s=Math.max(240,Math.min(W-(bm?0:10),760,W>H?H-130:9999));const b=$('bd');b.style.width=b.style.height=s+'px';b.style.setProperty('--fs',Math.floor(s/8*.82)+'px')}
@@ -2308,7 +2308,7 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
 <script id="cc-spread">
 (function(){
  const FL='abcdefgh',SP={t:new Map(),on:false,done:false,init:false,n:0,prev:new Set()};window.SPR=SP;
- window.spTree=(p,q)=>{const c=SP.t.get(q);return c&&p&&p.type=='p'&&p.color==c?'tree.svg':null};
+ window.spTree=(p,q)=>{const c=SP.t.get(q);return c&&p&&p.type=='p'&&p.color==c?'tree.png':null};
  const rnd=a=>a[Math.floor(Math.random()*a.length)];
  const spC=()=>cfg&&['w','b'].find(c=>cfg[c]&&cfg[c].sp);
  const spGame=()=>{const c=spC();return !!c&&['h','l'].includes(cfg[c=='w'?'b':'w'].t)};
@@ -2387,43 +2387,30 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
    s+=Math.random()*12;
    if(s>bs){bs=s;best=m}}
   return best?best.from+best.to+(best.promotion||''):null}
- // Sinar laser kontinu: satu sinar dari mata Levy yang terus menyala dan bergeser dari pohon ke pohon (tanpa jeda / tanpa muncul-hilang)
- function spBeam(lc,order,id){const missed=[];return new Promise(async done=>{let d=null;try{
-  const top=orient=='w'?'b':'w',pan=$(lc==top?'ctop':'cbot'),av=pan.querySelector('.av img')||pan.querySelector('.av'),ar=av.getBoundingClientRect();
-  const ey=ar.top+ar.height*(window.LZEY||.41),ex=(window.LZEX||[.42,.59]).map(k=>ar.left+ar.width*k);
-  const cellOf=q=>{const f=FL.indexOf(q[0]),R=8-(+q[1]);return{r:orient=='w'?R:7-R,c:orient=='w'?f:7-f}};
-  const ctr=q=>{const b=$('bd').getBoundingClientRect(),o=cellOf(q);return[b.left+(o.c+.5)*b.width/8,b.top+(o.r+.5)*b.height/8]};
-  const mid=[(ex[0]+ex[1])/2,ey],left=order.slice(),seq=[];let cur=mid;
-  while(left.length){let bi=0,bd=1e9;left.forEach((q,i)=>{const p=ctr(q),dd=Math.hypot(p[0]-cur[0],p[1]-cur[1]);if(dd<bd){bd=dd;bi=i}});const q=left.splice(bi,1)[0];seq.push(q);cur=ctr(q)}
-  d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;pointer-events:none';
-  d.innerHTML='<svg width="100%" height="100%" style="position:absolute;inset:0"><defs><filter id="spbg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>'+
-   ex.map(x=>`<line x1="${x}" y1="${ey}" x2="${mid[0]}" y2="${mid[1]}" stroke="#ff1e1e" stroke-width="12" stroke-linecap="round" filter="url(#spbg)"/><line x1="${x}" y1="${ey}" x2="${mid[0]}" y2="${mid[1]}" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="${x}" cy="${ey}" r="6" fill="#ff1e1e" filter="url(#spbg)"/>`).join('')+
-   `<circle id="sptip" cx="${mid[0]}" cy="${mid[1]}" r="12" fill="#fff" stroke="#ff1e1e" stroke-width="5" opacity=".95"/></svg>`;
-  document.body.appendChild(d);
-  const tip=d.querySelector('#sptip'),lines=[...d.querySelectorAll('line')],set=(x,y)=>{for(const l of lines){l.setAttribute('x2',x);l.setAttribute('y2',y)}tip.setAttribute('cx',x);tip.setAttribute('cy',y)};
-  const move=(x0,y0,x1,y1,ms)=>new Promise(r=>{const t0=Date.now(),st=()=>{const k=Math.min(1,(Date.now()-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;set(x0+(x1-x0)*e,y0+(y1-y0)*e);if(k>=1)r();else setTimeout(st,16)};st()});
-  try{tone(230,0,Math.min(6,.5+seq.length*.5),'sawtooth',.12,150);noise(0,.3,.7,3500)}catch(e){}
-  let px=mid[0],py=mid[1];
-  for(const q of seq){if(id!=run)break;
-   const [tx0,ty0]=ctr(q),miss=Math.random()<.25,bw=$('bd').getBoundingClientRect().width/8,ang=Math.random()*6.283,tx=miss?tx0+Math.cos(ang)*bw*.9:tx0,ty=miss?ty0+Math.sin(ang)*bw*.9:ty0,dist=Math.hypot(tx-px,ty-py);
-   await move(px,py,tx,ty,Math.max(120,Math.min(340,dist*.55)));px=tx;py=ty;if(id!=run)break;
-    if(miss){missed.push(q);try{tip.setAttribute('r',8);noise(0,.1,.4,2000)}catch(e){}await sleep(150);try{tip.setAttribute('r',12)}catch(e){}continue}
-   // sinar tetap menyala di sini sebentar: pohon terbakar, lalu langsung lanjut ke pohon berikutnya
-   const o=cellOf(q),cell=$('bd').querySelectorAll('.s')[o.r*8+o.c],pz=cell&&cell.querySelector('img');
-   try{tip.setAttribute('r',24);setTimeout(()=>{try{tip.setAttribute('r',12)}catch(e){}},130)}catch(e){}
-   try{if(pz)pz.animate([{filter:'brightness(1)',transform:'scale(1)',opacity:1},{filter:'brightness(5) sepia(1) hue-rotate(-30deg) saturate(8)',transform:'scale(1.15)',opacity:1,offset:.5},{filter:'brightness(6)',transform:'scale(.2)',opacity:0}],{duration:200,fill:'forwards'})}catch(e){}
-   try{noise(0,.12,.6,3000)}catch(e){}
-   await sleep(150);
-   try{C.remove(q)}catch(e){}SP.t.delete(q);draw()}
-  if(d){d.style.transition='opacity .25s';d.style.opacity='0';await sleep(270)}
- }catch(e){console.log('beam',e)}
- try{if(d)d.remove()}catch(e){}done(missed)})}
- async function spLaser(lc,id){
-  const sc=spC();await sleep(500);if(id!=run)return;
-  const ms=await spBeam(lc,[...SP.t].filter(x=>x[1]==sc).map(x=>x[0]),id)||[];
-  if(id!=run)return;
-  if(ms.length){try{say('Meleset! Laser Levy tidak kena '+ms.length+' pohon.')}catch(e){}}
-   for(const [q,k] of [...SP.t]){if(k==sc&&!ms.includes(q)){try{C.remove(q)}catch(e){}SP.t.delete(q)}}draw();
+  // Satu sinar laser dari mata Levy: langsung menghabisi seluruh pohon Spread sekaligus
+  function spBeam(lc,order,id){return new Promise(async done=>{let d=null;try{
+   const top=orient=='w'?'b':'w',pan=$(lc==top?'ctop':'cbot'),av=pan.querySelector('.av img')||pan.querySelector('.av'),ar=av.getBoundingClientRect();
+   const ey=ar.top+ar.height*(window.LZEY||.41),ex=(window.LZEX||[.42,.59]).map(k=>ar.left+ar.width*k);
+   const cellOf=q=>{const f=FL.indexOf(q[0]),R=8-(+q[1]);return{r:orient=='w'?R:7-R,c:orient=='w'?f:7-f}};
+   const b=$('bd').getBoundingClientRect(),tx=b.left+b.width/2,ty=b.top+b.height/2;
+   d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;pointer-events:none';
+   d.innerHTML='<svg width="100%" height="100%" style="position:absolute;inset:0"><defs><filter id="spbg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>'+
+    ex.map(x=>`<line x1="${x}" y1="${ey}" x2="${tx}" y2="${ty}" stroke="#ff1e1e" stroke-width="16" stroke-linecap="round" filter="url(#spbg)"/><line x1="${x}" y1="${ey}" x2="${tx}" y2="${ty}" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`).join('')+'</svg>';
+   document.body.appendChild(d);
+   try{tone(230,0,1.2,'sawtooth',.14,150);noise(0,.5,.8,3500)}catch(e){}
+   const cells=$('bd').querySelectorAll('.s');
+   for(const q of order){try{const o=cellOf(q),c=cells[o.r*8+o.c],pz=c&&c.querySelector('img');
+    if(pz)pz.animate([{filter:'brightness(1)',transform:'scale(1)',opacity:1},{filter:'brightness(5) sepia(1) hue-rotate(-30deg) saturate(8)',transform:'scale(1.15)',opacity:1,offset:.5},{filter:'brightness(6)',transform:'scale(.2)',opacity:0}],{duration:450,fill:'forwards'})}catch(e){}}
+   await sleep(550);
+   if(d){d.style.transition='opacity .25s';d.style.opacity='0';await sleep(270)}
+  }catch(e){console.log('beam',e)}
+  try{if(d)d.remove()}catch(e){}done()})}
+async function spLaser(lc,id){
+   const sc=spC();
+   for(let k=3;k>=1;k--){try{$('st').textContent='Laser Levy menembak dalam '+k+'...'}catch(e){}await sleep(1000);if(id!=run)return}
+   await spBeam(lc,[...SP.t].filter(x=>x[1]==sc).map(x=>x[0]),id);
+   if(id!=run)return;
+   for(const [q,k] of [...SP.t]){if(k==sc){try{C.remove(q)}catch(e){}SP.t.delete(q)}}draw();
 }
 
  // Spread tidak punya bidak: semua yang berwarna Spread HARUS pohon. Dipanggil tiap draw supaya tak ada kilatan bidak penuh / pohon yang berubah jadi bidak.
