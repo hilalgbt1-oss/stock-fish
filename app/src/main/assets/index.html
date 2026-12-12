@@ -311,7 +311,6 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  <div class="tabs"><button class="on" data-t="main" onclick="mtab('main')">Main</button><button data-t="latih" onclick="mtab('latih')">Latih &amp; Memori</button></div>
  <div class="grid on" id="mt-main">
   <div class="tile mh wide" onclick="XE.a='k';setup('xe')"><div class="ic"><img src="mahoraga.jpg" alt=""></div><div class="tx"><b>Lawan Mahoraga</b><small>Elo mulai 100, naik +100 tiap langkahmu; Elo 500 = Stockfish Lv 5, Elo 1000+ = Stockfish Lv maksimal</small></div><span class="go">›</span></div>
-  <div class="tile sn wide" onclick="XE.a='v';setup('xe')"><div class="ic"><img src="sans.jpg" alt=""></div><div class="tx"><b>Lawan Sans</b><small>Elo 1: 5 Gaster Blaster sekaligus, lempar tulang (3 hati), MISS</small></div><span class="go">›</span></div>
   <div class="tile lv wide" onclick="XE.a='q';setup('xe')"><div class="ic"><img src="gotham.jpg" alt=""></div><div class="tx"><b>Lawan Gotham Chess</b><small>Elo 2500: gambit agresif &amp; korban Benteng</small></div><span class="go">›</span></div>
   <div class="tile lv wide" onclick="XE.a='l';setup('xe')"><div class="ic"><img src="levy.jpg" alt=""></div><div class="tx"><b>Lawan Coach Levy</b><small>Elo ±2500: gambit &amp; Scholar's Mate, laser mata kalau posisinya kalah</small></div><span class="go">›</span></div>
   <div class="tile mt wide" onclick="XE.a='c';setup('xe')"><div class="ic"><img src="mittens.jpg" alt=""></div><div class="tx"><b>Lawan Mittens</b><small>Elo tertulis 1, aslinya Stockfish 3000. Kucing yang tidak suka dicurangi</small></div><span class="go">›</span></div>
@@ -1334,7 +1333,6 @@ const XL=[
  {id:'g',n:'Magnus Carlsen',d:'Elo 2880 • main solid ala Magnus; kalau bidaknya dilaser, dia berubah makin gelap',img:'magnus1.jpg',c:'mg'},
  {id:'k',n:'Mahoraga',d:'Elo mulai 100 (pemula, tapi Ratu tidak digratiskan), +100 tiap langkah lawan; Elo 500 = Stockfish Lv 5, Elo 1000+ = Stockfish Lv maksimal',img:'mahoraga.jpg',c:'mh'},
  {id:'j',n:'Jokowi',d:'Elo 1500+ • semua pion maju ke rank 3 sekaligus, lalu memburu jebakan',img:'jokowi.jpg',c:'jk'},
- {id:'v',n:'Sans',d:'Elo 1 • Raja + 1 pion • 5 Gaster Blaster sekaligus • tulang (bidak 3 hati) • MISS',img:'sans.jpg',c:'sn'},
  {id:'o',n:'GothamChess (Lawan Pemain)',d:'Tanpa Stockfish • Scholar\'s Mate: e4, Bc4, Qh5, Qxf7 • Ratunya boleh kamu makan dengan langkah ilegal — lalu laser mata merah 0,3 detik per bidak',img:'gothamchess.jpg',c:'lv'},
  {id:'q',n:'Gotham Chess',d:'Elo 2500 • gaya Gotham: gambit agresif & korban Benteng (rook sacrifice) demi serangan',img:'gotham.jpg',c:'lv'},
  {id:'z',n:'Anies Baswedan',d:'Elo 1500, bisa jalan 2 bidak sekaligus',img:'anies.jpg',c:'zn'}];
@@ -1605,9 +1603,9 @@ function draw(){if(!cfg)return;fit();if(FLIP2&&cfg.w.t=='h'&&cfg.b.t=='h'&&!over
  setBoard($('bd'),o);
  const cap=col=>h.filter(m=>m.color==col&&m.captured).map(m=>`<img class="cp" src="pieces/${col=='w'?'b':'w'}${m.captured.toUpperCase()}.svg" alt="">`).join('');
  const top=orient=='w'?'b':'w',bot=orient;
- const bm=cfg[top].t!='h';{const g=$('game');if(g.classList.contains('bm')!=bm){g.classList.toggle('bm',bm);fit()}}
- $('ctop').innerHTML=`<div class="av">${ic(top)}</div><div><b>${nm(top)}</b><br><small>${cap(top)||'&nbsp;'}</small></div>`;
- $('cbot').innerHTML=bm?`<div class="cl">${cap('w')}</div><div class="av">${ic(bot)}</div><div class="cr2">${cap('b')}</div>`:`<div class="av">${ic(bot)}</div><div><b>${nm(bot)}</b><br><small>${cap(bot)||'&nbsp;'}</small></div>`;
+ const bm=cfg[top].t!='h',bb=cfg.w.t!='h'&&cfg.b.t!='h';{const g=$('game');g.classList.toggle('bb',bb);if(g.classList.contains('bm')!=bm){g.classList.toggle('bm',bm);fit()}}
+ $('ctop').innerHTML=`<div class="av">${ic(top)}</div><div class="nmx"><b>${nm(top)}</b><br><small>${cap(top)||'&nbsp;'}</small></div>`;
+ $('cbot').innerHTML=(bm&&!bb)?`<div class="cl">${cap('w')}</div><div class="av">${ic(bot)}</div><div class="cr2">${cap('b')}</div>`:`<div class="av">${ic(bot)}</div><div><b>${nm(bot)}</b><br><small>${cap(bot)||'&nbsp;'}</small></div>`;
  $('ctop').classList.toggle('act',C.turn()==top&&!over());$('cbot').classList.toggle('act',C.turn()==bot&&!over());
  if(!training)$('st').textContent=C.in_checkmate()?'Skakmat!':over()?'Seri':(C.turn()=='w'?'Putih':'Hitam')+(cfg[C.turn()].t!='h'?' berpikir…':' jalan')+(C.in_check()?' • SKAK':'');
  let s='';h.forEach((m,i)=>{s+=(i%2==0?`${i/2+1}. `:'')+m.san+' '});$('rt').innerHTML=!over()&&h.length>=2&&!training&&!CUF?'<small>📊 Analisis tersedia setelah game selesai</small>':'';$('anb').style.display=over()&&!training&&!CUF?'':'none';$('mv').textContent=s||'Belum ada langkah';$('mv').scrollLeft=1e5}
@@ -2195,29 +2193,29 @@ addEventListener('resize',()=>{if($('cust').classList.contains('on'))cuDraw()});
 ['newG','fnew','go','toMenu','undo','fgo'].forEach(n=>{const f=window[n];if(f)window[n]=function(){koReset();if(n=='go'||n=='toMenu'||n=='fgo')CUF=null;return f.apply(this,arguments)}});
 </script><style id="cc-patch">
 /* ===== tema abu-abu ala chess.com ===== */
-:root{--bg:#262421;--cd:#2b2927;--cd2:#363431;--ln:#3d3a37;--ac:#81b64c;--ac2:#81b64c;--tx:#f2f2f2;--mu:#a7a6a2}
+:root{--bg:#000;--cd:#0e0e0e;--cd2:#1a1a1a;--ln:#1c1c1c;--ac:#81b64c;--ac2:#81b64c;--tx:#f2f2f2;--mu:#a7a6a2}
 body::before{display:none!important}
-body{background:#262421!important}
-#game{background:#262421!important}
-.bar{background:#211f1c!important;border-bottom:1px solid #3a3835!important}
+body{background:#000!important}
+#game{background:#000!important}
+.bar{background:#000!important;border-bottom:1px solid #1f1f1f!important}
 button{background:#81b64c!important;box-shadow:0 4px 0 #456528!important;color:#fff}
 button:active{box-shadow:0 1px 0 #456528!important}
-button.g{background:#3d3a37!important;box-shadow:0 3px 0 #1f1d1b!important}
-button.g:active{box-shadow:0 1px 0 #1f1d1b!important}
-.mb{background:#2b2927!important;border-color:#3d3a37!important;box-shadow:none!important}
-.pc{background:#2b2927!important;border-color:transparent!important;box-shadow:none!important}
-.pc.act{border-color:transparent!important;box-shadow:none!important;background:#2b2927!important}
-#game .pc{background:#2b2927!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+button.g{background:#1c1c1c!important;box-shadow:0 3px 0 #000!important}
+button.g:active{box-shadow:0 1px 0 #000!important}
+.mb{background:#0e0e0e!important;border-color:#1c1c1c!important;box-shadow:none!important}
+.pc{background:#0e0e0e!important;border-color:transparent!important;box-shadow:none!important}
+.pc.act{border-color:transparent!important;box-shadow:none!important;background:#0e0e0e!important}
+#game .pc{background:#0e0e0e!important;box-shadow:none!important;border:0!important;border-radius:0!important}
 #game .pc.act{box-shadow:none!important}
 #bd{box-shadow:none!important;border-radius:0!important;touch-action:none;flex:none!important;max-width:none!important}
-#game #st,#game #mv{background:#2b2927!important;border:0!important;box-shadow:none!important}
-#game .row{display:flex;gap:0;margin:0;background:#211f1c;padding:6px 0 max(6px,env(safe-area-inset-bottom))}
-#game .row>button{flex:1;flex-direction:column;gap:3px;background:none!important;box-shadow:none!important;color:#bababa;font-size:13px;font-weight:700;padding:8px 2px;border-radius:10px}
+#game #st,#game #mv{background:#0e0e0e!important;border:0!important;box-shadow:none!important}
+#game .row{display:flex;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:0;margin:0;background:#000;padding:6px 0 max(6px,env(safe-area-inset-bottom))}
+#game .row>button{flex:0 0 auto;min-width:78px;flex-direction:column;gap:3px;background:none!important;box-shadow:none!important;color:#bababa;font-size:13px;font-weight:700;padding:8px 2px;border-radius:10px}
 #game .row>button svg{width:28px;height:28px}
-#game .row>button:active{background:#363431!important;transform:none}
+#game .row>button:active{background:#1a1a1a!important;transform:none}
 #game .row>button.g{color:#bababa}
 /* ===== bubble: tinggi strip lawan TETAP, papan tidak berubah ukuran ===== */
-#game.bm #botrow{height:min(37vw,190px)!important;min-height:0!important;max-height:min(37vw,190px)!important;overflow:hidden;box-sizing:border-box;flex:none;background:#2b2927!important}
+#game.bm #botrow{height:min(37vw,190px)!important;min-height:0!important;max-height:min(37vw,190px)!important;overflow:hidden;box-sizing:border-box;flex:none;background:#0e0e0e!important}
 #game.bm #bubs{height:100%;overflow:hidden;justify-content:flex-end;gap:min(1.8vw,8px)}
 #game.bm #bubs .bub{flex:0 1 auto;min-height:0;max-height:calc(50% - min(.9vw,4px));overflow:hidden;font-size:min(3.5vw,17px);line-height:1.25;padding:min(2.4vw,12px) min(3.6vw,18px);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
 #game.bm #bubs .bub:only-child{max-height:100%;-webkit-line-clamp:5}
@@ -2227,6 +2225,20 @@ button.g:active{box-shadow:0 1px 0 #1f1d1b!important}
 #dragpc img{width:100%;height:100%;display:block}
 #dragpc.back{transition:transform .16s cubic-bezier(.2,.9,.3,1)}
 #dragsq{position:fixed;z-index:99998;pointer-events:none;border:4px solid #ffffffb0;border-radius:2px;box-sizing:border-box;display:none}
+
+#game .row::-webkit-scrollbar{display:none}
+/* ===== engine vs engine: 2 panel identik (gambar + nama) di atas & bawah papan ===== */
+#game.bb #botrow{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:0!important;background:none!important;display:block!important;position:relative;border-radius:0}
+#game.bb #ctop,#game.bb #cbot{display:flex!important;flex-direction:row!important;align-items:center;gap:12px;width:auto!important;height:78px!important;min-height:78px!important;max-height:78px!important;box-sizing:border-box;padding:9px 12px!important;background:#0e0e0e!important;border:1px solid #1f1f1f!important;border-radius:12px!important;overflow:hidden}
+#game.bb #ctop{margin:0 0 6px}#game.bb #cbot{margin:6px 0 0}
+#game.bb #ctop .av,#game.bb #cbot .av{width:60px!important;height:60px!important;flex:none;border-radius:8px!important;background:#000!important;border:0!important}
+#game.bb #ctop>div:not(.av),#game.bb #cbot>div:not(.av){display:block!important;min-width:0;flex:1 1 40%;max-width:44%}
+#game.bb #ctop b,#game.bb #cbot b{display:block;font-size:17px;line-height:1.2;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#game.bb #ctop small,#game.bb #cbot small{display:block;margin-top:3px;min-height:16px;overflow:hidden;white-space:nowrap}
+#game.bb .cp{height:15px;width:15px}
+#game.bb #bubs{position:absolute;right:10px;top:8px;width:50%;height:62px;display:flex!important;flex-direction:column;justify-content:center;overflow:hidden;gap:3px;z-index:3}
+#game.bb #bubs .bub{max-height:100%!important;font-size:12.5px!important;line-height:1.2!important;padding:5px 10px!important;-webkit-line-clamp:3!important;border-radius:10px}
+#game.bb #bubs .bub.long{font-size:9.5px!important;-webkit-line-clamp:5!important}
 </style>
 <script id="cc-dead">
 (function(){const f=window.draw;if(!f)return;window.draw=function(){const r=f.apply(this,arguments);try{(window.GZDEAD||GZDEAD||[]).forEach(q=>{const e=document.querySelector(`#bd .s[onclick="tap('${q}')"]`);if(e){e.style.setProperty('background','#000','important');e.style.setProperty('background-image','none','important');e.style.setProperty('box-shadow','none','important')}})}catch(x){}return r}})();
