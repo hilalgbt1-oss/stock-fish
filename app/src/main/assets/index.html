@@ -311,7 +311,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  <div class="tabs"><button class="on" data-t="main" onclick="mtab('main')">Main</button><button data-t="latih" onclick="mtab('latih')">Latih &amp; Memori</button></div>
  <div class="grid on" id="mt-main">
   <div class="tile mh wide" onclick="XE.a='k';setup('xe')"><div class="ic"><img src="mahoraga.jpg" alt=""></div><div class="tx"><b>Lawan Mahoraga</b><small>Elo mulai 100, naik +100 tiap langkahmu; Elo 500 = Stockfish Lv 5, Elo 1000+ = Stockfish Lv maksimal</small></div><span class="go">›</span></div>
-  <div class="tile st wide" onclick="XE.a='u';setup('xe')"><div class="ic"><img src="spread_av.svg" alt=""></div><div class="tx"><b>Lawan Spread</b><small>Pohon yang menyebar tiap langkah engine dan memakan bidak yang mendekat</small></div><span class="go">›</span></div>
+  <div class="tile st wide" onclick="XE.a='u';setup('xe')"><div class="ic"><img src="spread_av.svg" alt=""></div><div class="tx"><b>Lawan Spread</b><small>Tanpa Raja & bidak lain, hanya pohon yang menyebar tiap giliran dan memakan bidak yang mendekat</small></div><span class="go">›</span></div>
   <div class="tile lv wide" onclick="XE.a='q';setup('xe')"><div class="ic"><img src="gotham.jpg" alt=""></div><div class="tx"><b>Lawan Gotham Chess</b><small>Elo 2500: gambit agresif &amp; korban Benteng</small></div><span class="go">›</span></div>
   <div class="tile lv wide" onclick="XE.a='l';setup('xe')"><div class="ic"><img src="levy.jpg" alt=""></div><div class="tx"><b>Lawan Coach Levy</b><small>Elo ±2500: gambit &amp; Scholar's Mate, laser mata kalau posisinya kalah</small></div><span class="go">›</span></div>
   <div class="tile mt wide" onclick="XE.a='c';setup('xe')"><div class="ic"><img src="mittens.jpg" alt=""></div><div class="tx"><b>Lawan Mittens</b><small>Elo tertulis 1, aslinya Stockfish 3000. Kucing yang tidak suka dicurangi</small></div><span class="go">›</span></div>
@@ -480,8 +480,8 @@ let W2=null,BQ={gen:0,fens:[],res:[],mv:[],busy:false,r2:null,D:{},pvN:1},animPl
 function onMsg2(t){if(t.startsWith('info')&&t.includes(' pv ')){const x=parseInfo(t);if(x)(BQ.D[x.d]=BQ.D[x.d]||{})[x.k]=x.o}else if(t.startsWith('bestmove')&&BQ.r2){const L=bestLines(BQ.D,BQ.pvN),r=BQ.r2;BQ.r2=null;r(L)}}
 function askA(fen,ms,pv,dep){return new Promise(r=>{BQ.D={};BQ.pvN=pv;BQ.r2=r;W2.postMessage('setoption name MultiPV value '+pv);W2.postMessage('position fen '+fen);W2.postMessage('go depth '+dep+' movetime '+ms)})}
 const bgStop=()=>{BQ.gen++;BQ.fens=[];BQ.res=[];BQ.mv=[];if(BQ.r2&&W2)W2.postMessage('stop')};
-const bgReset=f=>{bgStop();BQ.fens=[f];bgPump()};
-const bgPush=o=>{BQ.mv[BQ.fens.length]=o;BQ.fens.push(C.fen());bgPump()};
+const bgReset=f=>{if(window.SPR&&SPR.on)return;bgStop();BQ.fens=[f];bgPump()};
+const bgPush=o=>{if(window.SPR&&SPR.on)return;BQ.mv[BQ.fens.length]=o;BQ.fens.push(C.fen());bgPump()};
 function bgTrunc(n){BQ.gen++;BQ.fens.length=n+1;BQ.res.length=Math.min(BQ.res.length,n+1);BQ.mv.length=n+1;an.length=n;animPly=n;if(BQ.r2&&W2)W2.postMessage('stop');bgPump()}
 async function bgAn(fen,ms,dep){const X=new Chess(fen);if(X.game_over())return{fen,l1:{mv:'',sc:X.in_checkmate()?-1e4:0}};const L=await askA(fen,ms,2,dep);return{fen,l1:L[1],l2:L[2]}}
 function bgPump(){}
@@ -1336,13 +1336,13 @@ const XL=[
  {id:'j',n:'Jokowi',d:'Elo 1500+ • semua pion maju ke rank 3 sekaligus, lalu memburu jebakan',img:'jokowi.jpg',c:'jk'},
  {id:'o',n:'GothamChess (Lawan Pemain)',d:'Tanpa Stockfish • Scholar\'s Mate: e4, Bc4, Qh5, Qxf7 • Ratunya boleh kamu makan dengan langkah ilegal — lalu laser mata merah 0,3 detik per bidak',img:'gothamchess.jpg',c:'lv'},
  {id:'q',n:'Gotham Chess',d:'Elo 2500 • gaya Gotham: gambit agresif & korban Benteng (rook sacrifice) demi serangan',img:'gotham.jpg',c:'lv'},
- {id:'u',n:'Spread',d:'Pohon yang menyebar: tiap engine jalan, 1 petak baru ditumbuhi pohon secara acak, dan pohon memakan bidak lawan yang mendekat',img:'spread_av.svg',c:'st'},
+ {id:'u',n:'Spread',d:'Tanpa Raja & bidak lain, hanya pohon: tiap giliran 1 petak baru ditumbuhi pohon secara acak dan pohon memakan bidak yang mendekat. Menangkan dengan menghabisi semua pohon',img:'spread_av.svg',c:'st'},
  {id:'z',n:'Anies Baswedan',d:'Elo 1500, bisa jalan 2 bidak sekaligus',img:'anies.jpg',c:'zn'}];
 function XN(id){const e=XL.find(x=>x.id==id);return e?e.n:id}
 function xOpen(m){XE.m=m;XE.pk=[];xRender();show('engs')}
 function xRender(){const xx=XE.m=='xx';$('engt').textContent=xx?'Engine vs Engine':'Lawan Engine';
  $('xhint').textContent=xx?'Ketuk 2 engine. Pertama = A, kedua = B (boleh engine yang sama)':'Geser ke bawah, lalu ketuk engine yang mau kamu lawan';
- $('xl').innerHTML=XL.filter(e=>!(xx&&e.id=='o')).map(e=>{const bd=XE.pk.map((x,i)=>x==e.id?'AB'[i]:'').join('');return `<div class="xc ${e.c}${bd?' sel':''}" onclick="xPick('${e.id}')"><div class="xi"><img class="${e.pn?'pn':''}" src="${e.img}" alt=""></div><div class="xt"><b>${e.n}</b><small>${e.d}</small></div>${bd?`<span class="xb">${bd}</span>`:'<span class="go">›</span>'}</div>`}).join('');
+ $('xl').innerHTML=XL.filter(e=>!(xx&&(e.id=='o'||e.id=='u'))).map(e=>{const bd=XE.pk.map((x,i)=>x==e.id?'AB'[i]:'').join('');return `<div class="xc ${e.c}${bd?' sel':''}" onclick="xPick('${e.id}')"><div class="xi"><img class="${e.pn?'pn':''}" src="${e.img}" alt=""></div><div class="xt"><b>${e.n}</b><small>${e.d}</small></div>${bd?`<span class="xb">${bd}</span>`:'<span class="go">›</span>'}</div>`}).join('');
  $('xgo').style.display=xx?'block':'none';$('xbtn').disabled=XE.pk.length<2;$('xbtn').style.opacity=XE.pk.length<2?.4:1;
  $('xbtn').textContent=XE.pk.length<2?`Pilih engine ${XE.pk.length?'B':'A'}`:`Lanjut: ${XN(XE.pk[0])} vs ${XN(XE.pk[1])}`}
 function xPick(id){if(XE.m=='xe'){XE.a=id;setup('xe');return}
@@ -1379,7 +1379,7 @@ function tap(q){ctx();if(F)return ftap(q);if(res)return;if(!cfg||over()||cfg[C.t
  if(GZ.armed&&!GZ.busy&&sel){const sp=C.get(sel);if(pc&&pc.type=='q'&&pc.color!=C.turn()&&sp&&sp.color==C.turn()){gzCheat(sel,q);return}}
  if(sel){const ms=C.moves({square:sel,verbose:true}).filter(m=>m.to==q);if(ms.length){if(ms[0].promotion){askPromo(sel,q,ms[0].color);return}doMove(sel,q,'q');return}}
  const was=sel;sel=pc&&pc.color==C.turn()?q:null;if(sel&&sel!=was)UI.pick();else if(was&&!sel)UI.drop();draw()}
-const nm=t=>{const p=cfg[t];return p.sp?'Spread • Elo ±2200':p.t=='m'?'Brilliant Man • Elo 4150':p.t=='h'?(cfg.w.t=='h'&&cfg.b.t=='h'?(t=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam'):'Kamu'):p.t=='s'?`Stockfish Lv ${p.l}`:p.t=='a'?'Witty Alien • Elo 2400':p.t=='p'?`Patricia 5.1 • Lv ${p.l}`:p.t=='y'?'Ayanokoji • Elo ±2500':p.t=='f'?'Bobby Fischer • Elo 2800+':p.t=='j'?'Jokowi • Elo 1500+':p.t=='k'?`Mahoraga • Elo ${mhElo(t)}`:p.t=='g'?'Magnus Carlsen • Elo 2880':p.t=='o'?'GothamChess • Scholar\'s Mate':p.t=='q'?'Gotham Chess • Elo 2500':p.t=='v'?'Sans • Elo 1':p.t=='i'?'Light Yagami • Elo 2500+':p.t=='c'?'Mittens • Elo 1':p.t=='l'?'Coach Levy • Elo ±2500':p.t=='z'?'Anies Baswedan • Elo 1500':`Dark Bobby Fischer • ${p.m=='d'?'Defensif':'Menyerang'}`};
+const nm=t=>{const p=cfg[t];return p.sp?'Spread • hanya pohon':p.t=='m'?'Brilliant Man • Elo 4150':p.t=='h'?(cfg.w.t=='h'&&cfg.b.t=='h'?(t=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam'):'Kamu'):p.t=='s'?`Stockfish Lv ${p.l}`:p.t=='a'?'Witty Alien • Elo 2400':p.t=='p'?`Patricia 5.1 • Lv ${p.l}`:p.t=='y'?'Ayanokoji • Elo ±2500':p.t=='f'?'Bobby Fischer • Elo 2800+':p.t=='j'?'Jokowi • Elo 1500+':p.t=='k'?`Mahoraga • Elo ${mhElo(t)}`:p.t=='g'?'Magnus Carlsen • Elo 2880':p.t=='o'?'GothamChess • Scholar\'s Mate':p.t=='q'?'Gotham Chess • Elo 2500':p.t=='v'?'Sans • Elo 1':p.t=='i'?'Light Yagami • Elo 2500+':p.t=='c'?'Mittens • Elo 1':p.t=='l'?'Coach Levy • Elo ±2500':p.t=='z'?'Anies Baswedan • Elo 1500':`Dark Bobby Fischer • ${p.m=='d'?'Defensif':'Menyerang'}`};
 const ic=t=>cfg[t].sp?'<img src="spread_av.svg" alt="">':`<img src="${({h:'me',s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',z:'anies',m:'brilliant',f:'fischer',j:'jokowi',k:'mahoraga',l:'levy',q:'gotham',o:'gothamchess',v:'sans',c:'mittens',i:'light',g:'magnus'+((typeof MG!='undefined'&&MG.ph)||1)})[cfg[t].t]}.${({s:'png',d:'png',a:'png',p:'jpg',y:'jpg',z:'jpg',m:'jpg',f:'jpg',j:'jpg',k:'jpg',l:'jpg',q:'jpg',o:'jpg',v:'jpg',c:'jpg',i:'jpg',g:'jpg'})[cfg[t].t]||'svg'}" alt="">`;
 function setBoard(bd,html){const t=document.createElement('template');t.innerHTML=html;const n=t.content.children;if(bd.children.length!=n.length){bd.innerHTML=html;return}for(let i=0;i<n.length;i++){const a=bd.children[i];if(a.outerHTML!==n[i].outerHTML)a.replaceWith(n[i].cloneNode(true))}}
 const yl=()=>new Promise(r=>setTimeout(r,0)),frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
@@ -2140,7 +2140,7 @@ function cuOpen(){if(!CU.init){CU.b=cuStdBoard();CU.init=1;CU.tool='r'}cuOpt();s
 function cuLim(){return $('cu-opp').value=='hh'?64:32}
 function cuTotal(){return CU.b.filter(Boolean).length}
 function cuMsg(t){$('cu-msg').textContent=t||''}
-function cuEngFill(){for(const id of['cu-ea','cu-eb']){const e=$(id);if(e&&!e.options.length)e.innerHTML=XL.filter(x=>x.id!='o').map(x=>`<option value="${x.id}">${x.n}</option>`).join('');}const b=$('cu-eb');if(b&&!b.dataset.i){b.value='z';b.dataset.i='1'}}
+function cuEngFill(){for(const id of['cu-ea','cu-eb']){const e=$(id);if(e&&!e.options.length)e.innerHTML=XL.filter(x=>x.id!='o'&&x.id!='u').map(x=>`<option value="${x.id}">${x.n}</option>`).join('');}const b=$('cu-eb');if(b&&!b.dataset.i){b.value='z';b.dataset.i='1'}}
 function cuOpt(){cuEngFill();const o=$('cu-opp').value,eng=o=='xe'||o=='xx';$('cu-f1').style.display=o=='hh'?'none':'';$('cu-f1').firstElementChild.textContent=o=='xx'?'Warna Engine A':'Warna kamu';$('cu-f2').style.display=o=='hs'||eng?'':'none';$('cu-f3').style.display=o=='hh'?'':'none';$('cu-f4').style.display=eng?'':'none';$('cu-f5').style.display=o=='xx'?'':'none';$('cu-ea-l').textContent=o=='xx'?'Engine A':'Engine lawan';try{$('cu-f2').firstElementChild.firstChild.textContent=eng?'Level (Stockfish/Dark/Alien) ':'Level Stockfish '}catch(e){}cuDraw()}
 function cuSide(c){CU.pc=c;cuDraw()}
 function cuTool(t){CU.tool=t;cuDraw()}
@@ -2306,33 +2306,57 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
 </script>
 <script id="cc-spread">
 (function(){
- const FL='abcdefgh',SP={t:new Map()};window.SPR=SP;
+ const FL='abcdefgh',SP={t:new Map(),on:false,done:false,init:false};window.SPR=SP;
  window.spTree=(p,q)=>{const c=SP.t.get(q);return c&&p&&p.type=='p'&&p.color==c?'tree.svg':null};
  const rnd=a=>a[Math.floor(Math.random()*a.length)];
- const nb=q=>{const f=FL.indexOf(q[0]),r=+q[1],o=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b)continue;const ff=f+a,rr=r+b;if(ff<0||ff>7||rr<2||rr>7)continue;o.push(FL[ff]+rr)}return o};
- function prune(){for(const [q,c] of [...SP.t]){const p=C.get(q);if(!p||p.type!='p'||p.color!=c)SP.t.delete(q)}}
- window.spreadStep=function(col){
-  prune();const en=col=='w'?'b':'w',ep=C.fen().split(' ')[3],mine=[...SP.t].filter(x=>x[1]==col).map(x=>x[0]);
-  let tgt=null,eat=false;
-  if(!mine.length){const rk=col=='w'?3:6,c=FL.split('').map(f=>f+rk).filter(q=>!C.get(q)&&q!=ep);tgt=rnd(c)}
-  else{
-   const ea=[],em=[];
-   for(const t of mine)for(const n of nb(t)){const p=C.get(n);if(p){if(p.color==en&&p.type!='k')ea.push(n)}else if(n!=ep)em.push(n)}
-   if(ea.length){tgt=rnd(ea);eat=true}else if(em.length)tgt=rnd(em)}
+ const spC=()=>cfg&&['w','b'].find(c=>cfg[c]&&cfg[c].sp);
+ const spGame=()=>{const c=spC();return !!c&&cfg[c=='w'?'b':'w'].t=='h'};
+ const nb=q=>{const f=FL.indexOf(q[0]),r=+q[1],o=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b)continue;const ff=f+a,rr=r+b;if(ff<0||ff>7||rr<1||rr>8)continue;o.push(FL[ff]+rr)}return o};
+ function prune(c){for(const [q,k] of [...SP.t]){const p=C.get(q);if(!p||p.type!='p'||p.color!=k)SP.t.delete(q)}}
+ function spOver(msg,win){SP.done=true;try{GZ.over=1}catch(e){}run++;draw();
+  try{$('ot').textContent=msg;$('os').textContent=win?'Semua pohon Spread sudah dihabisi.':'Pohon Spread menguasai papan.';$('oan').style.display='none';$('over').classList.add('on')}catch(e){}
+  try{win?SND.win():SND.lose()}catch(e){}}
+ function spInit(c){ // Spread tidak punya Raja/bidak lain: hapus semuanya, sisakan 1 pohon
+  if(SP.init)return;SP.init=true;SP.done=false;SP.t.clear();
+  for(const f of FL)for(let r=1;r<=8;r++){const q=f+r,p=C.get(q);if(p&&p.color==c)C.remove(q)}
+  const rk=c=='w'?3:6,cand=FL.split('').map(f=>f+rk).filter(q=>!C.get(q));const t=rnd(cand);
+  C.put({type:'p',color:c},t);SP.t.set(t,c)}
+ function spreadStep(c){
+  prune();const en=c=='w'?'b':'w',mine=[...SP.t].filter(x=>x[1]==c).map(x=>x[0]);
+  const ea=[],em=[];
+  for(const t of mine)for(const n of nb(t)){const p=C.get(n);if(p){if(p.color==en)ea.push(n)}else{const r=+n[1];if(r>=2&&r<=7)em.push(n)}}
+  let tgt=null,eat=false;if(ea.length){tgt=rnd(ea);eat=true}else if(em.length)tgt=rnd(em);
   if(!tgt)return;
-  const old=C.get(tgt);if(old)C.remove(tgt);
-  if(!C.put({type:'p',color:col},tgt)){if(old)C.put(old,tgt);return}
-  SP.t.set(tgt,col);try{bgReset(C.fen())}catch(e){}
+  if(eat)C.remove(tgt);
+  const r=+tgt[1];if(r>=2&&r<=7){C.put({type:'p',color:c},tgt);SP.t.set(tgt,c)}
   draw();
   try{const cell=document.querySelector(`#bd .s[onclick="tap('${tgt}')"]`);if(cell){const im=cell.querySelector('img.pz');if(im)im.classList.add('spnew');if(eat)cell.classList.add('speat')}}catch(e){}
   if(eat)try{SND.cap()}catch(e){}
+ }
+ function spEnd(c){
+  prune();const hu=c=='w'?'b':'w';
+  if(!SP.t.size)return spOver('🏆 Kamu menang!',true),true;
+  let hk=false;for(const f of FL)for(let r=1;r<=8;r++){const p=C.get(f+r);if(p&&p.color==hu&&p.type=='k')hk=true}
+  if(!hk)return spOver('🌳 Spread menang!',false),true;
+  if(C.turn()==hu&&C.game_over()){fin();SP.done=true;return true}
+  return false}
+ const ol=window.loop;
+ window.loop=async function(){
+  if(!ol)return;if(!spGame()){SP.on=false;return ol.apply(this,arguments)}
+  SP.on=true;const id=++run,c=spC();
+  try{
+   spInit(c);
+   while(id==run&&!SP.done){
+    if(spEnd(c))return;
+    if(C.turn()!=c){draw();return}
+    draw();try{$('st').textContent='Pohon menyebar…'}catch(e){}
+    await sleep(650);if(id!=run)return;
+    spreadStep(c);C.pass();draw();await sleep(200)}
+  }catch(e){console.log('spread',e)}
  };
- const op=window.play;if(op)window.play=function(){const t=C.turn(),r=op.apply(this,arguments);try{if(cfg&&cfg[t]&&cfg[t].sp)window.spreadStep(t)}catch(e){console.log(e)}return r};
- const pm=window.pickMove;if(pm)window.pickMove=async function(p){let u=await pm.apply(this,arguments);
-  try{if(p&&p.sp&&typeof u=='string'){const t=C.turn();if(SP.t.get(u.slice(0,2))==t){const L=C.moves({verbose:true}).filter(m=>SP.t.get(m.from)!=t);if(L.length){const cp=L.filter(m=>m.captured),m=rnd(cp.length?cp:L);u=m.from+m.to+(m.promotion||'')}}}}catch(e){}
-  return u};
- const ng=window.newG;if(ng)window.newG=function(){SP.t.clear();return ng.apply(this,arguments)};
- const ud=window.undo;if(ud)window.undo=function(){if(cfg&&Object.values(cfg).some(p=>p&&p.sp))return;return ud.apply(this,arguments)};
+ const ng=window.newG;if(ng)window.newG=function(){SP.t.clear();SP.init=false;SP.done=false;return ng.apply(this,arguments)};
+ const ud=window.undo;if(ud)window.undo=function(){if(spGame())return;return ud.apply(this,arguments)};
+ const hn=window.hint;if(hn)window.hint=function(){if(spGame())return;return hn.apply(this,arguments)};
 })();
 </script>
 <script id="cc-dead">

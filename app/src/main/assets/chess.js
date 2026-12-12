@@ -614,7 +614,7 @@ var Chess = function(fen) {
     /* check for castling if: a) we're generating all moves, or b) we're doing
      * single square move generation on the king's square
      */
-    if (!single_square || last_sq === kings[us]) {
+    if ((!single_square || last_sq === kings[us]) && kings[us] !== EMPTY) {
       /* king-side castling */
       if (castling[us] & BITS.KSIDE_CASTLE) {
         var castling_from = kings[us]
@@ -680,6 +680,7 @@ var Chess = function(fen) {
    * 4. ... Ne7 is technically the valid SAN
    */
   function move_to_san(move, sloppy) {
+    if (move.pass) return '🌳'
     var output = ''
 
     if (move.flags & BITS.KSIDE_CASTLE) {
@@ -774,6 +775,7 @@ var Chess = function(fen) {
   }
 
   function king_attacked(color) {
+    if (kings[color] === EMPTY || kings[color] === undefined) return false
     return attacked(swap_color(color), kings[color])
   }
 
@@ -934,6 +936,14 @@ var Chess = function(fen) {
     var them = swap_color(us)
     push(move)
 
+    if (move.pass) {
+      if (turn === BLACK) move_number++
+      turn = swap_color(turn)
+      ep_square = EMPTY
+      half_moves++
+      return
+    }
+
     board[move.to] = board[move.from]
     board[move.from] = null
 
@@ -1052,6 +1062,7 @@ var Chess = function(fen) {
   }
 
   function unmake_board(move, us) {
+    if (move.pass) return
     var them = swap_color(us)
 
     board[move.from] = board[move.to]
@@ -1247,6 +1258,7 @@ var Chess = function(fen) {
   }
 
   function make_pretty0(ugly_move) {
+    if (ugly_move.pass) return { color: ugly_move.color, from: 'pass', to: 'pass', flags: 'p', piece: 'p', san: '🌳', pass: true }
     var move = clone(ugly_move)
     if (ugly_move.move2) {
       var chain = [], cm = ugly_move
@@ -1817,6 +1829,11 @@ var Chess = function(fen) {
       make_move(move_obj)
 
       return pretty_move
+    },
+
+    /* lewati giliran tanpa langkah (karakter Spread tak punya bidak bergerak); tercatat di riwayat supaya aman di-undo/replay */
+    pass: function() {
+      make_move({ pass: true, color: turn, from: SQUARES.a8, to: SQUARES.a8, flags: 0, piece: PAWN })
     },
 
     set_sans: function(c) {
