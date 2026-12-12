@@ -2263,10 +2263,10 @@ button.g:active{box-shadow:0 1px 0 #000!important}
 .bto{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;border:2px solid transparent;background:#1a1a1a;margin-bottom:8px;color:#fff;font-weight:700}
 .bto.on{border-color:#81b64c}
 .btp{width:56px;height:56px;border-radius:8px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;flex:none}
-.btp i{display:block;background-size:cover;background-position:center}
+.btp i{display:block;background-size:100% 107%;background-position:50% 0;background-repeat:no-repeat}
 body.bt-wood .s.l:nth-child(3n){--wb:url(boards/wl1.jpg)}body.bt-wood .s.l:nth-child(3n+1){--wb:url(boards/wl2.jpg)}body.bt-wood .s.l:nth-child(3n+2){--wb:url(boards/wl3.jpg)}
 body.bt-wood .s.d:nth-child(3n){--wb:url(boards/wd1.jpg)}body.bt-wood .s.d:nth-child(3n+1){--wb:url(boards/wd2.jpg)}body.bt-wood .s.d:nth-child(3n+2){--wb:url(boards/wd3.jpg)}
-body.bt-wood #bd .s.l,body.bt-wood #bd .s.d{background-color:#b98a50!important;background-image:var(--wb)!important;background-size:cover!important}
+body.bt-wood #bd .s.l,body.bt-wood #bd .s.d{background-color:#b98a50!important;background-image:var(--wb)!important;background-size:100% 107%!important;background-position:50% 0!important;background-repeat:no-repeat!important}
 body.bt-wood #bd .s.lm{box-shadow:inset 0 0 0 100px #f7f76a66!important}
 body.bt-wood #bd .s.x{box-shadow:inset 0 0 0 100px #f7f76acc!important}
 body.bt-wood #bd .s.h{box-shadow:inset 0 0 0 100px #35d07f99!important}
@@ -2388,7 +2388,7 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
    if(s>bs){bs=s;best=m}}
   return best?best.from+best.to+(best.promotion||''):null}
  // Sinar laser kontinu: satu sinar dari mata Levy yang terus menyala dan bergeser dari pohon ke pohon (tanpa jeda / tanpa muncul-hilang)
- function spBeam(lc,order,id){return new Promise(async done=>{let d=null;try{
+ function spBeam(lc,order,id){const missed=[];return new Promise(async done=>{let d=null;try{
   const top=orient=='w'?'b':'w',pan=$(lc==top?'ctop':'cbot'),av=pan.querySelector('.av img')||pan.querySelector('.av'),ar=av.getBoundingClientRect();
   const ey=ar.top+ar.height*(window.LZEY||.41),ex=(window.LZEX||[.42,.59]).map(k=>ar.left+ar.width*k);
   const cellOf=q=>{const f=FL.indexOf(q[0]),R=8-(+q[1]);return{r:orient=='w'?R:7-R,c:orient=='w'?f:7-f}};
@@ -2405,8 +2405,9 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
   try{tone(230,0,Math.min(6,.5+seq.length*.5),'sawtooth',.12,150);noise(0,.3,.7,3500)}catch(e){}
   let px=mid[0],py=mid[1];
   for(const q of seq){if(id!=run)break;
-   const [tx,ty]=ctr(q),dist=Math.hypot(tx-px,ty-py);
+   const [tx0,ty0]=ctr(q),miss=Math.random()<.25,bw=$('bd').getBoundingClientRect().width/8,ang=Math.random()*6.283,tx=miss?tx0+Math.cos(ang)*bw*.9:tx0,ty=miss?ty0+Math.sin(ang)*bw*.9:ty0,dist=Math.hypot(tx-px,ty-py);
    await move(px,py,tx,ty,Math.max(120,Math.min(340,dist*.55)));px=tx;py=ty;if(id!=run)break;
+    if(miss){missed.push(q);try{tip.setAttribute('r',8);noise(0,.1,.4,2000)}catch(e){}await sleep(150);try{tip.setAttribute('r',12)}catch(e){}continue}
    // sinar tetap menyala di sini sebentar: pohon terbakar, lalu langsung lanjut ke pohon berikutnya
    const o=cellOf(q),cell=$('bd').querySelectorAll('.s')[o.r*8+o.c],pz=cell&&cell.querySelector('img');
    try{tip.setAttribute('r',24);setTimeout(()=>{try{tip.setAttribute('r',12)}catch(e){}},130)}catch(e){}
@@ -2416,12 +2417,13 @@ body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
    try{C.remove(q)}catch(e){}SP.t.delete(q);draw()}
   if(d){d.style.transition='opacity .25s';d.style.opacity='0';await sleep(270)}
  }catch(e){console.log('beam',e)}
- try{if(d)d.remove()}catch(e){}done()})}
+ try{if(d)d.remove()}catch(e){}done(missed)})}
  async function spLaser(lc,id){
   const sc=spC();await sleep(500);if(id!=run)return;
-  await spBeam(lc,[...SP.t].filter(x=>x[1]==sc).map(x=>x[0]),id);
+  const ms=await spBeam(lc,[...SP.t].filter(x=>x[1]==sc).map(x=>x[0]),id)||[];
   if(id!=run)return;
-  for(const [q,k] of [...SP.t]){if(k==sc){try{C.remove(q)}catch(e){}SP.t.delete(q)}}draw();
+  if(ms.length){try{say('Meleset! Laser Levy tidak kena '+ms.length+' pohon.')}catch(e){}}
+   for(const [q,k] of [...SP.t]){if(k==sc&&!ms.includes(q)){try{C.remove(q)}catch(e){}SP.t.delete(q)}}draw();
 }
 
  // Spread tidak punya bidak: semua yang berwarna Spread HARUS pohon. Dipanggil tiap draw supaya tak ada kilatan bidak penuh / pohon yang berubah jadi bidak.
