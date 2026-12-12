@@ -364,7 +364,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 </section>
 
 <section id="game" class="scr">
- <div class="bar"><button class="g" onclick="toMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Menu</button><b>chess.ai</b><div class="grp"><button class="g" id="snd" onclick="toggleSnd()"></button><button class="g" onclick="orient=orient=='w'?'b':'w';UI.flip();F?fdraw():draw()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></button></div></div>
+ <div class="bar"><button class="g" onclick="toMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Menu</button><b>chess.ai</b><div class="grp"><button class="g" id="snd" onclick="toggleSnd()"></button><button class="g" id="btb" onclick="btOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/></svg></button><button class="g" onclick="orient=orient=='w'?'b':'w';UI.flip();F?fdraw():draw()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></button></div></div>
  <div id="botrow"><div class="pc" id="ctop"></div><div id="bubs"></div></div><div id="bd"></div><div class="pc" id="cbot"></div>
  <div class="pc" id="al" style="display:none"><div class="av"><img id="alImg" src="alien.png" alt=""></div><div id="alt"></div></div><div id="ev"></div><div id="rt"></div><div id="st"></div><div id="mv"></div>
  <div class="row"><button class="nofun" onclick="undo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Urung</button><button class="nofun" onclick="hint()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0 0 12 3z"/></svg>Petunjuk</button><button id="anb" class="nofun" style="display:none" onclick="startAn()">📊 Analisis</button><button class="g" onclick="newG()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Baru</button></div>
@@ -1419,7 +1419,7 @@ const SND={move(){noise(0,.03,.6,1400);tone(190,0,.08,'sine',.32,120);tone(95,0,
  mate(){hap([40,60,40,60,90]);[523,659,784,1047].forEach((f,i)=>tone(f,i*.1,.9,'sine',.16));tone(130,0,.8,'sine',.3,70)},
  draw(){tone(440,0,.4,'sine',.16);tone(330,.15,.5,'sine',.16)}};
 function sfx(){if(training)return;const h=C.history({verbose:true}),m=h[h.length-1];if(!m)return;
- if(C.in_checkmate())SND.mate();else if(C.in_check()){m.captured?SND.cap():SND.move();setTimeout(SND.check,110)}else if(m.captured)SND.cap();else if(/[kq]/.test(m.flags))SND.castle();else SND.move()}
+ if(C.in_checkmate())SND.mate();else if(C.in_check()){SND.check()}else if(m.captured)SND.cap();else if(/[kq]/.test(m.flags))SND.castle();else SND.move()}
 const IC={star:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2l3 7 7 .6-5.3 4.7 1.7 7.2L12 17.8 5.6 21.5l1.7-7.2L2 9.6 9 9z"/></svg>',
 thumb:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>',
 chk:'<svg viewBox="0 0 24 24"><path fill="#fff" d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>',
@@ -1604,8 +1604,9 @@ function draw(){if(!cfg)return;fit();if(FLIP2&&cfg.w.t=='h'&&cfg.b.t=='h'&&!over
  const cap=col=>h.filter(m=>m.color==col&&m.captured).map(m=>`<img class="cp" src="pieces/${col=='w'?'b':'w'}${m.captured.toUpperCase()}.svg" alt="">`).join('');
  const top=orient=='w'?'b':'w',bot=orient;
  const bm=cfg[top].t!='h',bb=cfg.w.t!='h'&&cfg.b.t!='h';{const g=$('game');g.classList.toggle('bb',bb);if(g.classList.contains('bm')!=bm){g.classList.toggle('bm',bm);fit()}}
- $('ctop').innerHTML=`<div class="av">${ic(top)}</div><div class="nmx"><b>${nm(top)}</b><br><small>${cap(top)||'&nbsp;'}</small></div>`;
- $('cbot').innerHTML=(bm&&!bb)?`<div class="cl">${cap('w')}</div><div class="av">${ic(bot)}</div><div class="cr2">${cap('b')}</div>`:`<div class="av">${ic(bot)}</div><div><b>${nm(bot)}</b><br><small>${cap(bot)||'&nbsp;'}</small></div>`;
+ const nmP=n=>{const a=String(n).split(' • ');return `<b>${a[0]}</b>${a[1]?` <small class="elo">• ${a.slice(1).join(' • ')}</small>`:''}`};
+ $('ctop').innerHTML=`<div class="av">${ic(top)}</div><div class="nmx">${nmP(nm(top))}<br><small class="cps">${cap(top)||'&nbsp;'}</small></div>`;
+ $('cbot').innerHTML=(bm&&!bb)?`<div class="cl">${cap('w')}</div><div class="av">${ic(bot)}</div><div class="cr2">${cap('b')}</div>`:`<div class="av">${ic(bot)}</div><div class="nmx">${nmP(nm(bot))}<br><small class="cps">${cap(bot)||'&nbsp;'}</small></div>`;
  $('ctop').classList.toggle('act',C.turn()==top&&!over());$('cbot').classList.toggle('act',C.turn()==bot&&!over());
  if(!training)$('st').textContent=C.in_checkmate()?'Skakmat!':over()?'Seri':(C.turn()=='w'?'Putih':'Hitam')+(cfg[C.turn()].t!='h'?' berpikir…':' jalan')+(C.in_check()?' • SKAK':'');
  let s='';h.forEach((m,i)=>{s+=(i%2==0?`${i/2+1}. `:'')+m.san+' '});$('rt').innerHTML=!over()&&h.length>=2&&!training&&!CUF?'<small>📊 Analisis tersedia setelah game selesai</small>':'';$('anb').style.display=over()&&!training&&!CUF?'':'none';$('mv').textContent=s||'Belum ada langkah';$('mv').scrollLeft=1e5}
@@ -2240,10 +2241,62 @@ button.g:active{box-shadow:0 1px 0 #000!important}
 #game.bb #cbot{position:relative!important;justify-content:flex-start!important}
 #game.bb #cbot .cp,#game.bb #ctop .cp{margin-right:-4px!important;width:15px!important;height:15px!important}
 #game.bb .row{margin-top:22px!important}
+/* ===== nama + Elo panel engine vs engine ===== */
+#game.bb #ctop .nmx,#game.bb #cbot .nmx{flex:0 1 auto!important;max-width:calc(100% - 250px)!important;min-width:100px}
+#game.bb .nmx b{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:15px!important;line-height:1.15;white-space:normal!important;overflow:hidden}
+#game.bb .nmx .elo{display:block;font-size:12.5px;color:#9a9a9a;margin-top:3px;white-space:nowrap}
+#game.bb .nmx .cps,#game.bb .nmx br{display:none!important}
+#game.bb #bubs{width:min(150px,40%)!important}
+/* ===== tema papan ===== */
+#btm{position:fixed;inset:0;z-index:99990;background:#000a;display:none;align-items:center;justify-content:center}
+#btm.on{display:flex}
+#btm .cd2{width:min(88vw,360px);background:#111;border:1px solid #2a2a2a;border-radius:16px;padding:16px}
+#btm h3{margin:0 0 12px;font-size:17px;color:#fff}
+.bto{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;border:2px solid transparent;background:#1a1a1a;margin-bottom:8px;color:#fff;font-weight:700}
+.bto.on{border-color:#81b64c}
+.btp{width:56px;height:56px;border-radius:8px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;flex:none}
+.btp i{display:block;background-size:cover;background-position:center}
+body.bt-wood .s.l:nth-child(3n){--wb:url(boards/wl1.jpg)}body.bt-wood .s.l:nth-child(3n+1){--wb:url(boards/wl2.jpg)}body.bt-wood .s.l:nth-child(3n+2){--wb:url(boards/wl3.jpg)}
+body.bt-wood .s.d:nth-child(3n){--wb:url(boards/wd1.jpg)}body.bt-wood .s.d:nth-child(3n+1){--wb:url(boards/wd2.jpg)}body.bt-wood .s.d:nth-child(3n+2){--wb:url(boards/wd3.jpg)}
+body.bt-wood #bd .s.l,body.bt-wood #bd .s.d{background-color:#b98a50!important;background-image:var(--wb)!important;background-size:cover!important}
+body.bt-wood #bd .s.lm{box-shadow:inset 0 0 0 100px #f7f76a66!important}
+body.bt-wood #bd .s.x{box-shadow:inset 0 0 0 100px #f7f76acc!important}
+body.bt-wood #bd .s.h{box-shadow:inset 0 0 0 100px #35d07f99!important}
+body.bt-wood #bd .s.ck{background-image:radial-gradient(circle,#ff2d2dee 0,#ff2d2d99 38%,#ff2d2d00 72%),var(--wb)!important}
+body.bt-wood #bd .s.l .cd{color:#8a5a2b}body.bt-wood #bd .s.d .cd{color:#f0d3a0}
+
 #game.bb #bubs{position:absolute;right:10px;top:8px;width:50%;height:62px;display:flex!important;flex-direction:column;justify-content:center;overflow:hidden;gap:3px;z-index:3}
 #game.bb #bubs .bub{max-height:100%!important;font-size:12.5px!important;line-height:1.2!important;padding:5px 10px!important;-webkit-line-clamp:3!important;border-radius:10px}
 #game.bb #bubs .bub.long{font-size:9.5px!important;-webkit-line-clamp:5!important}
 </style>
+<script id="cc-theme">
+(function(){
+ const TH=[{id:'green',n:'Hijau Klasik',a:'#eeeed2',b:'#769656'},{id:'wood',n:'Kayu',ia:'boards/wl1.jpg',ib:'boards/wd1.jpg'}];
+ const sty=(x,k)=>x['i'+k]?`background-image:url(${x['i'+k]})`:`background:${x[k]}`;
+ function apply(id){TH.forEach(t=>document.body.classList.remove('bt-'+t.id));document.body.classList.add('bt-'+id)}
+ let cur='green';try{cur=localStorage.getItem('bt')||'green'}catch(e){}if(!TH.some(t=>t.id==cur))cur='green';apply(cur);
+ window.btOpen=function(){let m=document.getElementById('btm');if(!m){m=document.createElement('div');m.id='btm';m.onclick=e=>{if(e.target==m)m.classList.remove('on')};document.body.appendChild(m)}
+  m.innerHTML='<div class="cd2"><h3>Tema Papan</h3>'+TH.map(t=>`<div class="bto${t.id==cur?' on':''}" onclick="btSet('${t.id}')"><div class="btp"><i style="${sty(t,'a')}"></i><i style="${sty(t,'b')}"></i><i style="${sty(t,'b')}"></i><i style="${sty(t,'a')}"></i></div>${t.n}</div>`).join('')+'</div>';m.classList.add('on')};
+ window.btSet=function(id){cur=id;try{localStorage.setItem('bt',id)}catch(e){}apply(id);const m=document.getElementById('btm');if(m)m.classList.remove('on')};
+})();
+</script>
+<script id="cc-sound">
+(function(){
+ const N=['start','move1','move2','castle1','castle2','capture1','capture2','check1','check2','over','stalemate','mate'],P={};
+ N.forEach(n=>{try{const a=new Audio('sounds/'+n+'.mp3');a.preload='auto';P[n]=a}catch(e){}});
+ const play=n=>{if(typeof MUTE!='undefined'&&MUTE)return;try{const a=P[n];if(!a)return;if(a.paused||a.ended){a.currentTime=0;a.play().catch(()=>{})}else{const b=new Audio(a.src);b.play().catch(()=>{})}}catch(e){}};
+ const pick=(a,b)=>Math.random()<.5?a:b;
+ SND.move=()=>{play(pick('move1','move2'));hap(8)};
+ SND.cap=()=>{play(pick('capture1','capture2'));hap(22)};
+ SND.castle=()=>{play(pick('castle1','castle2'));hap(12)};
+ SND.check=()=>{play(pick('check1','check2'));hap([18,40,18])};
+ SND.mate=()=>{play('mate');hap([40,60,40,60,90])};
+ SND.win=()=>{if(C.in_checkmate())return;play('over');hap([30,50,30,50,90])};
+ SND.lose=()=>{if(C.in_checkmate())return;play('over');hap([60,80,60])};
+ SND.draw=()=>play('stalemate');
+ const nG=window.newG;if(nG)window.newG=function(){play('start');return nG.apply(this,arguments)};
+})();
+</script>
 <script id="cc-dead">
 (function(){const f=window.draw;if(!f)return;window.draw=function(){const r=f.apply(this,arguments);try{(window.GZDEAD||GZDEAD||[]).forEach(q=>{const e=document.querySelector(`#bd .s[onclick="tap('${q}')"]`);if(e){e.style.setProperty('background','#000','important');e.style.setProperty('background-image','none','important');e.style.setProperty('box-shadow','none','important')}})}catch(x){}return r}})();
 </script>
