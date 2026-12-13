@@ -311,8 +311,8 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  <div class="tabs"><button class="on" data-t="main" onclick="mtab('main')">Main</button><button data-t="latih" onclick="mtab('latih')">Latih &amp; Memori</button></div>
  <div class="grid on" id="mt-main">
   <div class="tile mh wide" onclick="XE.a='k';setup('xe')"><div class="ic"><img src="mahoraga.jpg" alt=""></div><div class="tx"><b>Lawan Mahoraga</b><small>Elo mulai 100, naik +100 tiap langkahmu; Elo 500 = Stockfish Lv 5, Elo 1000+ = Stockfish Lv maksimal</small></div><span class="go">›</span></div>
-  <div class="tile mg wide" onclick="XE.a='L';setup('xe')"><div class="ic"><img src="johan.jpg" alt=""></div><div class="tx"><b>Lawan Johan Liebert</b><small>Elo 2550 • tenang, klasik, dan presisi</small></div><span class="go">›</span></div>
-  <div class="tile ay wide" onclick="XE.a='A';setup('xe')"><div class="ic"><img src="ayanokoji.jpg" alt=""></div><div class="tx"><b>Lawan Ayanokoji Kiyotaka</b><small>Elo 2700 • dingin, penuh perhitungan, lebih kuat dari Johan Liebert</small></div><span class="go">›</span></div>
+  <div class="tile mg wide" onclick="XE.a='L';setup('xe')"><div class="ic"><img src="johan.jpg" alt=""></div><div class="tx"><b>Lawan Johan Liebert</b><small>Elo 2500 • Stockfish 17.1 (lebih lama dari 19) • tenang, klasik, dan presisi</small></div><span class="go">›</span></div>
+  <div class="tile ay wide" onclick="XE.a='A';setup('xe')"><div class="ic"><img src="ayanokoji.jpg" alt=""></div><div class="tx"><b>Lawan Ayanokoji Kiyotaka</b><small>Elo 2500+ • Stockfish 19 • dingin dan penuh perhitungan</small></div><span class="go">›</span></div>
   <div class="tile st wide" onclick="XE.a='u';setup('xe')"><div class="ic"><img src="tree_av.png" alt=""></div><div class="tx"><b>Lawan Spread</b><small>Tanpa Raja & bidak lain, hanya pohon yang menyebar tiap giliran dan memakan bidak yang mendekat</small></div><span class="go">›</span></div>
   <div class="tile lv wide" onclick="XE.a='q';setup('xe')"><div class="ic"><img src="gotham.jpg" alt=""></div><div class="tx"><b>Lawan Gotham Chess</b><small>Elo 2500: gambit agresif &amp; korban Benteng</small></div><span class="go">›</span></div>
   <div class="tile lv wide" onclick="XE.a='l';setup('xe')"><div class="ic"><img src="levy.jpg" alt=""></div><div class="tx"><b>Lawan Coach Levy</b><small>Elo ±2500: gambit &amp; Scholar's Mate, laser mata kalau posisinya kalah</small></div><span class="go">›</span></div>
@@ -344,9 +344,9 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <div class="tile al wide" onclick="setup('ad')"><div class="ic"><img src="alien.png" alt=""></div><div class="tx"><b>Witty Alien vs Dark Bobby Fischer</b><small>Bot lawan bot: Alien Gambit melawan Dark</small></div><span class="go">›</span></div>
  </div>
  <div class="grid" id="mt-ayano">
-  <div class="tile ay" onclick="setup('hy')"><div class="ic"><img src="ayanokoji.jpg" alt=""></div><div class="tx"><b>Lawan Ayanokoji</b><small>Engine Elo 2700: pembukaan matang, counter lawanmu</small></div><span class="go">›</span></div>
+  <div class="tile ay" onclick="setup('hy')"><div class="ic"><img src="ayanokoji.jpg" alt=""></div><div class="tx"><b>Lawan Ayanokoji</b><small>Engine Elo 2500+: pembukaan matang, counter lawanmu</small></div><span class="go">›</span></div>
     <div class="tile zn" onclick="setup('hz')"><div class="ic"><img src="anies.jpg" alt=""></div><div class="tx"><b>Lawan Anies Baswedan</b><small>Elo 1500 • bisa jalan 2 bidak sekaligus</small></div><span class="go">›</span></div>
-  <div class="tile zn" onclick="setup('zy')"><div class="ic"><img src="anies.jpg" alt=""></div><div class="tx"><b>Anies vs Ayanokoji</b><small>Elo 1500 + langkah ganda lawan Elo 2700</small></div><span class="go">›</span></div>
+  <div class="tile zn" onclick="setup('zy')"><div class="ic"><img src="anies.jpg" alt=""></div><div class="tx"><b>Anies vs Ayanokoji</b><small>Elo 1500 + langkah ganda lawan Elo 2500+</small></div><span class="go">›</span></div>
   <div class="tile zn" onclick="setup('zs')"><div class="ic"><img src="anies.jpg" alt=""></div><div class="tx"><b>Anies vs Stockfish</b><small>Tonton Anies melawan Stockfish</small></div><span class="go">›</span></div>
   <div class="tile ay" onclick="setup('ys')"><div class="ic"><img src="ayanokoji.jpg" alt=""></div><div class="tx"><b>Ayanokoji vs Stockfish</b><small>Tonton Ayanokoji melawan Stockfish</small></div><span class="go">›</span></div>
  </div>
@@ -384,7 +384,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  <div class="cnt" id="cu-cnt"></div>
  <div class="num"><span style="font-size:13px">Jumlah</span><input type="range" id="cu-n" min="1" max="30" value="5" oninput="$('cu-nv').textContent=this.value"><b id="cu-nv">5</b></div>
  <div class="mini"><button class="g" onclick="cuRand()">➕ Tambah acak sebanyak jumlah</button><button class="g" onclick="cuClearType()">🗑 Hapus semua jenis ini</button><button class="g" onclick="cuStd()">Posisi standar</button><button class="g" onclick="cuEmpty()">Kosongkan (sisakan raja)</button><button class="g" onclick="cuMirror()">Cermin Putih → Hitam</button><button class="g" onclick="cuSwap()">Tukar warna bidak</button></div>
- <div class="f"><label>Lawan</label><select id="cu-opp" onchange="cuOpt()"><option value="hh">2 Pemain (satu HP)</option><option value="hs" selected>Lawan Stockfish</option><option value="hy">Lawan Ayanokoji (Elo 2700)</option><option value="xe">Lawan engine lain (pilih)</option><option value="xx">Engine vs Engine (tonton)</option></select></div>
+ <div class="f"><label>Lawan</label><select id="cu-opp" onchange="cuOpt()"><option value="hh">2 Pemain (satu HP)</option><option value="hs" selected>Lawan Stockfish</option><option value="hy">Lawan Ayanokoji (Elo 2500+)</option><option value="xe">Lawan engine lain (pilih)</option><option value="xx">Engine vs Engine (tonton)</option></select></div>
  <div class="f" id="cu-f4"><label id="cu-ea-l">Engine</label><select id="cu-ea"></select></div>
  <div class="f" id="cu-f5"><label>Engine B</label><select id="cu-eb"></select></div>
  <div class="f" id="cu-f1"><label>Warna kamu</label><select id="cu-col"><option value="w">Putih</option><option value="b">Hitam</option><option value="r">Acak</option></select></div>
@@ -810,7 +810,12 @@ function mpBook(){const hs=C.history({verbose:true}).map(m=>m.from+m.to+(m.promo
 async function magDuel(elo,ms){const f=C.fen(),L=C.moves({verbose:true}),mu=o=>o.from+o.to+(o.promotion||'');if(!L.length)return null;if(L.length==1)return mu(L[0]);await yl();
  const bk=mpBook();if(bk&&C.history().length<14){await sleep(100+Math.random()*150);return bk}
  const bm=await askL(f,ms||1500,elo);return bm&&L.some(o=>mu(o)==bm)?bm:mu(L[0])}
-// ===== JOHAN LIEBERT (Elo 2550): klasik, tenang, presisi =====
+// ===== Stockfish 17.1 (versi lebih lama dari 19) khusus Johan Liebert =====
+let W3=null,D3={},res3=null;
+function onMsg3(t){if(t.startsWith('info')&&t.includes(' pv ')){const x=parseInfo(t);if(x)(D3[x.d]=D3[x.d]||{})[x.k]=x.o}else if(t.startsWith('bestmove')&&res3){const r=res3;res3=null;r(t.split(' ')[1])}}
+async function sf17(){if(W3)return W3;const j=await(await fetch('engine17/engine.json')).json();W3=new Worker('engine17/'+j.js);W3.onmessage=e=>onMsg3(String(e.data));W3.postMessage('uci');return W3}
+async function askJ(fen,ms,elo){const w=await sf17();return await Promise.race([new Promise(r=>{D3={};res3=r;w.postMessage('setoption name UCI_LimitStrength value true');w.postMessage('setoption name UCI_Elo value '+elo);w.postMessage('setoption name MultiPV value 1');w.postMessage('position fen '+fen);w.postMessage('go movetime '+ms)}),sleep(ms+9000).then(()=>null)])}
+// ===== JOHAN LIEBERT (Elo 2500): klasik, tenang, presisi =====
 const JLN=['e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7',
  'e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 e5d4',
  'd2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 e8g8',
@@ -822,12 +827,12 @@ function jhBook(){const hs=C.history({verbose:true}).map(m=>m.from+m.to+(m.promo
  return c.length?c[Math.floor(Math.random()*c.length)]:null}
 async function johan(){const f=C.fen(),L=C.moves({verbose:true}),mu=o=>o.from+o.to+(o.promotion||'');if(!L.length)return null;if(L.length==1)return mu(L[0]);await yl();
  const bk=jhBook();if(bk&&C.history().length<12){await sleep(300+Math.random()*500);return bk}
- const bm=await askL(f,1200,2550);return bm&&L.some(o=>mu(o)==bm)?bm:mu(L[0])}
-// ===== AYANOKOJI KIYOTAKA (Elo 2700): book matang + Stockfish ber-Elo 2700, lebih kuat dari Johan =====
+ let bm=null;try{bm=await askJ(f,1200,2500)}catch(e){bm=null}if(!bm)bm=await askL(f,1200,2500);return bm&&L.some(o=>mu(o)==bm)?bm:mu(L[0])}
+// ===== AYANOKOJI KIYOTAKA (Elo 2500+): book matang + Stockfish ber-Elo 2500+, lebih kuat dari Johan =====
 async function ayanoPro(){const f=C.fen(),k=key(f),L=C.moves({verbose:true}),mu=o=>o.from+o.to+(o.promotion||''),legal=L.map(mu);if(!L.length)return null;if(L.length==1)return mu(L[0]);await yl();
  const bk=((BKY&&BKY[k])||[]).filter(x=>legal.includes(x));
  if(bk.length&&C.history().length<24&&Math.random()<.93){await sleep(300+Math.random()*500);return bk[Math.floor(Math.random()*bk.length)]}
- const bm=await askL(f,1800,2700);return bm&&legal.includes(bm)?bm:legal[0]}
+ const bm=await askL(f,1800,2600);return bm&&legal.includes(bm)?bm:legal[0]}
 async function magnus(){const f=C.fen(),L=C.moves({verbose:true}),mu=o=>o.from+o.to+(o.promotion||'');if(!L.length)return null;if(L.length==1)return mu(L[0]);await yl();
  const mm=mateMove();if(mm)return mm.u;
  const bk=mgBook();if(bk&&C.history().length<12){await sleep(300+Math.random()*500);return bk}
@@ -1363,15 +1368,15 @@ const XL=[
  {id:'f',n:'Bobby Fischer',d:'Elo 2800+ • gaya Fischer: e4, Ruy Lopez, Najdorf & Raja India, main untuk menang, endgame presisi',img:'fischer.jpg',c:'fi'},
  {id:'d',n:'Dark Bobby Fischer',d:'Defensif atau menyerang, punya memori langkah',img:'dark.png',c:'dk'},
  {id:'a',n:'Witty Alien',d:'Gambit & jebakan, skakmat tercepat',img:'alien.png',c:'al'},
- {id:'y',n:'Ayanokoji',d:'Elo 2700: pembukaan matang, counter lawan',img:'ayanokoji.jpg',c:'ay'},
+ {id:'y',n:'Ayanokoji',d:'Elo 2500+: pembukaan matang, counter lawan',img:'ayanokoji.jpg',c:'ay'},
  {id:'l',n:'Coach Levy',d:'Elo ±2500 • gambit & Scholar\'s Mate; kalau posisi kalah, laser mata menghapus bidak penyebabnya',img:'levy.jpg',c:'lv'},
  {id:'c',n:'Mittens',d:'Elo 1 (tertulis) • aslinya Stockfish 3000; kucing yang marah kalau Coach Levy kebanyakan laser',img:'mittens.jpg',c:'mt'},
  {id:'i',n:'Light Yagami',d:'Elo 2500+ • mencatat nama lawan engine di Death Note; 40 detik kemudian lawan hancur',img:'light.jpg',c:'lt'},
  {id:'g',n:'Magnus Carlsen',d:'Elo 2880 • main solid ala Magnus; kalau bidaknya dilaser, dia berubah makin gelap',img:'magnus1.jpg',c:'mg'},
  {id:'P',n:'Magnus Prime',d:'Elo 2880 • opening favorit Magnus (Catalan, Réti, English, Berlin, Najdorf), berpikir cepat tapi tetap sedikit lebih kuat',img:'magnus_prime.jpg',c:'mg'},
  {id:'M',n:'Coach Magnus',d:'Elo 2840 • pelatih Magnus, opening favorit yang sama, sedikit di bawah Magnus Prime',img:'coach_magnus.jpg',c:'mg'},
- {id:'A',n:'Ayanokoji Kiyotaka',d:'Elo 2700 • pembukaan matang, dingin dan penuh perhitungan, lebih kuat dari Johan Liebert',img:'ayanokoji.jpg',c:'ay'},
- {id:'L',n:'Johan Liebert',d:'Elo 2550 • opening klasik (Ruy Lopez, Italian, QGD, King\'s Indian, Sicilian, French), main tenang dan presisi',img:'johan.jpg',c:'mg'},
+ {id:'A',n:'Ayanokoji Kiyotaka',d:'Elo 2500+ • Stockfish 19 • pembukaan matang, dingin dan penuh perhitungan',img:'ayanokoji.jpg',c:'ay'},
+ {id:'L',n:'Johan Liebert',d:'Elo 2500 • Stockfish 17.1 • opening klasik (Ruy Lopez, Italian, QGD, King\'s Indian, Sicilian, French), main tenang dan presisi',img:'johan.jpg',c:'mg'},
  {id:'k',n:'Mahoraga',d:'Elo mulai 100 (pemula, tapi Ratu tidak digratiskan), +100 tiap langkah lawan; Elo 500 = Stockfish Lv 5, Elo 1000+ = Stockfish Lv maksimal',img:'mahoraga.jpg',c:'mh'},
  {id:'j',n:'Jokowi',d:'Elo 1500+ • semua pion maju ke rank 3 sekaligus, lalu memburu jebakan',img:'jokowi.jpg',c:'jk'},
  {id:'o',n:'GothamChess (Lawan Pemain)',d:'Tanpa Stockfish • Scholar\'s Mate: e4, Bc4, Qh5, Qxf7 • Ratunya boleh kamu makan dengan langkah ilegal — lalu laser mata merah 0,3 detik per bidak',img:'gothamchess.jpg',c:'lv'},
@@ -1419,7 +1424,7 @@ function tap(q){ctx();if(F)return ftap(q);if(res)return;if(!cfg||over()||cfg[C.t
  if(GZ.armed&&!GZ.busy&&sel){const sp=C.get(sel);if(pc&&pc.type=='q'&&pc.color!=C.turn()&&sp&&sp.color==C.turn()){gzCheat(sel,q);return}}
  if(sel){const ms=C.moves({square:sel,verbose:true}).filter(m=>m.to==q);if(ms.length){if(ms[0].promotion){askPromo(sel,q,ms[0].color);return}doMove(sel,q,'q');return}}
  const was=sel;sel=pc&&pc.color==C.turn()?q:null;if(sel&&sel!=was)UI.pick();else if(was&&!sel)UI.drop();draw()}
-const nm=t=>{const p=cfg[t];return p.sp?'Spread':p.t=='m'?'Brilliant Man • Elo 4150':p.t=='h'?(cfg.w.t=='h'&&cfg.b.t=='h'?(t=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam'):'Kamu'):p.t=='s'?`Stockfish Lv ${p.l}`:p.t=='a'?'Witty Alien • Elo 2400':p.t=='p'?`Patricia 5.1 • Lv ${p.l}`:p.t=='y'?'Ayanokoji • Elo 2700':p.t=='f'?'Bobby Fischer • Elo 2800+':p.t=='j'?'Jokowi • Elo 1500+':p.t=='k'?`Mahoraga • Elo ${mhElo(t)}`:p.t=='g'?'Magnus Carlsen • Elo 2880':p.t=='P'?'Magnus Prime • Elo 2880':p.t=='L'?'Johan Liebert • Elo 2550':p.t=='A'?'Ayanokoji Kiyotaka • Elo 2700':p.t=='M'?'Coach Magnus • Elo 2840':p.t=='o'?'GothamChess • Scholar\'s Mate':p.t=='q'?'Gotham Chess • Elo 2500':p.t=='v'?'Sans • Elo 1':p.t=='i'?'Light Yagami • Elo 2500+':p.t=='c'?'Mittens • Elo 1':p.t=='l'?'Coach Levy • Elo ±2500':p.t=='z'?'Anies Baswedan • Elo 1500':`Dark Bobby Fischer • ${p.m=='d'?'Defensif':'Menyerang'}`};
+const nm=t=>{const p=cfg[t];return p.sp?'Spread':p.t=='m'?'Brilliant Man • Elo 4150':p.t=='h'?(cfg.w.t=='h'&&cfg.b.t=='h'?(t=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam'):'Kamu'):p.t=='s'?`Stockfish Lv ${p.l}`:p.t=='a'?'Witty Alien • Elo 2400':p.t=='p'?`Patricia 5.1 • Lv ${p.l}`:p.t=='y'?'Ayanokoji • Elo 2500+':p.t=='f'?'Bobby Fischer • Elo 2800+':p.t=='j'?'Jokowi • Elo 1500+':p.t=='k'?`Mahoraga • Elo ${mhElo(t)}`:p.t=='g'?'Magnus Carlsen • Elo 2880':p.t=='P'?'Magnus Prime • Elo 2880':p.t=='L'?'Johan Liebert • Elo 2500':p.t=='A'?'Ayanokoji Kiyotaka • Elo 2500+':p.t=='M'?'Coach Magnus • Elo 2840':p.t=='o'?'GothamChess • Scholar\'s Mate':p.t=='q'?'Gotham Chess • Elo 2500':p.t=='v'?'Sans • Elo 1':p.t=='i'?'Light Yagami • Elo 2500+':p.t=='c'?'Mittens • Elo 1':p.t=='l'?'Coach Levy • Elo ±2500':p.t=='z'?'Anies Baswedan • Elo 1500':`Dark Bobby Fischer • ${p.m=='d'?'Defensif':'Menyerang'}`};
 const ic=t=>cfg[t].sp?'<img src="tree_av.png" alt="">':`<img src="${({h:'me',s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',z:'anies',m:'brilliant',f:'fischer',j:'jokowi',k:'mahoraga',l:'levy',q:'gotham',o:'gothamchess',v:'sans',c:'mittens',i:'light',g:'magnus'+((typeof MG!='undefined'&&MG.ph)||1),P:'magnus_prime',M:'coach_magnus',L:'johan',A:'ayanokoji'})[cfg[t].t]}.${({s:'png',d:'png',a:'png',p:'jpg',y:'jpg',z:'jpg',m:'jpg',f:'jpg',j:'jpg',k:'jpg',l:'jpg',q:'jpg',o:'jpg',v:'jpg',c:'jpg',i:'jpg',g:'jpg',P:'jpg',M:'jpg',L:'jpg',A:'jpg'})[cfg[t].t]||'svg'}" alt="">`;
 function setBoard(bd,html){const t=document.createElement('template');t.innerHTML=html;const n=t.content.children;if(bd.children.length!=n.length){bd.innerHTML=html;return}for(let i=0;i<n.length;i++){const a=bd.children[i];if(a.outerHTML!==n[i].outerHTML)a.replaceWith(n[i].cloneNode(true))}}
 const yl=()=>new Promise(r=>setTimeout(r,0)),frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
@@ -1791,7 +1796,7 @@ function fend(kind,c){F.over=true;fdraw();$('ot').textContent=kind=='mate'?'🏆
 // ---- tampilan
 let _bt;function fbanner(t,snd){const e=$('ev');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(_bt);_bt=setTimeout(()=>e.classList.remove('on'),3400);if(snd&&SND[snd])SND[snd]();}
 function pzHtml(p,pop,sty){const base=p.t=='x'?['q','r','b','n','k','p'].find(t=>p.m.includes(t)):p.t;return`<img${sty||''} class="pz${pop?' pop':''}${sty?' sl':''}${p.t=='x'?' fu':''}${p.t=='k'&&!p.main?' sp':''}" src="pieces/${p.c}${base.toUpperCase()}.svg" alt="">`}
-const ENM=E=>E.t=='m'?'Brilliant Man • Elo 4150':E.t=='z'?'Anies Baswedan • Elo 1500':E.t=='y'?'Ayanokoji • Elo 2700':E.t=='A'?'Ayanokoji Kiyotaka • Elo 2700':E.t=='L'?'Johan Liebert • Elo 2550':E.t=='P'?'Magnus Prime • Elo 2880':E.t=='M'?'Coach Magnus • Elo 2840':E.t=='l'?'Coach Levy • Elo ±2500':E.t=='q'?'Gotham Chess • Elo 2500':E.t=='p'?`Patricia 5.1 • Lv ${E.l}`:E.t=='s'?`Stockfish Lv ${E.l}`:E.t=='a'?'Witty Alien • Elo 2400':`Dark Bobby Fischer • ${E.m=='a'?'Menyerang':'Defensif'}`;
+const ENM=E=>E.t=='m'?'Brilliant Man • Elo 4150':E.t=='z'?'Anies Baswedan • Elo 1500':E.t=='y'?'Ayanokoji • Elo 2500+':E.t=='A'?'Ayanokoji Kiyotaka • Elo 2500+':E.t=='L'?'Johan Liebert • Elo 2500':E.t=='P'?'Magnus Prime • Elo 2880':E.t=='M'?'Coach Magnus • Elo 2840':E.t=='l'?'Coach Levy • Elo ±2500':E.t=='q'?'Gotham Chess • Elo 2500':E.t=='p'?`Patricia 5.1 • Lv ${E.l}`:E.t=='s'?`Stockfish Lv ${E.l}`:E.t=='a'?'Witty Alien • Elo 2400':`Dark Bobby Fischer • ${E.m=='a'?'Menyerang':'Defensif'}`;
 function fname(c){if(F.eng&&c==F.eng.col)return ENM(F.eng);return F.mode=='bot'?(c==F.bot?'ChatGPT.9999elo':'Kamu'):(c=='w'?'Pemain 1 • Putih':'Pemain 2 • Hitam')}
 function fav(c){if(F.eng&&c==F.eng.col){const t=F.eng.t;return`<img src="${({s:'sf',d:'dark',a:'alien',p:'patricia',y:'ayanokoji',m:'brilliant',f:'fischer',q:'gotham'})[t]}.${({s:'png',p:'jpg',y:'jpg',m:'jpg',f:'jpg',q:'jpg'})[t]||'png'}" alt="">`}return`<img src="${F.mode=='bot'&&c==F.bot?'gpt.png':'me.svg'}" alt="">`}
 function fdraw(){if(!F)return;fit();const b=F.b;if(F.mode=='duo'&&F.flip&&!F.over)orient=F.turn;

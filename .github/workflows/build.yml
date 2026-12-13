@@ -24,6 +24,15 @@ jobs:
           A=../app/src/main/assets; mkdir -p $A/engine
           cp "$J" "${J%.js}.wasm" $A/engine/
           echo "{\"js\":\"$(basename $J)\"}" > $A/engine/engine.json
+      - name: Ambil Stockfish 17.1 (untuk Johan Liebert)
+        run: |
+          mkdir -p t17 && cd t17
+          npm pack stockfish@17.1.0 >/dev/null && mkdir sf && tar xzf stockfish-*.tgz -C sf
+          J=$(find sf -name '*lite-single*.js' | head -1)
+          echo "Engine17: $J"
+          A=../app/src/main/assets; mkdir -p $A/engine17
+          cp "$J" "${J%.js}.wasm" $A/engine17/
+          echo "{\"js\":\"$(basename $J)\"}" > $A/engine17/engine.json
       - uses: gradle/actions/setup-gradle@v3
         with: {gradle-version: '8.5'}
       - name: Build APK
